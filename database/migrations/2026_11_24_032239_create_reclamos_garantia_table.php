@@ -17,7 +17,7 @@ return new class extends Migration
             $table->integer('cantidad')->default(1);
             $table->string('motivo', 255);
             $table->string('estado', 20)->default('PENDIENTE');
-            $table->timestamp('fecha_reclamo')->default(DB::raw("(now() AT TIME ZONE 'America/Tegucigalpa')"));
+           $table->timestamp('fecha_reclamo')->useCurrent();
             $table->timestamp('fecha_resolucion')->nullable();
             $table->timestamps();
         });

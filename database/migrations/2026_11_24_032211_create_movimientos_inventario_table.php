@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('tipo', 20);
             $table->integer('cantidad');
             $table->string('motivo', 150)->nullable();
-            $table->timestamp('created_at')->nullable()->default(DB::raw("(now() AT TIME ZONE 'America/Tegucigalpa')"));
+            $table->timestamp('created_at')->nullable()->useCurrent();
             $table->timestamp('updated_at')->nullable();
         });
 

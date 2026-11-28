@@ -16,7 +16,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement("ALTER TABLE colores ADD CONSTRAINT chk_colores_hex CHECK (codigo_hex ~ '^#[0-9A-Fa-f]{6}$')");
+        DB::statement("ALTER TABLE colores ADD CONSTRAINT chk_colores_hex CHECK (codigo_hex REGEXP '^#[0-9A-Fa-f]{6}$')");
     }
 
     public function down(): void

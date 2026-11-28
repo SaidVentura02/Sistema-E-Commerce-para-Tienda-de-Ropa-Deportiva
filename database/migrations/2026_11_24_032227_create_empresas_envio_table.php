@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement("ALTER TABLE empresas_envio ADD CONSTRAINT chk_empresas_prefijo CHECK (prefijo_guia ~ '^[A-Z0-9]{2,5}$')");
+        DB::statement("ALTER TABLE empresas_envio ADD CONSTRAINT chk_empresas_prefijo CHECK (prefijo_guia REGEXP '^[A-Z0-9]{2,5}$')");
         DB::statement('ALTER TABLE empresas_envio ADD CONSTRAINT chk_empresas_num_guia CHECK (numero_actual_guia BETWEEN 0 AND 99999999)');
     }
 

@@ -23,7 +23,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement("ALTER TABLE tiendas ADD CONSTRAINT chk_tiendas_establecimiento CHECK (codigo_establecimiento ~ '^[0-9]{3}$')");
+        DB::statement("ALTER TABLE tiendas ADD CONSTRAINT chk_tiendas_establecimiento CHECK (codigo_establecimiento REGEXP '^[0-9]{3}$')");
     }
 
     public function down(): void

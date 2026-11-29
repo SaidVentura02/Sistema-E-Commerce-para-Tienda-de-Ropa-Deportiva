@@ -22,6 +22,14 @@ class CategoriaSeeder extends Seeder
             'Mochilas' => 'Mochilas y bolsos deportivos',
             'Ropa de compresión' => 'Prendas ajustadas de alto rendimiento',
             'Accesorios' => 'Balones, bandas y otros accesorios',
+            'Polos' => 'Polos deportivos para uso diario',
+            'Tops deportivos' => 'Tops y brasieres deportivos',
+            'Ropa interior deportiva' => 'Ropa interior de secado rápido',
+            'Trajes de baño' => 'Trajes de baño y bañadores deportivos',
+            'Guantes' => 'Guantes de entrenamiento y de portero',
+            'Protecciones' => 'Canilleras, rodilleras y coderas',
+            'Toallas' => 'Toallas deportivas de microfibra',
+            'Botellas y termos' => 'Botellas y termos para entrenar',
         ];
 
         foreach ($categorias as $nombre => $descripcion) {

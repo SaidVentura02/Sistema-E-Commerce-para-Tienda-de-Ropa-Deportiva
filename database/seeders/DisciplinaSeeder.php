@@ -22,6 +22,14 @@ class DisciplinaSeeder extends Seeder
             'Béisbol' => 'Equipamiento para béisbol',
             'Atletismo' => 'Ropa y calzado para pista y campo',
             'Entrenamiento funcional' => 'Ropa versátil para circuitos y crossfit',
+            'Boxeo' => 'Guantes, protecciones y ropa para boxeo',
+            'Artes marciales' => 'Uniformes y protecciones para combate',
+            'Senderismo' => 'Ropa y calzado para caminatas en montaña',
+            'Golf' => 'Ropa y accesorios para golf',
+            'Pádel' => 'Equipamiento para canchas de pádel',
+            'Rugby' => 'Ropa resistente y protecciones para rugby',
+            'Balonmano' => 'Equipamiento para balonmano',
+            'Skateboarding' => 'Ropa y calzado para skate',
         ];
 
         foreach ($disciplinas as $nombre => $descripcion) {

@@ -9,19 +9,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (DB::table('tiendas')->count() === 0) {
-            DB::table('tiendas')->insert([
-                'nombre' => 'Sport Center Tegucigalpa',
-                'rtn' => '08019024123456',
-                'codigo_establecimiento' => '000',
-                'direccion' => 'Blvd. Morazán, Tegucigalpa',
-                'telefono' => '2232-0000',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-
+        // Said: aquí van RolSeeder y UserSeeder, antes de estos.
         $this->call([
+            TiendaSeeder::class,
+            MarcaSeeder::class,
+            CategoriaSeeder::class,
+            DisciplinaSeeder::class,
+            ProductoSeeder::class,
+            ImagenProductoSeeder::class,
             FacturacionSarSeeder::class,
         ]);
     }

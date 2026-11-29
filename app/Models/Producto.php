@@ -19,28 +19,27 @@ class Producto extends Model
         'activo' => 'boolean',
     ];
 
-    public function marca()
-    {
+    public function marca(){
         return $this->belongsTo(Marca::class);
     }
 
-    public function categoria()
-    {
+    public function categoria(){
         return $this->belongsTo(Categoria::class);
     }
 
-    public function disciplina()
-    {
+    public function disciplina(){
         return $this->belongsTo(Disciplina::class);
     }
 
-    public function imagenes()
-    {
+    public function imagenes(){
         return $this->hasMany(ImagenProducto::class);
     }
 
-    public function imagenPrincipal()
-    {
+    public function imagenPrincipal(){
         return $this->hasOne(ImagenProducto::class)->where('es_principal', true);
+    }
+
+    public function variantes(){
+        return $this->hasMany(VarianteProducto::class, 'producto_id');
     }
 }

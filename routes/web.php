@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
@@ -8,6 +9,8 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
+//para productos
+Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
 
 Route::view('/admin/dashboard', 'admin.dashboard')
     ->name('admin.dashboard');

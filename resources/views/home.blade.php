@@ -42,11 +42,13 @@
             <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
                 @foreach ($novedades as $producto)
                     <div class="col mb-5">
-                        <div class="card h-100">
-                            <div class="badge bg-dark text-white position-absolute" style="top: 0.5rem; right: 0.5rem">Nuevo</div>
+                        <div class="card h-100 position-relative">
+                            <div class="badge bg-dark text-white position-absolute" style="top: 0.5rem; right: 0.5rem; z-index: 10;">Nuevo</div>
                             <div class="ratio ratio-4x3 bg-secondary bg-opacity-10">
                                 @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
                                     <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}" style="object-fit: cover">
+                                @elseif (file_exists(public_path('img/productos/no-disponible.jpg')))
+                                    <img src="{{ asset('img/productos/no-disponible.jpg') }}" alt="Imagen no disponible" style="object-fit: contain">
                                 @else
                                     <div class="d-flex align-items-center justify-content-center text-secondary">
                                         <i class="bi-bag fs-1"></i>
@@ -58,7 +60,8 @@
                                 L {{ number_format($producto->precio, 2) }}
                             </div>
                             <div class="card-footer p-4 pt-0 border-top-0 bg-transparent text-center">
-                                <a class="btn btn-outline-dark mt-auto" href="#">Ver producto</a>
+                            <!--PRIMERA APARICION-->
+                                <a class="btn btn-outline-dark mt-auto" href="{{ route('productos.show', $producto->id) }}">Ver producto</a>
                             </div>
                         </div>
                     </div>
@@ -73,11 +76,13 @@
             <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
                 @foreach ($ofertas as $producto)
                     <div class="col mb-5">
-                        <div class="card h-100">
-                            <div class="badge bg-danger text-white position-absolute" style="top: 0.5rem; right: 0.5rem">Oferta</div>
+                        <div class="card h-100 position-relative">
+                            <div class="badge bg-danger text-white position-absolute" style="top: 0.5rem; right: 0.5rem; z-index: 10;">Oferta</div>
                             <div class="ratio ratio-4x3 bg-secondary bg-opacity-10">
                                 @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
                                     <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}" style="object-fit: cover">
+                                @elseif (file_exists(public_path('img/productos/no-disponible.jpg')))
+                                    <img src="{{ asset('img/productos/no-disponible.jpg') }}" alt="Imagen no disponible" style="object-fit: contain">
                                 @else
                                     <div class="d-flex align-items-center justify-content-center text-secondary">
                                         <i class="bi-bag fs-1"></i>
@@ -90,7 +95,8 @@
                                 L {{ number_format($producto->precio_oferta, 2) }}
                             </div>
                             <div class="card-footer p-4 pt-0 border-top-0 bg-transparent text-center">
-                                <a class="btn btn-outline-dark mt-auto" href="#">Ver producto</a>
+                                                            <!--SEGUNDA APARICION-->
+                                <a class="btn btn-outline-dark mt-auto" href="{{ route('productos.show', $producto->id) }}">Ver producto</a>
                             </div>
                         </div>
                     </div>

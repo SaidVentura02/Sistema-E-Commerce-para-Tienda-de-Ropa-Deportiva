@@ -15,9 +15,20 @@ class DatabaseSeeder extends Seeder
             MarcaSeeder::class,
             CategoriaSeeder::class,
             DisciplinaSeeder::class,
+            //tallas y colores
+            TallaSeeder::class,
+            ColorSeeder::class,
+            //productos
             ProductoSeeder::class,
             ImagenProductoSeeder::class,
+            // Variantes
+            VarianteProductoSeeder::class,
+             // Facturacion
             FacturacionSarSeeder::class,
+            // Apartados e inventario
+            ApartadoSeeder::class,
+            MovimientoInventarioSeeder::class,
+            // Carritos, pedidos y pagos
         ]);
     }
 }

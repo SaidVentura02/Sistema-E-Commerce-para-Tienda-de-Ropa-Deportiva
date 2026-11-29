@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoriaController;
+use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +18,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('marcas', [MarcaController::class, 'store'])->name('marcas.store');
     Route::put('marcas/{marca}', [MarcaController::class, 'update'])->name('marcas.update');
     Route::delete('marcas/{marca}', [MarcaController::class, 'destroy'])->name('marcas.destroy');
+
+    Route::get('categorias', [CategoriaController::class, 'index'])->name('categorias.index');
+    Route::get('categorias/listado', [CategoriaController::class, 'listado'])->name('categorias.listado');
+    Route::post('categorias', [CategoriaController::class, 'store'])->name('categorias.store');
+    Route::put('categorias/{categoria}', [CategoriaController::class, 'update'])->name('categorias.update');
+    Route::delete('categorias/{categoria}', [CategoriaController::class, 'destroy'])->name('categorias.destroy');
+
+    Route::get('disciplinas', [DisciplinaController::class, 'index'])->name('disciplinas.index');
+    Route::get('disciplinas/listado', [DisciplinaController::class, 'listado'])->name('disciplinas.listado');
+    Route::post('disciplinas', [DisciplinaController::class, 'store'])->name('disciplinas.store');
+    Route::put('disciplinas/{disciplina}', [DisciplinaController::class, 'update'])->name('disciplinas.update');
+    Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
 });
 
 Route::view('/carrito', 'tienda.carrito')

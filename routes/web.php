@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
+use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,3 +44,6 @@ Route::view('/home-3d-demo', 'tienda.home-3d-demo')
 
 Route::view('/home', 'tienda.home')
     ->name('home');
+
+Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])
+    ->name('factura.sar');

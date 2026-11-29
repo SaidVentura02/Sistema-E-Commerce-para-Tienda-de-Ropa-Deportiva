@@ -5,30 +5,7 @@
 @section('content')
 
     @php
-        $disciplinas = [
-            ['nombre' => 'Fútbol',     'color' => '#3d5a45'],
-            ['nombre' => 'Running',    'color' => '#a8553a'],
-            ['nombre' => 'Basketball', 'color' => '#9a6b3c'],
-            ['nombre' => 'Gimnasio',   'color' => '#2e3236'],
-        ];
-
-        $novedades = [
-            ['nombre' => 'Camiseta Dry Fit',       'precio' => 450],
-            ['nombre' => 'Short de entrenamiento', 'precio' => 380],
-            ['nombre' => 'Zapatillas Runner',      'precio' => 1850],
-            ['nombre' => 'Licra deportiva',        'precio' => 520],
-            ['nombre' => 'Sudadera con capucha',   'precio' => 990],
-            ['nombre' => 'Medias deportivas',      'precio' => 120],
-            ['nombre' => 'Gorra deportiva',        'precio' => 250],
-            ['nombre' => 'Mochila de gimnasio',    'precio' => 780],
-        ];
-
-        $ofertas = [
-            ['nombre' => 'Camiseta de fútbol',       'precio' => 900,  'oferta' => 650],
-            ['nombre' => 'Zapatillas de basketball', 'precio' => 2400, 'oferta' => 1900],
-            ['nombre' => 'Pants de entrenamiento',   'precio' => 850,  'oferta' => 600],
-            ['nombre' => 'Chaqueta cortavientos',    'precio' => 1300, 'oferta' => 990],
-        ];
+        $colores = ['#3d5a45', '#a8553a', '#9a6b3c', '#2e3236'];
     @endphp
 
     <header class="bg-dark py-5">
@@ -48,9 +25,9 @@
             <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-lg-4 g-4">
                 @foreach ($disciplinas as $disciplina)
                     <div class="col">
-                        <a href="#" class="card text-white text-decoration-none h-100 border-0 shadow-sm" style="background-color: {{ $disciplina['color'] }}">
+                        <a href="#" class="card text-white text-decoration-none h-100 border-0 shadow-sm" style="background-color: {{ $colores[$loop->index] ?? '#2e3236' }}">
                             <div class="card-body d-flex align-items-center justify-content-center py-5">
-                                <h5 class="card-title fw-bolder mb-0">{{ $disciplina['nombre'] }}</h5>
+                                <h5 class="card-title fw-bolder mb-0">{{ $disciplina->nombre }}</h5>
                             </div>
                         </a>
                     </div>
@@ -68,13 +45,17 @@
                         <div class="card h-100">
                             <div class="badge bg-dark text-white position-absolute" style="top: 0.5rem; right: 0.5rem">Nuevo</div>
                             <div class="ratio ratio-4x3 bg-secondary bg-opacity-10">
-                                <div class="d-flex align-items-center justify-content-center text-secondary">
-                                    <i class="bi-bag fs-1"></i>
-                                </div>
+                                @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
+                                    <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}" style="object-fit: cover">
+                                @else
+                                    <div class="d-flex align-items-center justify-content-center text-secondary">
+                                        <i class="bi-bag fs-1"></i>
+                                    </div>
+                                @endif
                             </div>
                             <div class="card-body p-4 text-center">
-                                <h5 class="fw-bolder">{{ $producto['nombre'] }}</h5>
-                                L {{ number_format($producto['precio'], 2) }}
+                                <h5 class="fw-bolder">{{ $producto->nombre }}</h5>
+                                L {{ number_format($producto->precio, 2) }}
                             </div>
                             <div class="card-footer p-4 pt-0 border-top-0 bg-transparent text-center">
                                 <a class="btn btn-outline-dark mt-auto" href="#">Ver producto</a>
@@ -95,14 +76,18 @@
                         <div class="card h-100">
                             <div class="badge bg-danger text-white position-absolute" style="top: 0.5rem; right: 0.5rem">Oferta</div>
                             <div class="ratio ratio-4x3 bg-secondary bg-opacity-10">
-                                <div class="d-flex align-items-center justify-content-center text-secondary">
-                                    <i class="bi-bag fs-1"></i>
-                                </div>
+                                @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
+                                    <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}" style="object-fit: cover">
+                                @else
+                                    <div class="d-flex align-items-center justify-content-center text-secondary">
+                                        <i class="bi-bag fs-1"></i>
+                                    </div>
+                                @endif
                             </div>
                             <div class="card-body p-4 text-center">
-                                <h5 class="fw-bolder">{{ $producto['nombre'] }}</h5>
-                                <span class="text-muted text-decoration-line-through">L {{ number_format($producto['precio'], 2) }}</span>
-                                L {{ number_format($producto['oferta'], 2) }}
+                                <h5 class="fw-bolder">{{ $producto->nombre }}</h5>
+                                <span class="text-muted text-decoration-line-through">L {{ number_format($producto->precio, 2) }}</span>
+                                L {{ number_format($producto->precio_oferta, 2) }}
                             </div>
                             <div class="card-footer p-4 pt-0 border-top-0 bg-transparent text-center">
                                 <a class="btn btn-outline-dark mt-auto" href="#">Ver producto</a>

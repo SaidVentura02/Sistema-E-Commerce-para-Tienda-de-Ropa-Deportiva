@@ -7,6 +7,9 @@ use App\Models\MovimientoInventario;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+
+//para quien le toque el carrito, esta funcion es para descontar del stock cuando se haga una transaccion
+//no debe ser usada mas qeu cuando se venda o haya un cambio en el stock de algun producto osea en el checkout
 class InventarioService
 {
     public function descontarStock(

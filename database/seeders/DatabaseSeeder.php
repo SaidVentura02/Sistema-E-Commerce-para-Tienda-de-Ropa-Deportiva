@@ -2,24 +2,27 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (DB::table('tiendas')->count() === 0) {
+            DB::table('tiendas')->insert([
+                'nombre' => 'Sport Center Tegucigalpa',
+                'rtn' => '08019024123456',
+                'codigo_establecimiento' => '000',
+                'direccion' => 'Blvd. Morazán, Tegucigalpa',
+                'telefono' => '2232-0000',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            FacturacionSarSeeder::class,
         ]);
     }
 }

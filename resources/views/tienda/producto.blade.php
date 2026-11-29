@@ -89,6 +89,28 @@
                 Selecciona una talla y un color para consultar la disponibilidad del producto.
             </div>
 
+            {{-- Seleccion de cantidad --}}
+            <div class="mb-4">
+                <h5 class="fw-bold">Cantidad</h5>
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-dark" id="restarcantidad" disabled><i class="bi bi-dash"></i></button>
+                    </div>
+                    <div class="col-3">
+                        <input type="number" class="form-control text-center" id="cantidad" name="cantidad" value="0" min="0" readonly>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-dark" id="sumarcantidad" disabled><i class="bi bi-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Identificador de la variante seleccionada --}}
+            <input type="hidden" id="varianteid" name="variante_id">
+
+            {{-- Boton pendiente de integrar con el carrito --}}
+            <button type="button" class="btn btn-dark w-100 mb-3" id="agregarcarrito" disabled> <i class="bi bi-cart-plus"></i>  Agregar al carrito </button>
+
             <a href="{{ route('inicio') }}" class="btn btn-outline-dark mt-3"><i class="bi bi-arrow-left"></i>Volver a la tienda</a>
 
         </div>

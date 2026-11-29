@@ -21,6 +21,18 @@ class ProductoController extends Controller
         ->where('activo', true)
         ->findOrFail($id);
 
-        return view('tienda.producto', compact('producto'));
+        $variantes = $producto->variantes
+            ->where('activo', true);
+
+        $tallas = $variantes
+            ->pluck('talla')
+            ->unique('id')
+            ->sortBy('orden');
+
+        $colores = $variantes
+            ->pluck('color')
+            ->unique('id');
+
+        return view('tienda.producto', compact('producto','tallas','colores'));
     }
 }

@@ -54,6 +54,40 @@
             <p><strong>Disciplina:</strong>{{ $producto->disciplina->nombre }}</p>
             <p><strong>Genero:</strong>{{ $producto->genero }}</p>
 
+            <hr>
+            {{-- Seleccion de talla --}}
+            <div class="mb-4">
+                <h5 class="fw-bold">Selecciona tu talla</h5>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @forelse ($tallas as $talla)
+                        <input type="radio" class="btn-check" name="talla" id="talla{{ $talla->id }}" value="{{ $talla->id }}" autocomplete="off">
+                        <label class="btn btn-outline-dark" for="talla{{ $talla->id }}">{{ $talla->nombre }}</label>
+                    @empty
+                        <p class="text-muted">No hay tallas disponibles </p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Seleccion de color --}}
+            <div class="mb-4">
+                <h5 class="fw-bold">Selecciona tu color</h5>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @forelse ($colores as $color)
+                        <input type="radio" class="btn-check" name="color" id="color{{ $color->id }}" value="{{ $color->id }}" autocomplete="off">
+                        <label class="btn btn-outline-dark" for="color{{ $color->id }}">
+                            <i class="bi bi-circle-fill" style="color: {{ $color->codigo_hex }}"></i>
+                            {{ $color->nombre }}
+                        </label>
+                    @empty
+                        <p class="text-muted">No hay colores disponibles</p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Informacion de stock --}}
+            <div class="alert alert-secondary" id="informacionstock"> Selecciona una talla y un color para consultar la disponibilidad del producto</div>
+
+
             <a href="{{ route('inicio') }}" class="btn btn-outline-dark mt-3"><i class="bi bi-arrow-left"></i>Volver a la tienda</a>
 
         </div>

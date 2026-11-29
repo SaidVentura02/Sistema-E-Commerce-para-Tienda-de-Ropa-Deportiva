@@ -85,8 +85,9 @@
             </div>
 
             {{-- Informacion de stock --}}
-            <div class="alert alert-secondary" id="informacionstock"> Selecciona una talla y un color para consultar la disponibilidad del producto</div>
-
+            <div class="alert alert-secondary" id="informacionstock" data-ruta="{{ route('productos.stock', $producto->id) }}" role="status">
+                Selecciona una talla y un color para consultar la disponibilidad del producto.
+            </div>
 
             <a href="{{ route('inicio') }}" class="btn btn-outline-dark mt-3"><i class="bi bi-arrow-left"></i>Volver a la tienda</a>
 
@@ -95,5 +96,8 @@
     </div>
 
 </div>
+
+<!--js del producto para que cargue informacion del stock-->
+<script src="{{ asset('js/producto.js')}}" defer></script>
 
 @endsection

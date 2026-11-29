@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
 //para productos
 Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
+Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
 
 Route::view('/admin/dashboard', 'admin.dashboard')
     ->name('admin.dashboard');

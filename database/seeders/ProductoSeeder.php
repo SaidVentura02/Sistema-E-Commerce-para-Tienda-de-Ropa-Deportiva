@@ -14,7 +14,8 @@ class ProductoSeeder extends Seeder
 {
     public function run(): void
     {
-        $tiendaId = DB::table('tiendas')->where('codigo_establecimiento', '001')->value('id');
+        $tiendaId = DB::table('tiendas')->where('codigo_establecimiento', '001')->value('id')
+            ?? DB::table('tiendas')->value('id');
         $marcas = Marca::pluck('id', 'nombre');
         $categorias = Categoria::pluck('id', 'nombre');
         $disciplinas = Disciplina::pluck('id', 'nombre');

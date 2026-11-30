@@ -1,14 +1,21 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Api\UbicacionApiController;
 
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
+//para productos
+Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
+Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
 
 Route::view('/admin/dashboard', 'admin.dashboard')
     ->name('admin.dashboard');
@@ -41,11 +48,14 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
 });
 
-Route::view('/carrito', 'tienda.carrito')
-    ->name('carrito.demo');
+Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
+Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');
+Route::patch('/carrito/actualizar', [CarritoController::class, 'actualizar'])->name('carrito.actualizar');
+Route::delete('/carrito/eliminar/{varianteId}', [CarritoController::class, 'eliminar'])->name('carrito.eliminar');
+Route::delete('/carrito/vaciar', [CarritoController::class, 'vaciar'])->name('carrito.vaciar');
 
-Route::view('/checkout', 'tienda.checkout')
-    ->name('checkout.demo');
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout/procesar', [CheckoutController::class, 'procesar'])->name('checkout.procesar');  
 
 Route::view('/home-3d-demo', 'tienda.home-3d-demo')
     ->name('home.3d.demo');
@@ -55,3 +65,11 @@ Route::view('/home', 'tienda.home')
 
 Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])
     ->name('factura.sar');
+
+
+Route::prefix('api/ubicacion')->name('api.ubicacion.')->group(function () {
+    Route::get('/reverse', [UbicacionApiController::class, 'reverse'])->name('reverse');
+    Route::get('/catalogo', [UbicacionApiController::class, 'catalogo'])->name('catalogo');
+    Route::get('/direcciones', [UbicacionApiController::class, 'misDirecciones'])->name('direcciones.index');
+    Route::post('/direcciones', [UbicacionApiController::class, 'guardarDireccion'])->name('direcciones.store');
+});

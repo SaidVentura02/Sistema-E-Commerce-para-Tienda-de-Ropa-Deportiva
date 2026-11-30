@@ -1,0 +1,37 @@
+<!--Menu para el paneld de admin y con algunos para operador-->
+
+@if(Auth::user()->role?->nombre === 'Administrador')
+<a class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : ''}}" href="{{ route('admin.dashboard') }}">
+    <i class="bi bi-grid-1x2-fill"></i>Resumen general</a>
+
+<div class="sidebar-section mt-2">
+    CATÁLOGOS Admin
+</div>
+<a class="sidebar-link {{ request()->routeIs('admin.marcas.*') ? 'active' : ''}}" href="{{ route('admin.marcas.index') }}">
+    <i class="bi bi-tags"></i>Marcas</a>
+<a class="sidebar-link {{ request()->routeIs('admin.categorias.*') ? 'active' : '' }}" href="{{ route('admin.categorias.index') }}">
+    <i class="bi bi-grid"></i>Categorías</a>
+<a class="sidebar-link {{ request()->routeIs('admin.disciplinas.*') ? 'active' : ''}}" href="{{ route('admin.disciplinas.index') }}">
+    <i class="bi bi-trophy"></i> Disciplinas</a>
+
+<div class="sidebar-section mt-2">
+    OPERACIONES
+</div>
+<a class="sidebar-link" href="{{ route('admin.dashboard')}}#pedidos">
+    <i class="bi bi-bag-check"></i>Pedidos</a>
+<a class="sidebar-link" href="{{ route('admin.dashboard') }}#inventario">
+    <i class="bi bi-box-seam"></i> Inventario </a>
+
+<div class="sidebar-section mt-2">
+    REPORTES
+</div>
+<a class="sidebar-link" href="{{ route('admin.dashboard') }}#ventas">
+    <i class="bi bi-graph-up-arrow"></i>Reportes de ventas</a>
+<a class="sidebar-link" href="{{ route('admin.dashboard') }}#actividad">
+   <i class="bi bi-clock-history"></i>Actividad reciente </a>
+
+@elseif(Auth::user()->role?->nombre === 'Operador')
+    <a class="sidebar-link {{ request()->routeIs('operador.dashboard') ? 'active' : '' }}" href="{{ route('operador.dashboard') }}">
+        <i class="bi bi-grid-1x2-fill"></i>Resumen general</a>
+
+@endif

@@ -1,4 +1,3 @@
-
 @extends('layouts.tienda')
 
 @section('titulo', $producto->nombre . ' | Sport Center')
@@ -30,7 +29,6 @@
                     </div>
                 </div>
             @endif
-
         </div>
 
         {{-- Informacion del producto --}}
@@ -42,7 +40,6 @@
                 @if ($producto->precio_oferta)
                     <span class="text-decoration-line-through text-muted">L {{ number_format($producto->precio, 2) }}</span>
                     <span class="text-danger fw-bold">L {{ number_format($producto->precio_oferta, 2) }}</span>
-
                 @else
                     <span class="fw-bold">L {{ number_format($producto->precio, 2) }}</span>
                 @endif
@@ -50,9 +47,9 @@
 
             <p class="lead">{{ $producto->descripcion }}</p>
             <hr>
-            <p><strong>Categoria:</strong>{{ $producto->categoria->nombre }}</p>
-            <p><strong>Disciplina:</strong>{{ $producto->disciplina->nombre }}</p>
-            <p><strong>Genero:</strong>{{ $producto->genero }}</p>
+            <p><strong>Categoria:</strong> {{ $producto->categoria->nombre }}</p>
+            <p><strong>Disciplina:</strong> {{ $producto->disciplina->nombre }}</p>
+            <p><strong>Genero:</strong> {{ $producto->genero }}</p>
 
             <hr>
             {{-- Seleccion de talla --}}
@@ -63,7 +60,7 @@
                         <input type="radio" class="btn-check" name="talla" id="talla{{ $talla->id }}" value="{{ $talla->id }}" autocomplete="off">
                         <label class="btn btn-outline-dark" for="talla{{ $talla->id }}">{{ $talla->nombre }}</label>
                     @empty
-                        <p class="text-muted">No hay tallas disponibles </p>
+                        <p class="text-muted">No hay tallas disponibles</p>
                     @endforelse
                 </div>
             </div>
@@ -108,18 +105,86 @@
             {{-- Identificador de la variante seleccionada --}}
             <input type="hidden" id="varianteid" name="variante_id">
 
-            {{-- Boton pendiente de integrar con el carrito --}}
-            <button type="button" class="btn btn-dark w-100 mb-3" id="agregarcarrito" disabled> <i class="bi bi-cart-plus"></i>  Agregar al carrito </button>
+            {{-- Boton conectado al carrito --}}
+            <button type="button" class="btn btn-dark w-100 mb-3" id="agregarcarrito" disabled>
+                <i class="bi bi-cart-plus"></i> Agregar al carrito
+            </button>
 
-            <a href="{{ route('inicio') }}" class="btn btn-outline-dark mt-3"><i class="bi bi-arrow-left"></i>Volver a la tienda</a>
+            <div id="alerta-carrito" class="alert d-none" role="alert"></div>
 
+            <div class="d-flex gap-2 mt-3">
+                <a href="{{ route('inicio') }}" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i> Volver a la tienda</a>
+                <a href="{{ route('carrito.index') }}" class="btn btn-outline-success"><i class="bi bi-bag"></i> Ir al carrito</a>
+            </div>
         </div>
-
     </div>
 
 </div>
 
-<!--js del producto para que cargue informacion del stock-->
-<script src="{{ asset('js/producto.js')}}" defer></script>
+<script src="{{ asset('js/producto.js') }}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const btnAgregar = document.getElementById('agregarcarrito');
+    const alerta = document.getElementById('alerta-carrito');
+    const inputVariante = document.getElementById('varianteid');
+    const inputCantidad = document.getElementById('cantidad');
+
+    if (!btnAgregar) return;
+
+    // Habilita el botón automáticamente en cuanto producto.js rellena #varianteid y #cantidad > 0
+    setInterval(() => {
+        const tieneVariante = inputVariante && inputVariante.value !== '';
+        const tieneCantidad = inputCantidad && parseInt(inputCantidad.value || '0', 10) > 0;
+        if (tieneVariante && tieneCantidad && !btnAgregar.dataset.enviando) {
+            btnAgregar.disabled = false;
+        } else if (!tieneVariante || !tieneCantidad) {
+            btnAgregar.disabled = true;
+        }
+    }, 200);
+
+    btnAgregar.addEventListener('click', async () => {
+        const varianteId = inputVariante.value;
+        const cantidad = parseInt(inputCantidad.value || '0', 10);
+
+        if (!varianteId || cantidad <= 0) {
+            alerta.className = 'alert alert-warning';
+            alerta.textContent = 'Selecciona una talla, un color y una cantidad válida.';
+            return;
+        }
+
+        btnAgregar.dataset.enviando = '1';
+        btnAgregar.disabled = true;
+
+        try {
+            const resp = await fetch("{{ route('carrito.agregar') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ variante_id: varianteId, cantidad: cantidad })
+            });
+
+            const data = await resp.json();
+
+            if (!resp.ok || !data.ok) {
+                alerta.className = 'alert alert-danger';
+                alerta.textContent = data.mensaje || 'No se pudo agregar al carrito.';
+                return;
+            }
+
+            alerta.className = 'alert alert-success';
+            alerta.textContent = `${data.mensaje} (${data.resumen.unidades} artículo(s) en tu carrito)`;
+        } catch (err) {
+            alerta.className = 'alert alert-danger';
+            alerta.textContent = 'Error de conexión al agregar el producto.';
+        } finally {
+            delete btnAgregar.dataset.enviando;
+            btnAgregar.disabled = false;
+        }
+    });
+});
+</script>
 
 @endsection

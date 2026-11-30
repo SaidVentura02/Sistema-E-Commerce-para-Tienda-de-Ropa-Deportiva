@@ -45,7 +45,7 @@ class AuthController extends Controller
             case 'Administrador':
                 return redirect()->route('admin.dashboard');
             case 'Operador':
-                return redirect()->route('admin.marcas.index');
+                return redirect()->route('operador.dashboard');
             case 'Cliente':
                 return redirect()->route('inicio');
             default:

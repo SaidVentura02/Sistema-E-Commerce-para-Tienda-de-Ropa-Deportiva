@@ -17,7 +17,9 @@ Route::get('/', [HomeController::class, 'index'])->name('inicio');
 Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
 Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
 
+#se agrego el middleware a esta pagina
 Route::view('/admin/dashboard', 'admin.dashboard')
+    ->middleware(['auth', 'rol:Administrador'])
     ->name('admin.dashboard');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -26,8 +28,8 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); 
 
-// Catálogos maestros (Said agregará aquí el middleware de roles: ->middleware('rol:Admin'))
-Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+// Catálogos maestros (Said, johann ya lo agrego)
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('marcas', [MarcaController::class, 'index'])->name('marcas.index');
@@ -48,6 +50,8 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::put('disciplinas/{disciplina}', [DisciplinaController::class, 'update'])->name('disciplinas.update');
     Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
 });
+
+Route::view('/operador/dashboard', 'operador.dashboard')->middleware(['auth', 'rol:Operador'])->name('operador.dashboard');
 
 Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
 Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');

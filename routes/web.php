@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
@@ -12,8 +13,15 @@ Route::get('/', [HomeController::class, 'index'])->name('inicio');
 Route::view('/admin/dashboard', 'admin.dashboard')
     ->name('admin.dashboard');
 
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post'); 
+
 // Catálogos maestros (Said agregará aquí el middleware de roles: ->middleware('rol:Admin'))
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
     Route::get('marcas', [MarcaController::class, 'index'])->name('marcas.index');
     Route::get('marcas/listado', [MarcaController::class, 'listado'])->name('marcas.listado');
     Route::post('marcas', [MarcaController::class, 'store'])->name('marcas.store');

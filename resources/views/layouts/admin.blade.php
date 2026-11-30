@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Administración') | SPORTZONE</title>
+    <title>@yield('title', 'Administración') | Sport Center</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
@@ -14,7 +14,7 @@
         <aside class="admin-sidebar d-none d-lg-flex flex-column" aria-label="Navegación administrativa">
             <a href="{{ route('admin.dashboard') }}" class="brand-mark text-decoration-none">
                 <span class="brand-symbol"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
-                <span><strong>SPORTZONE</strong><small>ADMIN STUDIO</small></span>
+                <span><strong>Sport Center</strong><small>Centro de Administración</small></span>
             </a>
             <div class="sidebar-section">MENÚ PRINCIPAL</div>
             <nav class="sidebar-links" aria-label="Secciones del panel">
@@ -25,15 +25,15 @@
                 <a class="sidebar-link" href="{{ route('admin.dashboard') }}#actividad"><i class="bi bi-clock-history"></i> Actividad reciente</a>
             </nav>
             <div class="sidebar-bottom mt-auto">
-                <div class="sidebar-help"><i class="bi bi-stars"></i><span><strong>Tu tienda, en movimiento.</strong><small>Panel de demostración</small></span></div>
-                <div class="sidebar-user"><span class="avatar-mini">AD</span><span><strong>Administrador</strong><small>Vista de ejemplo</small></span><i class="bi bi-three-dots ms-auto"></i></div>
+                <div class="sidebar-help"><i class="bi bi-stars"></i><span><strong>Tu tienda, en movimiento.</strong><small>Panel de control</small></span></div>
+                <div class="sidebar-user"><span class="avatar-mini"><i class="bi bi-person-fill"></i></span><span><strong>{{ Auth::user()->name }}</strong><small>{{ Auth::user()->email }}</small></span></div>
             </div>
         </aside>
 
         {{-- Menú móvil: Bootstrap lo abre y lo cierra sin JavaScript propio --}}
         <div class="offcanvas offcanvas-start mobile-sidebar text-bg-dark" tabindex="-1" id="menuAdmin" aria-labelledby="menuAdminTitulo">
             <div class="offcanvas-header">
-                <h2 class="offcanvas-title fs-5" id="menuAdminTitulo">SPORTZONE <span class="text-lime">ADMIN</span></h2>
+                <h2 class="offcanvas-title fs-5" id="menuAdminTitulo">Sport Center <span class="text-lime">Centro de Administración</span></h2>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar menú"></button>
             </div>
             <div class="offcanvas-body d-flex flex-column">
@@ -44,7 +44,7 @@
                     <a class="sidebar-link" href="{{ route('admin.dashboard') }}#ventas"><i class="bi bi-graph-up-arrow"></i> Reportes de ventas</a>
                     <a class="sidebar-link" href="{{ route('admin.dashboard') }}#actividad"><i class="bi bi-clock-history"></i> Actividad reciente</a>
                 </nav>
-                <div class="sidebar-help mt-auto"><i class="bi bi-stars"></i><span><strong>Tu tienda, en movimiento.</strong><small>Panel de demostración</small></span></div>
+                <div class="sidebar-help mt-auto"><i class="bi bi-stars"></i><span><strong>Tu tienda, en movimiento.</strong><small>Panel de control</small></span></div>
             </div>
         </div>
 
@@ -55,14 +55,16 @@
                     <span class="topbar-location"><i class="bi bi-circle-fill small-dot"></i> PANEL ADMINISTRATIVO <span class="topbar-divider">/</span> <strong>Vista general</strong></span>
                 </div>
                 <div class="d-flex align-items-center gap-2 gap-sm-3">
-                    <span class="demo-indicator d-none d-sm-inline-flex"><i class="bi bi-circle-fill"></i> Modo demostración</span>
-                    <span class="header-avatar" aria-label="Administrador">AD</span>
+                    <span class="demo-indicator d-none d-lg-inline-flex"><i class="bi bi-person-fill"></i>{{ Auth::user()->name }}</span>
+                    <form action="{{ route('admin.logout') }}" method="POST">
+                        <button class="btn btn-danger rounded-pill">Cerrar sesion</button>
+                    </form>
                 </div>
             </header>
             <main class="admin-content" id="contenido-principal">
                 @yield('content')
             </main>
-            <footer class="admin-footer"><span>SPORTZONE Admin · Proyecto académico ISC-305</span><span>Diseñado con Laravel Blade + Bootstrap 5</span></footer>
+            <footer class="admin-footer"><span>Sport Center · Proyecto académico ISC-305</span><span>Diseñado con Laravel Blade + Bootstrap 5</span></footer>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

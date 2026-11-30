@@ -48,7 +48,7 @@
                     <button class="btn btn-outline-dark" type="submit"><i class="bi-search"></i></button>
                 </form>
 
-                <a class="btn btn-outline-dark me-xl-2 mb-2 mb-xl-0 text-nowrap" href="#" title="Iniciar sesión">
+                <a class="btn btn-outline-dark me-xl-2 mb-2 mb-xl-0 text-nowrap" href="{{ route('login') }}" title="Iniciar sesión">
                     <i class="bi-person"></i><span class="d-xl-none ms-1">Iniciar sesión</span>
                 </a>
                 <a class="btn btn-outline-dark mb-2 mb-xl-0 text-nowrap" href="#">

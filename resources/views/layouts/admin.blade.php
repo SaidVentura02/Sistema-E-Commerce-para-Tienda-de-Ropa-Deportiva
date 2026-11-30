@@ -56,8 +56,9 @@
                 </div>
                 <div class="d-flex align-items-center gap-2 gap-sm-3">
                     <span class="demo-indicator d-none d-lg-inline-flex"><i class="bi bi-person-fill"></i>{{ Auth::user()->name }}</span>
-                    <form action="{{ route('admin.logout') }}" method="POST">
-                        <button class="btn btn-danger rounded-pill">Cerrar sesion</button>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-danger rounded-pill">Cerrar sesión</button>
                     </form>
                 </div>
             </header>

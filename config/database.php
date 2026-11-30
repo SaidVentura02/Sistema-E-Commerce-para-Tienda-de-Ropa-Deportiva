@@ -59,9 +59,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? [
+            'options' => extension_loaded('pdo_mysql') && env('DB_SSL', false) ? [
                 \Pdo\Mysql::ATTR_SSL_CA => base_path('storage/certs/isrgrootx1.pem'),
-                \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
+                \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => true,
             ] : [],
         ],
 

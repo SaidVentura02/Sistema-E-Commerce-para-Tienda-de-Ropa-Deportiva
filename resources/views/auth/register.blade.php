@@ -26,11 +26,14 @@
                 <h2>Ingrese los datos para crear una cuenta</h2>
 
                 <form class="py-3" action="{{ route('register.post') }}" method="POST">
+                    @csrf<!--proteccion contra solicitudes falsas y errores de ausencua de tokens-->
                     <div class="form">
                         <div class="form-group w-75">
                             <label for="inputName">Nombre Completo</label>
                             <input type="text" class="form-control  @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Ingrese su nombre">
                         </div>
+                        <!--Este bloque se elimino antes permitia elegir rol ahora ya no-->
+                        <!--
                         <div class="form-group w-75">
                             <label for="inputName">Rol del usuario</label>
                             <select class="form-control" id="inputRole" name="role_id">
@@ -39,6 +42,7 @@
                                 <option value="30003">Empleado</option>
                             </select> 
                         </div>
+                        -->
                         <div class="form-group w-75">
                             <label for="inputTelefono">Número telefonico</label>
                             <input type="text" class="form-control" id="inputTelefono" name="telefono" placeholder="9988-XXXX">

@@ -48,9 +48,32 @@
                     <button class="btn btn-outline-dark" type="submit"><i class="bi-search"></i></button>
                 </form>
 
-                <a class="btn btn-outline-dark me-xl-2 mb-2 mb-xl-0 text-nowrap" href="{{ route('login') }}" title="Iniciar sesión">
-                    <i class="bi-person"></i><span class="d-xl-none ms-1">Iniciar sesión</span>
-                </a>
+                <!--para que boton usuario pueda mostrar el logout de los clientes-->
+                @guest
+                    <a class="btn btn-outline-dark me-xl-2 mb-2 mb-xl-0 text-nowrap" href="{{ route('login') }}" title="Iniciar sesión">
+                        <i class="bi-person"></i>
+                        <span class="d-xl-none ms-1">Iniciar sesión</span>
+                    </a>
+                @endguest
+                @auth
+                    <div class="dropdown me-xl-2 mb-2 mb-xl-0">
+                        <button class="btn btn-outline-dark text-nowrap dropdown-toggle" type="button" id="menuUsuario" data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta">
+                            <i class="bi-person"></i>
+                            <span class="d-xl-none ms-1">Mi cuenta</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUsuario">
+                            <li><h6 class="dropdown-header"> {{ Auth::user()->name }} </h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item"><i class="bi-box-arrow-right me-2"></i>Cerrar sesión</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endauth
+                
                 <a class="btn btn-outline-dark mb-2 mb-xl-0 text-nowrap" href="#">
                     <i class="bi-cart-fill me-1"></i>Carrito
                     <span class="badge bg-dark text-white ms-1 rounded-pill">0</span>

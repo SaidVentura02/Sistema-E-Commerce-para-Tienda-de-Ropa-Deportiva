@@ -23,7 +23,8 @@ Route::view('/admin/dashboard', 'admin.dashboard')
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post'); 
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); 
 
 // Catálogos maestros (Said agregará aquí el middleware de roles: ->middleware('rol:Admin'))
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {

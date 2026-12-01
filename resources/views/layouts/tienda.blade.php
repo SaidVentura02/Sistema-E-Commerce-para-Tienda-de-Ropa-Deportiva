@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Sport Center')</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon.ico') }}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('assets/css/styles.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/carrito-offcanvas.css') }}" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
+    @php
+        $carritoSesion = session('carrito', []);
+        $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
+    @endphp
 
     <div class="bg-dark text-white text-center py-2 small">
         Envíos a todo Honduras | Nueva temporada ya disponible
@@ -49,7 +54,6 @@
                     <button class="btn btn-outline-dark" type="submit"><i class="bi-search"></i></button>
                 </form>
 
-                <!--para que boton usuario pueda mostrar el logout de los clientes-->
                 @guest
                     <a class="btn btn-outline-dark me-xl-2 mb-2 mb-xl-0 text-nowrap" href="{{ route('login') }}" title="Iniciar sesión">
                         <i class="bi-person"></i>
@@ -63,7 +67,7 @@
                             <span class="d-xl-none ms-1">Mi cuenta</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUsuario">
-                            <li><h6 class="dropdown-header"> {{ Auth::user()->name }} </h6></li>
+                            <li><h6 class="dropdown-header">{{ Auth::user()->name }}</h6></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form action="{{ route('logout') }}" method="POST">
@@ -75,9 +79,13 @@
                     </div>
                 @endauth
                 
-                <a class="btn btn-outline-dark mb-2 mb-xl-0 text-nowrap" href="#">
+                <a class="btn btn-outline-dark mb-2 mb-xl-0 text-nowrap"
+                   href="{{ route('carrito.index') }}"
+                   data-bs-toggle="offcanvas"
+                   data-bs-target="#carritoOffcanvas"
+                   aria-controls="carritoOffcanvas">
                     <i class="bi-cart-fill me-1"></i>Carrito
-                    <span class="badge bg-dark text-white ms-1 rounded-pill">0</span>
+                    <span id="navbar-carrito-badge" class="badge bg-dark text-white ms-1 rounded-pill">{{ $cantidadCarrito }}</span>
                 </a>
             </div>
         </div>
@@ -86,6 +94,8 @@
     <main class="flex-grow-1">
         @yield('content')
     </main>
+
+    @include('componentes.carrito-offcanvas')
 
     <footer class="bg-dark text-white py-5 mt-auto">
         <div class="container px-4 px-lg-5">
@@ -114,8 +124,16 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('assets/js/scripts.js') }}"></script>
+    <script>
+        window.actualizarContadorCarrito = function (total) {
+            const badge = document.getElementById('navbar-carrito-badge');
+            if (badge && typeof total !== 'undefined') {
+                badge.textContent = total;
+            }
+        };
+    </script>
     @stack('scripts')
 </body>
 </html>

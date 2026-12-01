@@ -59,10 +59,11 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') && env('DB_SSL', false) ? [
-                \Pdo\Mysql::ATTR_SSL_CA => base_path('storage/certs/isrgrootx1.pem'),
-                \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => true,
-            ] : [],
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                (defined('Pdo\Mysql::ATTR_SSL_CA') ? \Pdo\Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA')
+                ? base_path(env('MYSQL_ATTR_SSL_CA'))
+                : 'C:\Windows\System32\curl-ca-bundle.crt',
+            ]) : [],
         ],
 
         'mariadb' => [

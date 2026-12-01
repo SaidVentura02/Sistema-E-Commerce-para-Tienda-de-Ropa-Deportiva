@@ -26,38 +26,43 @@
                 <h2>Ingrese los datos para crear una cuenta</h2>
 
                 <form class="py-3" action="{{ route('register.post') }}" method="POST">
-                    @csrf<!--proteccion contra solicitudes falsas y errores de ausencua de tokens-->
+                    @csrf
                     <div class="form">
-                        <div class="form-group w-75">
+                        <div class="form-group w-75 mb-2">
                             <label for="inputName">Nombre Completo</label>
-                            <input type="text" class="form-control  @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Ingrese su nombre">
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" value="{{ old('name') }}" placeholder="Ingrese su nombre" required>
+                            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <!--Este bloque se elimino antes permitia elegir rol ahora ya no-->
-                        <!--
-                        <div class="form-group w-75">
-                            <label for="inputName">Rol del usuario</label>
-                            <select class="form-control" id="inputRole" name="role_id">
-                                <option value="1">Cliente</option>
-                                <option value="30001">Administrador</option>
-                                <option value="30003">Empleado</option>
-                            </select> 
-                        </div>
-                        -->
-                        <div class="form-group w-75">
+
+                        <div class="form-group w-75 mb-2">
                             <label for="inputTelefono">Número telefonico</label>
-                            <input type="text" class="form-control" id="inputTelefono" name="telefono" placeholder="9988-XXXX">
+                            <input type="text" class="form-control @error('telefono') is-invalid @enderror" id="inputTelefono" name="telefono" value="{{ old('telefono') }}" placeholder="9988-XXXX">
+                            @error('telefono') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="form-group w-75">
+
+                        <div class="form-group w-75 mb-2">
                             <label for="inputRtn">RTN</label>
-                            <input type="text" class="form-control" id="inputRtn" name="rtn" placeholder="0801XXXXXXXXXX">
+                            <input type="text" class="form-control @error('rtn') is-invalid @enderror" id="inputRtn" name="rtn" value="{{ old('rtn') }}" placeholder="0801XXXXXXXXXX">
+                            @error('rtn') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="form-group w-75">
+
+                        <div class="form-group w-75 mb-2">
+                            <label for="inputFechaNacimiento">Fecha de nacimiento</label>
+                            <input type="date" class="form-control @error('fecha_nacimiento') is-invalid @enderror" id="inputFechaNacimiento" name="fecha_nacimiento" value="{{ old('fecha_nacimiento') }}" max="{{ now()->subDay()->format('Y-m-d') }}" required>
+                            <small class="text-muted">Se utiliza para aplicar descuentos especiales (Tercera y Cuarta Edad).</small>
+                            @error('fecha_nacimiento') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="form-group w-75 mb-2">
                             <label for="inputEmail">Correo Electronico</label>
-                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="inputEmail" name="email" placeholder="Ejemplo@correo.com">
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="inputEmail" name="email" value="{{ old('email') }}" placeholder="Ejemplo@correo.com" required>
+                            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="form-group w-75">
+
+                        <div class="form-group w-75 mb-2">
                             <label for="inputPassword">Contraseña</label>
-                            <input type="password" class="form-control @error('password') is-invalid @enderror" id="inputPassword" name="password" placeholder="Ingrese su contraseña">
+                            <input type="password" class="form-control @error('password') is-invalid @enderror" id="inputPassword" name="password" placeholder="Ingrese su contraseña" required>
+                            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
                     <div class="d-flex py-2 mt-2 flex-column justify-content-center align-items-center">

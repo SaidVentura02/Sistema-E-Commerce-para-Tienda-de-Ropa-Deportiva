@@ -7,7 +7,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link href="{{ asset('css/checkout.css') }}" rel="stylesheet">
   <style>
     #mapa-entrega { height: 380px; width: 100%; border-radius: 12px; border: 1px solid #dee2e6; z-index: 1; }
@@ -61,53 +61,70 @@
                 <div class="row g-3">
                   <div class="col-md-6">
                     <label for="full-name" class="form-label">Nombre de quien recibe <span>*</span></label>
-                    <input id="full-name" type="text" class="form-control" placeholder="Nombre completo" maxlength="150">
+                    <input id="full-name" type="text" class="form-control" placeholder="Nombre completo" maxlength="150"
+                           value="{{ $usuario->name ?? '' }}">
                   </div>
                   <div class="col-md-6">
                     <label for="phone" class="form-label">Teléfono <span>*</span></label>
-                    <input id="phone" type="tel" class="form-control" placeholder="Ej. 9999-9999" maxlength="20">
+                    <input id="phone" type="tel" class="form-control" placeholder="Ej. 9999-9999" maxlength="20"
+                           value="{{ $direccionPrincipal->telefono ?? $usuario->cliente?->telefono ?? $usuario->telefono ?? '' }}">
                   </div>
 
                   <div class="col-12">
                     <label class="form-label">Ubicación exacta de entrega <span>*</span></label>
-                    <div id="location-preview" class="location-preview-box d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div id="location-preview" class="location-preview-box {{ $direccionPrincipal ? 'selected' : '' }} d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                       <div>
-                        <div class="fw-semibold text-dark" id="location-title"><i class="bi bi-pin-map text-danger me-1"></i> Aún no has marcado tu ubicación en el mapa</div>
-                        <small class="text-muted d-block mt-1" id="location-coords">Haz clic en el botón para abrir el mapa y fijar el punto de entrega.</small>
+                        <div class="fw-semibold text-dark" id="location-title">
+                          @if($direccionPrincipal)
+                            <i class="bi bi-check-circle-fill text-success me-1"></i> {{ $direccionPrincipal->direccion_detalle }}
+                          @else
+                            <i class="bi bi-pin-map text-danger me-1"></i> Aún no has marcado tu ubicación en el mapa
+                          @endif
+                        </div>
+                        <small class="text-muted d-block mt-1" id="location-coords">
+                          @if($direccionPrincipal && $direccionPrincipal->latitud)
+                            Coordenadas: {{ $direccionPrincipal->latitud }}, {{ $direccionPrincipal->longitud }}
+                          @else
+                            Haz clic en el botón para abrir el mapa y fijar el punto de entrega.
+                          @endif
+                        </small>
                       </div>
                       <button type="button" class="btn btn-dark flex-shrink-0" data-bs-toggle="modal" data-bs-target="#modalMapaEntrega">
                         <i class="bi bi-geo-alt-fill me-1"></i> Abrir mapa
                       </button>
                     </div>
 
-                    <input type="hidden" id="direccion_id">
-                    <input type="hidden" id="latitud">
-                    <input type="hidden" id="longitud">
-                    <input type="hidden" id="street">
+                    <input type="hidden" id="direccion_id" value="{{ $direccionPrincipal->id ?? '' }}">
+                    <input type="hidden" id="latitud" value="{{ $direccionPrincipal->latitud ?? '' }}">
+                    <input type="hidden" id="longitud" value="{{ $direccionPrincipal->longitud ?? '' }}">
+                    <input type="hidden" id="street" value="{{ $direccionPrincipal->direccion_detalle ?? '' }}">
                   </div>
 
                   <div class="col-md-6">
                     <label for="department" class="form-label">Departamento <span>*</span></label>
+                    @php $deptoActual = $direccionPrincipal->departamento_nombre ?? ''; @endphp
                     <select id="department" class="form-select">
                       <option value="">Seleccionar departamento</option>
-                      <option>Francisco Morazán</option>
-                      <option>Cortés</option>
-                      <option>Atlántida</option>
-                      <option>Comayagua</option>
+                      <option {{ str_contains($deptoActual, 'Francisco Morazán') ? 'selected' : '' }}>Francisco Morazán</option>
+                      <option {{ str_contains($deptoActual, 'Cortés') ? 'selected' : '' }}>Cortés</option>
+                      <option {{ str_contains($deptoActual, 'Atlántida') ? 'selected' : '' }}>Atlántida</option>
+                      <option {{ str_contains($deptoActual, 'Comayagua') ? 'selected' : '' }}>Comayagua</option>
                       <option>Otro departamento</option>
                     </select>
                   </div>
                   <div class="col-md-6">
                     <label for="city" class="form-label">Ciudad / municipio <span>*</span></label>
-                    <input id="city" class="form-control" placeholder="Ej. Tegucigalpa" maxlength="100">
+                    <input id="city" class="form-control" placeholder="Ej. Tegucigalpa" maxlength="100"
+                           value="{{ $direccionPrincipal->municipio_nombre ?? '' }}">
                   </div>
                   <div class="col-12">
                     <label for="referencia" class="form-label">Referencia adicional <span class="optional">(opcional)</span></label>
-                    <input id="referencia" type="text" class="form-control" placeholder="Ej. Portón negro, frente a parque, casa #12" maxlength="200">
+                    <input id="referencia" type="text" class="form-control" placeholder="Ej. Portón negro, frente a parque, casa #12" maxlength="200"
+                           value="{{ $direccionPrincipal->referencia ?? '' }}">
                   </div>
                   <div class="col-12">
                     <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="es-principal-check">
+                      <input class="form-check-input" type="checkbox" id="es-principal-check" {{ !$direccionPrincipal ? 'checked' : '' }}>
                       <label class="form-check-label small text-muted" for="es-principal-check">Marcar como mi dirección principal de entrega</label>
                     </div>
                   </div>
@@ -120,9 +137,21 @@
             <section class="form-step d-none" data-step="2" aria-label="Datos fiscales">
               <div class="info-strip"><i class="bi bi-receipt"></i><span>Estos datos se emitirán en tu Factura SAR con CAI activo e ISV del 15%.</span></div>
               <div class="row g-3 mt-1">
-                <div class="col-md-6"><label class="form-label" for="fiscal-name">Nombre para facturar <span>*</span></label><input class="form-control" id="fiscal-name" placeholder="Nombre o razón social" maxlength="150"></div>
-                <div class="col-md-6"><label class="form-label" for="fiscal-rtn">RTN <span class="optional">(opcional, deja vacío para CF)</span></label><input class="form-control" id="fiscal-rtn" placeholder="Ej. 08011999123456" inputmode="numeric" maxlength="20"></div>
-                <div class="col-12"><label class="form-label" for="fiscal-email">Correo para confirmación <span>*</span></label><input class="form-control" id="fiscal-email" type="email" placeholder="correo@ejemplo.com" maxlength="150"></div>
+                <div class="col-md-6">
+                  <label class="form-label" for="fiscal-name">Nombre para facturar <span>*</span></label>
+                  <input class="form-control" id="fiscal-name" placeholder="Nombre o razón social" maxlength="150"
+                         value="{{ $usuario->name ?? '' }}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="fiscal-rtn">RTN <span class="optional">(opcional, deja vacío para CF)</span></label>
+                  <input class="form-control" id="fiscal-rtn" placeholder="Ej. 08011999123456" inputmode="numeric" maxlength="20"
+                         value="{{ $usuario->cliente?->rtn ?? $usuario->rtn ?? '' }}">
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="fiscal-email">Correo para confirmación <span>*</span></label>
+                  <input class="form-control" id="fiscal-email" type="email" placeholder="correo@ejemplo.com" maxlength="150"
+                         value="{{ $usuario->email ?? '' }}">
+                </div>
               </div>
             </section>
 
@@ -160,6 +189,12 @@
           @endforeach
           <div class="totals">
             <div><span>Subtotal productos</span><strong>L {{ number_format($subtotal, 2) }}</strong></div>
+            @if(($descuento ?? 0) > 0)
+              <div class="text-success">
+                <span><i class="bi bi-tag-fill me-1"></i> {{ $motivoDescuento }}</span>
+                <strong>- L {{ number_format($descuento, 2) }}</strong>
+              </div>
+            @endif
             <div><span>ISV (15%)</span><strong>L {{ number_format($isv, 2) }}</strong></div>
             <div class="grand-total"><span>Total a pagar</span><strong>L {{ number_format($total, 2) }}</strong></div>
           </div>
@@ -184,7 +219,10 @@
           <div class="mt-3 p-2 bg-light rounded border">
             <small class="text-muted d-block">Dirección detectada:</small>
             <strong id="modal-direccion-texto" class="small">Mueve el marcador para detectar la dirección...</strong>
-            <div class="text-muted small mt-1" id="modal-coords-texto">Lat: 14.072300, Lng: -87.192100</div>
+            <div class="text-muted small mt-1" id="modal-coords-texto">
+              Lat: {{ number_format((float) ($direccionPrincipal->latitud ?? 14.0723), 6) }},
+              Lng: {{ number_format((float) ($direccionPrincipal->longitud ?? -87.1921), 6) }}
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -196,14 +234,17 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
       const API_REVERSE = "{{ route('api.ubicacion.reverse') }}";
       const API_DIRECCIONES = "{{ route('api.ubicacion.direcciones.index') }}";
       let pasoActual = 1, mapa = null, marcador = null;
-      let latSel = 14.0723, lngSel = -87.1921;
-      let dirDet = 'Tegucigalpa, Francisco Morazán, Honduras', ciudadDet = 'Distrito Central', deptoDet = 'Francisco Morazán';
+      let latSel = {{ (float) ($direccionPrincipal->latitud ?? 14.0723) }};
+      let lngSel = {{ (float) ($direccionPrincipal->longitud ?? -87.1921) }};
+      let dirDet = @json($direccionPrincipal->direccion_detalle ?? 'Tegucigalpa, Francisco Morazán, Honduras');
+      let ciudadDet = @json($direccionPrincipal->municipio_nombre ?? 'Distrito Central');
+      let deptoDet = @json($direccionPrincipal->departamento_nombre ?? 'Francisco Morazán');
 
       const $ = id => document.getElementById(id);
       const alertBox = $('form-alert');
@@ -217,15 +258,15 @@
           }
       }
 
-      // 1. Cargar direcciones guardadas desde la API
       fetch(API_DIRECCIONES, { headers: { Accept: 'application/json' } })
           .then(r => r.json())
           .then(json => {
               if (!json.ok || !json.direcciones?.length) return;
               $('saved-addresses-wrapper').classList.remove('d-none');
+              const idActual = Number($('direccion_id').value || 0);
               json.direcciones.forEach(dir => {
                   const card = document.createElement('div');
-                  card.className = 'saved-address-card d-flex justify-content-between align-items-center';
+                  card.className = 'saved-address-card d-flex justify-content-between align-items-center' + (Number(dir.id) === idActual ? ' active' : '');
                   card.innerHTML = `<div><strong class="d-block text-dark">${dir.alias}</strong><small class="text-muted">${dir.direccion_detalle}</small></div><span class="badge bg-light text-dark border">Usar</span>`;
                   card.onclick = () => {
                       document.querySelectorAll('.saved-address-card').forEach(c => c.classList.remove('active'));
@@ -246,7 +287,6 @@
               });
           }).catch(() => {});
 
-      // 2. Mapa Leaflet + API Reverse Geocoding
       async function geocodificar(lat, lng) {
           latSel = Number(lat.toFixed(6));
           lngSel = Number(lng.toFixed(6));
@@ -262,16 +302,28 @@
           $('modal-direccion-texto').textContent = dirDet;
       }
 
-      $('modalMapaEntrega').addEventListener('shown.bs.modal', () => {
+      function inicializarMapa() {
           if (!mapa) {
               mapa = L.map('mapa-entrega').setView([latSel, lngSel], 14);
-              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                  maxZoom: 19,
+                  attribution: '&copy; OpenStreetMap'
+              }).addTo(mapa);
               marcador = L.marker([latSel, lngSel], { draggable: true }).addTo(mapa);
               marcador.on('dragend', () => geocodificar(marcador.getLatLng().lat, marcador.getLatLng().lng));
-              mapa.on('click', e => { marcador.setLatLng(e.latlng); geocodificar(e.latlng.lat, e.latlng.lng); });
+              mapa.on('click', e => {
+                  marcador.setLatLng(e.latlng);
+                  geocodificar(e.latlng.lat, e.latlng.lng);
+              });
               geocodificar(latSel, lngSel);
           }
-          setTimeout(() => mapa.invalidateSize(), 150);
+          setTimeout(() => mapa.invalidateSize(), 250);
+          setTimeout(() => mapa.invalidateSize(), 600);
+      }
+
+      $('modalMapaEntrega').addEventListener('shown.bs.modal', inicializarMapa);
+      document.querySelector('[data-bs-target="#modalMapaEntrega"]')?.addEventListener('click', () => {
+          setTimeout(inicializarMapa, 300);
       });
 
       $('btn-gps').onclick = () => navigator.geolocation?.getCurrentPosition(
@@ -296,7 +348,6 @@
           $('location-coords').textContent = `Coordenadas registradas: ${latSel}, ${lngSel}`;
       };
 
-      // 3. Pasos y envío
       document.querySelectorAll('input[name="tipo_entrega"]').forEach(r => r.onchange = () => {
           const envio = r.value === 'envio';
           $('address-fields').classList.toggle('d-none', !envio);

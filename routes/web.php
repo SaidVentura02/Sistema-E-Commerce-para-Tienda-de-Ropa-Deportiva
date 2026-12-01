@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
+use App\Http\Controllers\Admin\DashboardController;
 
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
 
@@ -81,3 +82,7 @@ Route::prefix('api/ubicacion')->name('api.ubicacion.')->group(function () {
     Route::get('/direcciones', [UbicacionApiController::class, 'misDirecciones'])->name('direcciones.index');
     Route::post('/direcciones', [UbicacionApiController::class, 'guardarDireccion'])->name('direcciones.store');
 });
+
+Route::get('/admin/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'rol:Administrador'])
+    ->name('admin.dashboard');

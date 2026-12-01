@@ -6,11 +6,11 @@ use App\Models\User;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    #esta y showregister ahora son segun el rol no directo al panel de marcas del admin
     public function showLogin(){
         if (Auth::check()){
             return $this->redirigirPorRol();
@@ -19,7 +19,6 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    #nueva funcion login que redirige segun el rol
     public function login(Request $request){
         $logInfo = $request->validate([
             'email' => 'required|email',
@@ -38,7 +37,6 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    #funcion nueva: redirige segun el rol, admin a protal admin, cliente a inicio con su perfil
     private function redirigirPorRol(){
         $rol = Auth::user()->role?->nombre;
         switch($rol){
@@ -66,33 +64,44 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    //nueva funcion, ahora no permite seleccionar rol al usuario
     public function register(Request $request){
         $request->validate([
             'name' => 'required|string|max:255',
             'telefono' => 'nullable|string|max:20',
             'rtn' => 'nullable|string|max:20',
+            'fecha_nacimiento' => 'required|date|before:today|after:1900-01-01',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:5',
+        ], [
+            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'fecha_nacimiento.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
         ]);
 
-        $rolCliente = Role::where('nombre', 'Cliente')->firstOrFail();
-        $user = User::create([
-            'name' => $request->name,
-            'role_id' => $rolCliente->id,
-            'telefono' => $request->telefono,
-            'rtn' => $request->rtn,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'activo' => true
-        ]);
+       $rolCliente = Role::where('nombre', 'Cliente')->firstOrFail();
+
+        $user = DB::transaction(function () use ($request, $rolCliente) {
+            $nuevoUser = User::create([
+                'name'     => $request->name,
+                'role_id'  => $rolCliente->id,
+                'email'    => $request->email,
+                'password' => Hash::make($request->password),
+                'activo'   => true,
+            ]);
+
+            $nuevoUser->cliente()->create([
+                'telefono'         => $request->telefono,
+                'rtn'              => $request->rtn,
+                'fecha_nacimiento' => $request->fecha_nacimiento,
+            ]);
+
+            return $nuevoUser;
+        });
 
         Auth::login($user);
         $request->session()->regenerate();
         return redirect()->route('inicio')
             ->with('success', 'Se ha creado un nuevo usuario.');
     }
-
 
     public function logout(Request $request){
         Auth::logout();

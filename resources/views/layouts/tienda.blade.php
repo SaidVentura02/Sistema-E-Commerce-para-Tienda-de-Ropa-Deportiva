@@ -27,24 +27,25 @@
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-4">
                     <li class="nav-item"><a class="nav-link active" aria-current="page" href="{{ url('/') }}">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Mujer</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Hombre</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Accesorios</a></li>
-                    <li class="nav-item"><a class="nav-link text-danger" href="#">Ofertas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
+                    <li class="nav-item"><a class="nav-link text-danger" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" id="menuDisciplinas" href="#" role="button"
                            data-bs-toggle="dropdown" aria-expanded="false">Disciplinas</a>
-                        <ul class="dropdown-menu" aria-labelledby="menuDisciplinas">
-                            <li><a class="dropdown-item" href="#">Fútbol</a></li>
-                            <li><a class="dropdown-item" href="#">Running</a></li>
-                            <li><a class="dropdown-item" href="#">Basketball</a></li>
-                            <li><a class="dropdown-item" href="#">Gimnasio</a></li>
+                        <ul class="dropdown-menu" aria-labelledby="menuDisciplinas" style="max-height: 320px; overflow-y: auto;">
+                            @foreach ($disciplinasMenu as $nombreDisciplina)
+                                <li><a class="dropdown-item" href="{{ route('catalogo.index', ['disciplina' => $nombreDisciplina]) }}">{{ $nombreDisciplina }}</a></li>
+                            @endforeach
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ route('catalogo.index') }}">Ver todo el catálogo</a></li>
                         </ul>
                     </li>
                 </ul>
 
-                <form class="d-flex me-xl-3 mb-2 mb-xl-0" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Buscar productos" aria-label="Buscar">
+                <form class="d-flex me-xl-3 mb-2 mb-xl-0" role="search" action="{{ route('catalogo.index') }}" method="GET">
+                    <input class="form-control me-2" type="search" name="q" maxlength="100" placeholder="Buscar productos" aria-label="Buscar">
                     <button class="btn btn-outline-dark" type="submit"><i class="bi-search"></i></button>
                 </form>
 
@@ -96,10 +97,10 @@
                 <div class="col-6 col-md-4">
                     <h6 class="fw-bolder">Tienda</h6>
                     <ul class="list-unstyled mb-0">
-                        <li><a class="text-white-50 text-decoration-none" href="#">Mujer</a></li>
-                        <li><a class="text-white-50 text-decoration-none" href="#">Hombre</a></li>
-                        <li><a class="text-white-50 text-decoration-none" href="#">Accesorios</a></li>
-                        <li><a class="text-white-50 text-decoration-none" href="#">Ofertas</a></li>
+                        <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
+                        <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
+                        <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
+                        <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                     </ul>
                 </div>
                 <div class="col-6 col-md-4">

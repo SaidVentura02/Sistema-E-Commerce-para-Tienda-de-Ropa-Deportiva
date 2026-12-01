@@ -14,7 +14,7 @@
                 <p class="text-uppercase text-white-50 mb-2">Nueva temporada</p>
                 <h1 class="display-4 fw-bolder">Entrena sin límites</h1>
                 <p class="lead fw-normal text-white-50 mb-4">Ropa y calzado deportivo para Fútbol, Running, Basketball y Gimnasio.</p>
-                <a class="btn btn-light btn-lg px-4" href="#novedades">Ver colección</a>
+                <a class="btn btn-light btn-lg px-4" href="{{ route('catalogo.index') }}">Ver colección</a>
             </div>
         </div>
     </header>
@@ -25,7 +25,7 @@
             <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-lg-4 g-4">
                 @foreach ($disciplinas as $disciplina)
                     <div class="col">
-                        <a href="#" class="card text-white text-decoration-none h-100 border-0 shadow-sm" style="background-color: {{ $colores[$loop->index] ?? '#2e3236' }}">
+                        <a href="{{ route('catalogo.index', ['disciplina' => $disciplina->nombre]) }}" class="card text-white text-decoration-none h-100 border-0 shadow-sm" style="background-color: {{ $colores[$loop->index] ?? '#2e3236' }}">
                             <div class="card-body d-flex align-items-center justify-content-center py-5">
                                 <h5 class="card-title fw-bolder mb-0">{{ $disciplina->nombre }}</h5>
                             </div>

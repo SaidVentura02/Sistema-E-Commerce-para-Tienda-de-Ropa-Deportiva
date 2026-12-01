@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
@@ -13,11 +14,13 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
 
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
-//para productos
+
 Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
 Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
+Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
+Route::get('/catalogo/productos', [CatalogoController::class, 'listado'])->name('catalogo.listado');
 
-#se agrego el middleware a esta pagina
+
 Route::view('/admin/dashboard', 'admin.dashboard')
     ->middleware(['auth', 'rol:Administrador'])
     ->name('admin.dashboard');
@@ -28,7 +31,7 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); 
 
-// Catálogos maestros (Said, johann ya lo agrego)
+
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 

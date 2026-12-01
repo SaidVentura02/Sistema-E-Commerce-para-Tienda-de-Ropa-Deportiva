@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Categoria;
+use App\Models\Disciplina;
+use App\Models\Marca;
+use App\Models\Producto;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class CatalogoController extends Controller
+{
+    public function index()
+    {
+        return view('tienda.catalogo', [
+            'generos' => ['Hombre', 'Mujer', 'Unisex'],
+            'marcas' => Marca::where('activa', true)->orderBy('nombre')->pluck('nombre'),
+            'categorias' => Categoria::orderBy('nombre')->pluck('nombre'),
+            'disciplinas' => Disciplina::orderBy('nombre')->pluck('nombre'),
+        ]);
+    }
+
+    public function listado(Request $request): JsonResponse
+    {
+        $filtros = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'marca' => 'nullable|string|max:100',
+            'categoria' => 'nullable|string|max:100',
+            'disciplina' => 'nullable|string|max:100',
+            'genero' => 'nullable|in:Hombre,Mujer,Unisex',
+            'precio_min' => 'nullable|numeric|min:0',
+            'precio_max' => 'nullable|numeric|min:0',
+            'ofertas' => 'nullable|boolean',
+            'orden' => 'nullable|in:recientes,precio_asc,precio_desc,nombre',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        $consulta = Producto::with(['marca', 'imagenPrincipal'])->where('activo', true);
+
+        if (!empty($filtros['q'])) {
+            $consulta->where('nombre', 'like', '%' . $filtros['q'] . '%');
+        }
+
+        if (!empty($filtros['marca'])) {
+            $consulta->whereHas('marca', fn ($marca) => $marca->where('nombre', $filtros['marca']));
+        }
+
+        if (!empty($filtros['categoria'])) {
+            $consulta->whereHas('categoria', fn ($categoria) => $categoria->where('nombre', $filtros['categoria']));
+        }
+
+        if (!empty($filtros['disciplina'])) {
+            $consulta->whereHas('disciplina', fn ($disciplina) => $disciplina->where('nombre', $filtros['disciplina']));
+        }
+
+        if (!empty($filtros['genero'])) {
+            $generos = $filtros['genero'] === 'Unisex' ? ['Unisex'] : [$filtros['genero'], 'Unisex'];
+            $consulta->whereIn('genero', $generos);
+        }
+
+        if (isset($filtros['precio_min'])) {
+            $consulta->whereRaw('COALESCE(precio_oferta, precio) >= ?', [$filtros['precio_min']]);
+        }
+
+        if (isset($filtros['precio_max'])) {
+            $consulta->whereRaw('COALESCE(precio_oferta, precio) <= ?', [$filtros['precio_max']]);
+        }
+
+        if (!empty($filtros['ofertas'])) {
+            $consulta->whereNotNull('precio_oferta');
+        }
+
+        switch ($filtros['orden'] ?? 'recientes') {
+            case 'precio_asc':
+                $consulta->orderByRaw('COALESCE(precio_oferta, precio) asc');
+                break;
+            case 'precio_desc':
+                $consulta->orderByRaw('COALESCE(precio_oferta, precio) desc');
+                break;
+            case 'nombre':
+                $consulta->orderBy('nombre');
+                break;
+            default:
+                $consulta->orderByDesc('id');
+        }
+
+        $consulta->orderBy('id');
+
+        $pagina = $consulta->paginate(12);
+
+        return response()->json([
+            'productos' => $pagina->getCollection()
+                ->map(fn (Producto $producto) => $this->formatear($producto))
+                ->values(),
+            'pagina' => $pagina->currentPage(),
+            'ultima' => $pagina->lastPage(),
+            'total' => $pagina->total(),
+        ]);
+    }
+
+    private function formatear(Producto $producto): array
+    {
+        $ruta = $producto->imagenPrincipal?->ruta;
+        $tieneImagen = $ruta && file_exists(public_path($ruta));
+
+        return [
+            'id' => $producto->id,
+            'nombre' => $producto->nombre,
+            'marca' => $producto->marca->nombre,
+            'precio' => number_format($producto->precio, 2),
+            'precio_oferta' => $producto->precio_oferta !== null ? number_format($producto->precio_oferta, 2) : null,
+            'imagen' => asset($tieneImagen ? $ruta : 'img/productos/no-disponible.jpg'),
+            'tiene_imagen' => $tieneImagen,
+            'url' => route('productos.show', $producto->id),
+        ];
+    }
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mi carrito | Tienda deportiva</title>
+  <title>Mi carrito | SPORT CENTER</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 <body>
 <header class="site-header">
   <div class="container-xl d-flex align-items-center justify-content-between header-inner">
-    <a class="brand" href="{{ route('inicio') }}"><span class="brand-symbol"><i class="bi bi-lightning-charge-fill"></i></span><span>TIENDA <strong>DEPORTIVA</strong><small>MOVE YOUR WORLD</small></span></a>
+    <a class="brand" href="{{ route('inicio') }}"><span class="brand-symbol"><i class="bi bi-lightning-charge-fill"></i></span><span>SPORT <strong>CENTER</strong><small>MOVE YOUR WORLD</small></span></a>
     <nav class="main-nav d-none d-lg-flex" aria-label="Navegación principal">
       <a href="{{ route('inicio') }}">Inicio</a>
       <a href="{{ route('factura.sar') }}">Facturas SAR</a>

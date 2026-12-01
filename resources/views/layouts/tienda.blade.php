@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('titulo', 'Sport Center')</title>
+    <title>@yield('titulo', 'SPORT CENTER')</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon.ico') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet">
     <link href="{{ asset('assets/css/styles.css') }}" rel="stylesheet">
@@ -16,7 +16,7 @@
 
     <nav class="navbar navbar-expand-xl navbar-light bg-light">
         <div class="container px-4 px-lg-5">
-            <a class="navbar-brand fw-bolder" href="{{ url('/') }}">Sport Center</a>
+            <a class="navbar-brand fw-bolder" href="{{ url('/') }}">SPORT CENTER</a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
@@ -91,7 +91,7 @@
         <div class="container px-4 px-lg-5">
             <div class="row gy-4">
                 <div class="col-12 col-md-4">
-                    <h5 class="fw-bolder">Sport Center</h5>
+                    <h5 class="fw-bolder">SPORT CENTER</h5>
                     <p class="text-white-50 mb-0">Ropa y calzado deportivo para Fútbol, Running, Basketball y Gimnasio.</p>
                 </div>
                 <div class="col-6 col-md-4">
@@ -110,7 +110,7 @@
                 </div>
             </div>
             <hr class="border-secondary my-4">
-            <p class="m-0 text-center text-white-50 small">&copy; 2026 Sport Center | ISC-305 Programación Web | UNAH</p>
+            <p class="m-0 text-center text-white-50 small">&copy; 2026 SPORT CENTER | ISC-305 Programación Web | UNAH</p>
         </div>
     </footer>
 

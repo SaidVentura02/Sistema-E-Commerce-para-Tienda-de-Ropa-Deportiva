@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Administración') | Sport Center</title>
+    <title>@yield('title', 'Administración') | SPORT CENTER</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
@@ -23,7 +23,7 @@
         <aside class="admin-sidebar d-none d-lg-flex flex-column overflow-auto" aria-label="Navegación administrativa">
             <a href="{{ route($rutaPanel) }}" class="brand-mark text-decoration-none">
                 <span class="brand-symbol"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
-                <span><strong>Sport Center</strong><small>{{ $nombrePanel }}</small></span>
+                <span><strong>SPORT CENTER</strong><small>{{ $nombrePanel }}</small></span>
             </a>
             <div class="sidebar-section">MENÚ PRINCIPAL</div>
             <!--solo para usar el menu-admin-->
@@ -38,7 +38,7 @@
         {{-- Menú móvil: Bootstrap lo abre y lo cierra sin JavaScript propio --}}
         <div class="offcanvas offcanvas-start mobile-sidebar text-bg-dark" tabindex="-1" id="menuAdmin" aria-labelledby="menuAdminTitulo">
             <div class="offcanvas-header">
-                <h2 class="offcanvas-title fs-5" id="menuAdminTitulo">Sport Center <span class="text-lime">{{ $nombrePanel }}</span></h2>
+                <h2 class="offcanvas-title fs-5" id="menuAdminTitulo">SPORT CENTER <span class="text-lime">{{ $nombrePanel }}</span></h2>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar menú"></button>
             </div>
             <div class="offcanvas-body d-flex flex-column">
@@ -68,7 +68,7 @@
             <main class="admin-content" id="contenido-principal">
                 @yield('content')
             </main>
-            <footer class="admin-footer"><span>Sport Center · Proyecto académico ISC-305</span><span>Diseñado con Laravel Blade + Bootstrap 5</span></footer>
+            <footer class="admin-footer"><span>SPORT CENTER · Proyecto académico ISC-305</span><span>Diseñado con Laravel Blade + Bootstrap 5</span></footer>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

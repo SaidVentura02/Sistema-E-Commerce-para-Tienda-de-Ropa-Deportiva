@@ -4,117 +4,114 @@
 
 @section('content')
 
-<div class="container px-4 px-lg-5 py-5">
+<div class="container px-4 px-lg-5 py-4 py-lg-5 ad-prod-page">
 
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb ad-prod-breadcrumb mb-0">
             <li class="breadcrumb-item"><a href="{{ route('inicio') }}">Inicio</a></li>
-            <li class="breadcrumb-item">{{ $producto->categoria->nombre }}</li>
-            <li class="breadcrumb-item active">{{ $producto->nombre }}</li>
+            <li class="breadcrumb-item"><a href="{{ route('catalogo.index', ['categoria' => $producto->categoria->nombre]) }}">{{ $producto->categoria->nombre }}</a></li>
+            <li class="breadcrumb-item active text-dark">{{ $producto->nombre }}</li>
         </ol>
     </nav>
 
-    <div class="row gx-5 align-items-start mt-4">
+    <div class="row gx-5 align-items-start">
         {{-- Imagen del producto --}}
         <div class="col-md-6 mb-4">
-            @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
-                <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}" class="img-fluid rounded border w-100">
-            @elseif (file_exists(public_path('img/productos/sinimagen.jpg')))
-                <img src="{{ asset('img/productos/no-disponible.jpg') }}" alt="Imagen no disponible" class="img-fluid rounded border w-100">
-            @else
-                <div class="bg-light border rounded ratio ratio-1x1">
+            <div class="ad-prod-media">
+                @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
+                    <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}">
+                @elseif (file_exists(public_path('img/productos/no-disponible.jpg')))
+                    <img src="{{ asset('img/productos/no-disponible.jpg') }}" alt="Imagen no disponible" style="object-fit: contain; padding: 2rem;">
+                @else
                     <div class="d-flex flex-column justify-content-center align-items-center text-secondary">
                         <i class="bi bi-image display-1"></i>
-                        <p class="mt-3">Imagen no disponible</p>
+                        <p class="mt-3 text-uppercase small fw-bold">Imagen no disponible</p>
                     </div>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
 
-        {{-- Informacion del producto --}}
+        {{-- Información del producto --}}
         <div class="col-md-6">
-            <p class="text-muted mb-2">{{ $producto->marca->nombre }}</p>
-            <h1 class="fw-bold">{{ $producto->nombre }}</h1>
+            <div class="ad-prod-kicker mb-1">
+                {{ $producto->marca->nombre }} · {{ $producto->disciplina->nombre }}
+            </div>
+            <h1 class="ad-prod-title mb-3">{{ $producto->nombre }}</h1>
 
-            <div class="fs-4 my-3">
+            <div class="my-3">
                 @if ($producto->precio_oferta)
-                    <span class="text-decoration-line-through text-muted">L {{ number_format($producto->precio, 2) }}</span>
-                    <span class="text-danger fw-bold">L {{ number_format($producto->precio_oferta, 2) }}</span>
+                    <span class="fw-bold fs-4 me-2" style="color: #e32b2b;">L {{ number_format($producto->precio_oferta, 2) }}</span>
+                    <span class="text-decoration-line-through" style="color: #767677; font-size: 15px;">L {{ number_format($producto->precio, 2) }}</span>
                 @else
-                    <span class="fw-bold">L {{ number_format($producto->precio, 2) }}</span>
+                    <span class="fw-bold fs-4 text-dark">L {{ number_format($producto->precio, 2) }}</span>
                 @endif
             </div>
 
-            <p class="lead">{{ $producto->descripcion }}</p>
-            <hr>
-            <p><strong>Categoria:</strong> {{ $producto->categoria->nombre }}</p>
-            <p><strong>Disciplina:</strong> {{ $producto->disciplina->nombre }}</p>
-            <p><strong>Genero:</strong> {{ $producto->genero }}</p>
+            <p class="mb-4" style="font-size: 15px; line-height: 22px; color: #222;">{{ $producto->descripcion }}</p>
 
-            <hr>
-            {{-- Seleccion de talla --}}
+            <div class="d-flex flex-wrap gap-4 py-3 border-top border-bottom mb-4" style="font-size: 13px;">
+                <div><span class="text-uppercase text-muted d-block">Categoría</span><strong>{{ $producto->categoria->nombre }}</strong></div>
+                <div><span class="text-uppercase text-muted d-block">Disciplina</span><strong>{{ $producto->disciplina->nombre }}</strong></div>
+                <div><span class="text-uppercase text-muted d-block">Género</span><strong>{{ $producto->genero }}</strong></div>
+            </div>
+
+            {{-- Selección de talla --}}
             <div class="mb-4">
-                <h5 class="fw-bold">Selecciona tu talla</h5>
-                <div class="d-flex flex-wrap gap-2 mt-3">
+                <div class="text-uppercase fw-bold small mb-2" style="letter-spacing: 0.08em;">Tallas</div>
+                <div class="d-flex flex-wrap gap-2">
                     @forelse ($tallas as $talla)
                         <input type="radio" class="btn-check" name="talla" id="talla{{ $talla->id }}" value="{{ $talla->id }}" autocomplete="off">
-                        <label class="btn btn-outline-dark" for="talla{{ $talla->id }}">{{ $talla->nombre }}</label>
+                        <label class="ad-size-label" for="talla{{ $talla->id }}">{{ $talla->nombre }}</label>
                     @empty
-                        <p class="text-muted">No hay tallas disponibles</p>
+                        <p class="text-muted small">No hay tallas disponibles</p>
                     @endforelse
                 </div>
             </div>
 
-            {{-- Seleccion de color --}}
+            {{-- Selección de color --}}
             <div class="mb-4">
-                <h5 class="fw-bold">Selecciona tu color</h5>
-                <div class="d-flex flex-wrap gap-2 mt-3">
+                <div class="text-uppercase fw-bold small mb-2" style="letter-spacing: 0.08em;">Colores</div>
+                <div class="d-flex flex-wrap gap-2">
                     @forelse ($colores as $color)
                         <input type="radio" class="btn-check" name="color" id="color{{ $color->id }}" value="{{ $color->id }}" autocomplete="off">
-                        <label class="btn btn-outline-dark" for="color{{ $color->id }}">
+                        <label class="ad-size-label" for="color{{ $color->id }}">
                             <i class="bi bi-circle-fill" style="color: {{ $color->codigo_hex }}"></i>
                             {{ $color->nombre }}
                         </label>
                     @empty
-                        <p class="text-muted">No hay colores disponibles</p>
+                        <p class="text-muted small">No hay colores disponibles</p>
                     @endforelse
                 </div>
             </div>
 
-            {{-- Informacion de stock --}}
-            <div class="alert alert-secondary" id="informacionstock" data-ruta="{{ route('productos.stock', $producto->id) }}" role="status">
+            {{-- Información de stock --}}
+            <div class="alert rounded-0 border-0 mb-4" style="background: #eceff1; color: #000; font-size: 14px;" id="informacionstock" data-ruta="{{ route('productos.stock', $producto->id) }}" role="status">
                 Selecciona una talla y un color para consultar la disponibilidad del producto.
             </div>
 
-            {{-- Seleccion de cantidad --}}
+            {{-- Selección de cantidad --}}
             <div class="mb-4">
-                <h5 class="fw-bold">Cantidad</h5>
-                <div class="row g-2 align-items-center">
-                    <div class="col-auto">
-                        <button type="button" class="btn btn-outline-dark" id="restarcantidad" disabled><i class="bi bi-dash"></i></button>
-                    </div>
-                    <div class="col-3">
-                        <input type="number" class="form-control text-center" id="cantidad" name="cantidad" value="0" min="0" readonly>
-                    </div>
-                    <div class="col-auto">
-                        <button type="button" class="btn btn-outline-dark" id="sumarcantidad" disabled><i class="bi bi-plus"></i></button>
-                    </div>
+                <div class="text-uppercase fw-bold small mb-2" style="letter-spacing: 0.08em;">Cantidad</div>
+                <div class="ad-qty-box">
+                    <button type="button" id="restarcantidad" disabled><i class="bi bi-dash"></i></button>
+                    <input type="number" id="cantidad" name="cantidad" value="0" min="0" readonly>
+                    <button type="button" id="sumarcantidad" disabled><i class="bi bi-plus"></i></button>
                 </div>
             </div>
 
-            {{-- Identificador de la variante seleccionada --}}
             <input type="hidden" id="varianteid" name="variante_id">
 
-            {{-- Boton conectado al carrito --}}
-            <button type="button" class="btn btn-dark w-100 mb-3" id="agregarcarrito" disabled>
-                <i class="bi bi-cart-plus"></i> Agregar al carrito
+            {{-- Botón conectado al carrito --}}
+            <button type="button" class="ad-cta-primary mb-3" id="agregarcarrito" disabled>
+                <span>Agregar al carrito</span>
+                <i class="bi bi-arrow-right fs-5"></i>
             </button>
 
-            <div id="alerta-carrito" class="alert d-none" role="alert"></div>
+            <div id="alerta-carrito" class="alert rounded-0 d-none" role="alert"></div>
 
-            <div class="d-flex gap-2 mt-3">
-                <a href="{{ route('inicio') }}" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i> Volver a la tienda</a>
-                <a href="{{ route('carrito.index') }}" class="btn btn-outline-success"><i class="bi bi-bag"></i> Ir al carrito</a>
+            <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                <a href="{{ route('inicio') }}" class="ad-cta-secondary"><i class="bi bi-arrow-left"></i> Volver a la tienda</a>
+                <a href="{{ route('carrito.index') }}" class="ad-cta-secondary"><i class="bi bi-bag"></i> Ir al carrito</a>
             </div>
         </div>
     </div>
@@ -131,7 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!btnAgregar) return;
 
-    // Habilita el botón automáticamente en cuanto producto.js rellena #varianteid y #cantidad > 0
     setInterval(() => {
         const tieneVariante = inputVariante && inputVariante.value !== '';
         const tieneCantidad = inputCantidad && parseInt(inputCantidad.value || '0', 10) > 0;
@@ -147,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cantidad = parseInt(inputCantidad.value || '0', 10);
 
         if (!varianteId || cantidad <= 0) {
-            alerta.className = 'alert alert-warning';
+            alerta.className = 'alert alert-warning rounded-0';
             alerta.textContent = 'Selecciona una talla, un color y una cantidad válida.';
             return;
         }
@@ -168,16 +164,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await resp.json();
 
+            if (resp.status === 401 || data.requires_auth) {
+                window.location.href = data.redirect || "{{ route('login') }}";
+                return;
+            }
+
             if (!resp.ok || !data.ok) {
-                alerta.className = 'alert alert-danger';
+                alerta.className = 'alert alert-danger rounded-0';
                 alerta.textContent = data.mensaje || 'No se pudo agregar al carrito.';
                 return;
             }
 
-            alerta.className = 'alert alert-success';
+            alerta.className = 'alert alert-dark rounded-0';
             alerta.textContent = `${data.mensaje} (${data.resumen.unidades} artículo(s) en tu carrito)`;
         } catch (err) {
-            alerta.className = 'alert alert-danger';
+            alerta.className = 'alert alert-danger rounded-0';
             alerta.textContent = 'Error de conexión al agregar el producto.';
         } finally {
             delete btnAgregar.dataset.enviando;

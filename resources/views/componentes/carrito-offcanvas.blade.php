@@ -7,8 +7,8 @@
 <div class="offcanvas offcanvas-end carrito-drawer" tabindex="-1" id="carritoOffcanvas" aria-labelledby="carritoOffcanvasTitulo">
   <div class="offcanvas-header carrito-drawer-header">
     <div>
-      <span class="carrito-kicker">TU EQUIPO, TU META</span>
-      <h2 class="offcanvas-title" id="carritoOffcanvasTitulo">Mi carrito <span class="carrito-acento">.</span></h2>
+      <span class="carrito-kicker">Sport Center</span>
+      <h2 class="offcanvas-title" id="carritoOffcanvasTitulo">TU CARRITO</h2>
       <p class="carrito-subtitulo" id="drawer-articulos-label">
         {{ $totalArticulos }} {{ $totalArticulos === 1 ? 'artículo' : 'artículos' }} en tu compra
       </p>
@@ -23,23 +23,23 @@
   <div class="offcanvas-body carrito-drawer-body">
     <div id="drawer-list" class="{{ $carritoItems->isEmpty() ? 'd-none' : '' }}" aria-live="polite">
       @foreach ($carritoItems as $varianteId => $item)
-        <div class="d-flex justify-content-between align-items-start gap-2 border-bottom border-secondary-subtle pb-2 mb-2">
+        <div class="carrito-drawer-item">
           <div>
-            <strong class="d-block">{{ $item['nombre'] }}</strong>
-            <small class="d-block opacity-75">
+            <strong class="carrito-drawer-item-title d-block">{{ $item['nombre'] }}</strong>
+            <small class="d-block text-muted">
               Talla: {{ $item['talla'] }} · Color: {{ $item['color'] }}
             </small>
-            <small class="d-block opacity-75">
+            <small class="d-block text-muted">
               Cant: {{ $item['cantidad'] }} × L {{ number_format($item['precio'], 2) }}
             </small>
             @if (!empty($item['tienda_nombre']))
-              <small class="d-block opacity-75"><i class="bi bi-shop me-1"></i>{{ $item['tienda_nombre'] }}</small>
+              <small class="d-block text-muted"><i class="bi bi-shop me-1"></i>{{ $item['tienda_nombre'] }}</small>
             @endif
           </div>
           <div class="text-end">
             <strong class="d-block">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none mt-1 btn-drawer-quitar" data-id="{{ $varianteId }}">
-              <i class="bi bi-trash"></i> Quitar
+            <button type="button" class="btn btn-sm btn-link text-dark fw-bold text-uppercase p-0 mt-1 btn-drawer-quitar" style="font-size: 12px;" data-id="{{ $varianteId }}">
+              Quitar
             </button>
           </div>
         </div>
@@ -64,10 +64,12 @@
     </div>
     <p>Impuestos y descuentos se confirman en checkout.</p>
     <a href="{{ route('carrito.index') }}" class="carrito-drawer-btn carrito-drawer-btn-primary">
-      <i class="bi bi-bag-check"></i> Ver carrito completo <i class="bi bi-arrow-right"></i>
+      <span>Ver carrito completo</span>
+      <i class="bi bi-arrow-right"></i>
     </a>
     <a href="{{ route('checkout.index') }}" id="drawer-checkout" class="carrito-drawer-btn carrito-drawer-btn-dark {{ $carritoItems->isEmpty() ? 'd-none' : '' }}">
-      Continuar al checkout <i class="bi bi-arrow-right"></i>
+      <span>Continuar al checkout</span>
+      <i class="bi bi-arrow-right"></i>
     </a>
   </div>
 </div>
@@ -105,17 +107,17 @@ window.sincronizarCarritoUI = function (carrito, resumen) {
     list.innerHTML = carrito.map(item => {
         const totalItem = Number(item.precio) * Number(item.cantidad);
         return `
-            <div class="d-flex justify-content-between align-items-start gap-2 border-bottom border-secondary-subtle pb-2 mb-2">
+            <div class="carrito-drawer-item">
                 <div>
-                    <strong class="d-block">${item.nombre}</strong>
-                    <small class="d-block opacity-75">Talla: ${item.talla} · Color: ${item.color}</small>
-                    <small class="d-block opacity-75">Cant: ${item.cantidad} × L ${Number(item.precio).toFixed(2)}</small>
-                    ${item.tienda_nombre ? `<small class="d-block opacity-75"><i class="bi bi-shop me-1"></i>${item.tienda_nombre}</small>` : ''}
+                    <strong class="carrito-drawer-item-title d-block">${item.nombre}</strong>
+                    <small class="d-block text-muted">Talla: ${item.talla} · Color: ${item.color}</small>
+                    <small class="d-block text-muted">Cant: ${item.cantidad} × L ${Number(item.precio).toFixed(2)}</small>
+                    ${item.tienda_nombre ? `<small class="d-block text-muted"><i class="bi bi-shop me-1"></i>${item.tienda_nombre}</small>` : ''}
                 </div>
                 <div class="text-end">
                     <strong class="d-block">L ${totalItem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
-                    <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none mt-1 btn-drawer-quitar" data-id="${item.variante_id}">
-                        <i class="bi bi-trash"></i> Quitar
+                    <button type="button" class="btn btn-sm btn-link text-dark fw-bold text-uppercase p-0 mt-1 btn-drawer-quitar" style="font-size: 12px;" data-id="${item.variante_id}">
+                        Quitar
                     </button>
                 </div>
             </div>

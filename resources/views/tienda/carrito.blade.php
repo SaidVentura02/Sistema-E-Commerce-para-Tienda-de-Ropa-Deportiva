@@ -1,114 +1,255 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mi carrito | SPORT CENTER</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="{{ asset('css/carrito.css') }}" rel="stylesheet">
-  <link href="{{ asset('css/carrito-offcanvas.css') }}" rel="stylesheet">
-</head>
-<body>
-<header class="site-header">
-  <div class="container-xl d-flex align-items-center justify-content-between header-inner">
-    <a class="brand" href="{{ route('inicio') }}"><span class="brand-symbol"><i class="bi bi-lightning-charge-fill"></i></span><span>SPORT <strong>CENTER</strong><small>MOVE YOUR WORLD</small></span></a>
-    <nav class="main-nav d-none d-lg-flex" aria-label="Navegación principal">
-      <a href="{{ route('inicio') }}">Inicio</a>
-      <a href="{{ route('factura.sar') }}">Facturas SAR</a>
-    </nav>
-    <div class="header-actions">
-      <span class="header-icon cart-circle" title="Carrito"><i class="bi bi-bag"></i><b id="mini-count">{{ $resumen['unidades'] }}</b></span>
-    </div>
-  </div>
-</header>
+@extends('layouts.tienda')
 
-<div class="promo-strip"><div class="container-xl"><i class="bi bi-truck"></i> ENVÍOS A TODO HONDURAS <span>•</span> COMPRA SEGURA <span>•</span> RETIRO EN TIENDA</div></div>
+@section('titulo', 'Tu carrito | Sport Center')
 
-<main class="container-xl py-4 py-lg-5">
-  @if (session('error'))
-    <div class="alert alert-warning">{{ session('error') }}</div>
-  @endif
+@section('content')
 
-  <div class="breadcrumb-line"><a href="{{ route('inicio') }}">Inicio</a><i class="bi bi-chevron-right"></i><span>Carrito</span></div>
-  <div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-2">
-    <div>
-      <div class="eyebrow"><span></span> TU PRÓXIMA META COMIENZA AQUÍ</div>
-      <h1>Tu carrito<span class="green-dot">.</span></h1>
-      <p>Revisa tus artículos antes de continuar con tu compra.</p>
-    </div>
-    <div class="step-indicator"><span class="current">1. Carrito</span><i class="bi bi-arrow-right"></i><span>2. Datos</span><i class="bi bi-arrow-right"></i><span>3. Pago</span></div>
-  </div>
+<style>
+    .ad-cart-page {
+        font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif;
+        color: #000;
+    }
+    .ad-cart-title {
+        font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        font-weight: 700;
+        font-size: 38px;
+        line-height: 40px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #000;
+    }
+    .ad-step-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .ad-step-bar .current {
+        background: #000;
+        color: #fff;
+        font-weight: 700;
+        padding: 4px 10px;
+    }
+    .ad-cart-item {
+        display: flex;
+        gap: 1.25rem;
+        border: 1px solid #d3d7da;
+        background: #fff;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: border-color 0.15s ease;
+    }
+    .ad-cart-item:hover {
+        border-color: #000;
+    }
+    .ad-cart-thumb {
+        width: 120px;
+        height: 120px;
+        background: #eceff1;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .ad-cart-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .ad-qty-mini {
+        display: inline-flex;
+        border: 1px solid #000;
+        height: 36px;
+    }
+    .ad-qty-mini button {
+        width: 36px;
+        border: 0;
+        background: #fff;
+        color: #000;
+        font-weight: 700;
+    }
+    .ad-qty-mini button:hover {
+        background: #eceff1;
+    }
+    .ad-qty-mini output {
+        width: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+    }
+    .ad-summary-box {
+        border: 1px solid #d3d7da;
+        background: #fff;
+        padding: 1.5rem;
+    }
+    .ad-summary-heading {
+        font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .ad-checkout-cta {
+        background: #000;
+        color: #fff;
+        border: 1px solid #000;
+        border-radius: 0;
+        height: 50px;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .ad-checkout-cta:hover {
+        background: #fff;
+        color: #000;
+    }
+</style>
 
-  <div class="row g-4 align-items-start">
-    <section class="col-lg-8" aria-label="Artículos del carrito">
-      <div class="cart-panel">
-        <div class="panel-heading d-flex align-items-center justify-content-between">
-          <h2>Mis productos <span id="item-label">{{ $resumen['unidades'] }} artículos</span></h2>
-          @if (count($carrito) > 0)
-            <button id="clear-cart" class="text-action" type="button"><i class="bi bi-trash3"></i> Vaciar carrito</button>
-          @endif
-        </div>
+<div class="container px-4 px-lg-5 py-4 py-lg-5 ad-cart-page">
 
-        <div id="cart-list">
-          @forelse ($carrito as $item)
-            <article class="cart-item" data-variante="{{ $item['variante_id'] }}">
-              <div class="item-img">
-                <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" onerror="this.style.display='none';this.parentElement.classList.add('image-fallback')">
-                <i class="bi bi-bag fallback-icon"></i>
-              </div>
-              <div class="item-info">
-                <span class="item-category">{{ $item['categoria'] }}</span>
-                <h3>{{ $item['nombre'] }}</h3>
-                <p>Talla {{ $item['talla'] }} <span>•</span> {{ $item['color'] }}</p>
-                <div class="store-label"><i class="bi bi-geo-alt"></i> {{ $item['tienda_nombre'] }}</div>
-                <button class="remove-item" type="button" data-id="{{ $item['variante_id'] }}"><i class="bi bi-x-circle"></i> Eliminar</button>
-              </div>
-              <div class="item-controls">
-                <strong class="item-total">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
-                <span class="unit-price">L {{ number_format($item['precio'], 2) }} c/u</span>
-                <div class="quantity">
-                  <button type="button" class="minus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] - 1 }}">−</button>
-                  <output>{{ $item['cantidad'] }}</output>
-                  <button type="button" class="plus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] + 1 }}">+</button>
-                </div>
-              </div>
-            </article>
-          @empty
-            <div id="empty-cart" class="empty-cart">
-              <i class="bi bi-bag-x"></i>
-              <h3>Tu carrito está vacío</h3>
-              <p>Explora los productos y encuentra tu próxima prenda favorita.</p>
+    @if (session('error'))
+        <div class="alert alert-warning rounded-0 border-dark">{{ session('error') }}</div>
+    @endif
+    @if (session('success'))
+        <div class="alert alert-dark rounded-0">{{ session('success') }}</div>
+    @endif
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 pb-4 mb-4 border-bottom">
+        <div>
+            <div class="text-uppercase small fw-bold mb-1" style="letter-spacing: 0.12em; color: #767677;">
+                1. Carrito de compras
             </div>
-          @endforelse
+            <h1 class="ad-cart-title mb-1">TU CARRITO</h1>
+            <p class="mb-0" style="font-size: 15px;">
+                TOTAL ({{ $resumen['unidades'] }} artículos) <strong>L {{ number_format($resumen['total'], 2) }}</strong>
+            </p>
         </div>
 
-        <div class="cart-footer">
-          <a href="{{ route('inicio') }}" class="continue-link"><i class="bi bi-arrow-left"></i> Seguir comprando</a>
-          <span><i class="bi bi-shield-check"></i> Compra protegida</span>
+        <div class="ad-step-bar">
+            <span class="current">1. Carrito</span>
+            <i class="bi bi-arrow-right"></i>
+            <span>2. Datos</span>
+            <i class="bi bi-arrow-right"></i>
+            <span>3. Pago</span>
         </div>
-      </div>
-    </section>
+    </div>
 
-    <aside class="col-lg-4" aria-label="Resumen de compra">
-      <div class="summary-card">
-        <div class="summary-title"><i class="bi bi-receipt"></i><h2>Resumen de compra</h2></div>
-        <div class="summary-row"><span>Subtotal ({{ $resumen['unidades'] }} unidades)</span><strong>L {{ number_format($resumen['subtotal'], 2) }}</strong></div>
-        <div class="summary-row"><span>ISV (15%)</span><strong>L {{ number_format($resumen['isv'], 2) }}</strong></div>
-        <div class="summary-divider"></div>
-        <div class="summary-total"><span>Total estimado</span><strong>L {{ number_format($resumen['total'], 2) }}</strong></div>
-        @if (count($carrito) > 0)
-          <a href="{{ route('checkout.index') }}" class="checkout-btn text-decoration-none d-flex justify-content-center align-items-center mt-3">
-            Continuar con mi compra <i class="bi bi-arrow-right ms-2"></i>
-          </a>
-        @endif
-      </div>
-    </aside>
-  </div>
-</main>
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8" aria-label="Artículos del carrito">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.08em;">
+                    Mis productos (<span id="item-label">{{ $resumen['unidades'] }}</span>)
+                </span>
+                @if (count($carrito) > 0)
+                    <button id="clear-cart" class="btn btn-link text-dark p-0 fw-bold small text-uppercase" type="button">
+                        <i class="bi bi-trash3 me-1"></i> Vaciar carrito
+                    </button>
+                @endif
+            </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            <div id="cart-list">
+                @forelse ($carrito as $item)
+                    <article class="ad-cart-item" data-variante="{{ $item['variante_id'] }}">
+                        <div class="ad-cart-thumb">
+                            <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" onerror="this.style.display='none';">
+                        </div>
+
+                        <div class="flex-grow-1 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h3 class="h6 fw-bold text-uppercase mb-1">{{ $item['nombre'] }}</h3>
+                                    <strong class="fs-6">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                </div>
+                                <div class="small text-muted mb-1">{{ $item['categoria'] }}</div>
+                                <div class="small mb-1">Talla: <strong>{{ $item['talla'] }}</strong> · Color: <strong>{{ $item['color'] }}</strong></div>
+                                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ $item['tienda_nombre'] }}</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <div class="ad-qty-mini">
+                                    <button type="button" class="minus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] - 1 }}">−</button>
+                                    <output>{{ $item['cantidad'] }}</output>
+                                    <button type="button" class="plus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] + 1 }}">+</button>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="small text-muted">L {{ number_format($item['precio'], 2) }} c/u</span>
+                                    <button class="remove-item btn btn-link text-dark p-0 small text-uppercase fw-bold" type="button" data-id="{{ $item['variante_id'] }}">
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div id="empty-cart" class="border p-5 text-center" style="background: #eceff1;">
+                        <i class="bi bi-bag-x display-4 d-block mb-3"></i>
+                        <h3 class="ad-summary-heading mb-2">TU CARRITO ESTÁ VACÍO</h3>
+                        <p class="text-muted mb-4">Una vez que agregues algo a tu carrito, aparecerá aquí.</p>
+                        <a href="{{ route('catalogo.index') }}" class="ad-checkout-cta d-inline-flex" style="width: auto; gap: 16px;">
+                            <span>Explorar catálogo</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                @endforelse
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top small">
+                <a href="{{ route('catalogo.index') }}" class="text-dark fw-bold text-uppercase">
+                    <i class="bi bi-arrow-left me-1"></i> Seguir comprando
+                </a>
+                <span class="text-muted"><i class="bi bi-shield-check me-1"></i> Compra protegida · Facturación SAR</span>
+            </div>
+        </section>
+
+        <aside class="col-lg-4" aria-label="Resumen de compra">
+            <div class="ad-summary-box">
+                <h2 class="ad-summary-heading mb-4">RESUMEN DEL PEDIDO</h2>
+
+                <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
+                    <span>{{ $resumen['unidades'] }} artículos</span>
+                    <span>L {{ number_format($resumen['subtotal'], 2) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
+                    <span>ISV (15%)</span>
+                    <span>L {{ number_format($resumen['isv'], 2) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3" style="font-size: 15px;">
+                    <span>Envío</span>
+                    <span class="fw-bold text-uppercase">Gratis</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="fw-bold text-uppercase">Total</span>
+                    <strong class="fs-4">L {{ number_format($resumen['total'], 2) }}</strong>
+                </div>
+
+                @if (count($carrito) > 0)
+                    <a href="{{ route('checkout.index') }}" class="ad-checkout-cta">
+                        <span>Ir a pagar</span>
+                        <i class="bi bi-arrow-right fs-5"></i>
+                    </a>
+                @endif
+            </div>
+        </aside>
+    </div>
+
+</div>
+
 <script>
 const csrf = '{{ csrf_token() }}';
 
@@ -147,5 +288,5 @@ document.getElementById('clear-cart')?.addEventListener('click', async () => {
     location.reload();
 });
 </script>
-</body>
-</html>
+
+@endsection

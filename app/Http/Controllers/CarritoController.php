@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\VarianteProducto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class CarritoController extends Controller
@@ -23,6 +24,63 @@ class CarritoController extends Controller
             'cantidad'    => 'required|integer|min:1',
         ]);
 
+        if (!Auth::check()) {
+            session([
+                'carrito_pendiente' => [
+                    'variante_id' => (int) $request->variante_id,
+                    'cantidad'    => (int) $request->cantidad,
+                ],
+            ]);
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'ok'            => false,
+                    'requires_auth' => true,
+                    'redirect'      => route('login'),
+                    'mensaje'       => 'Inicia sesión para agregar el producto a tu carrito.',
+                ], 401);
+            }
+
+            return redirect()->route('login')
+                ->with('info', 'Inicia sesión para agregar el producto a tu carrito.');
+        }
+
+        $resultado = $this->insertarVarianteEnCarrito((int) $request->variante_id, (int) $request->cantidad);
+
+        if (!$resultado['ok']) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json($resultado, 422);
+            }
+
+            return back()->withErrors(['stock' => $resultado['mensaje']]);
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json($resultado);
+        }
+
+        return redirect()->route('carrito.index')
+            ->with('success', $resultado['mensaje']);
+    }
+
+    public function procesarPendiente(): bool
+    {
+        $pendiente = session()->pull('carrito_pendiente');
+
+        if (!$pendiente || empty($pendiente['variante_id'])) {
+            return false;
+        }
+
+        $resultado = $this->insertarVarianteEnCarrito(
+            (int) $pendiente['variante_id'],
+            max(1, (int) ($pendiente['cantidad'] ?? 1))
+        );
+
+        return (bool) ($resultado['ok'] ?? false);
+    }
+
+    private function insertarVarianteEnCarrito(int $varianteId, int $cantidad): array
+    {
         $variante = VarianteProducto::with([
                 'producto.categoria',
                 'producto.disciplina',
@@ -30,19 +88,26 @@ class CarritoController extends Controller
                 'talla',
                 'color',
             ])
-            ->where('id', $request->variante_id)
+            ->where('id', $varianteId)
             ->where('activo', true)
-            ->firstOrFail();
+            ->first();
+
+        if (!$variante) {
+            return [
+                'ok'      => false,
+                'mensaje' => 'La variante seleccionada no está disponible.',
+            ];
+        }
 
         $carrito = session('carrito', []);
         $cantidadActual = $carrito[$variante->id]['cantidad'] ?? 0;
-        $nuevaCantidad = $cantidadActual + (int) $request->cantidad;
+        $nuevaCantidad = $cantidadActual + $cantidad;
 
         if ($nuevaCantidad > $variante->stock) {
-            return response()->json([
+            return [
                 'ok'      => false,
                 'mensaje' => "Stock insuficiente. Solo hay {$variante->stock} unidades disponibles.",
-            ], 422);
+            ];
         }
 
         $producto = $variante->producto;
@@ -69,12 +134,12 @@ class CarritoController extends Controller
 
         session(['carrito' => $carrito]);
 
-        return response()->json([
+        return [
             'ok'      => true,
             'mensaje' => 'Producto agregado al carrito.',
             'carrito' => array_values($carrito),
             'resumen' => $this->calcularResumen($carrito),
-        ]);
+        ];
     }
 
     public function actualizar(Request $request)

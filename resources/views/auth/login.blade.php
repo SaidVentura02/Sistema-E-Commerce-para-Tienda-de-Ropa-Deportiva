@@ -1,87 +1,144 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('titulo', 'Inicio de sesion') | SPORT CENTER </title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon.ico') }}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{{ asset('assets/css/styles.css') }}" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.tienda')
 
-    <div class="bg-dark text-white text-center py-2 small">
-        Envíos a todo Honduras | Nueva temporada ya disponible
-    </div>
-    <div class="text-center fw-bold shadow-sm fs-1">
-        <a class="navbar-brand fw-bolder" href="{{ route('inicio') }}">SPORT CENTER</a>
-    </div>
+@section('titulo', 'Iniciar sesión | Sport Center')
 
-    <div class="container py-1 d-flex flex-column justify-content-center align-items-center min-vh-100">
-        <div class="card shadow-lg">
-            <div class="card-header bg-dark text-white">
-                Sistema de autentificación de SPORT CENTER
-            </div>
-            <div class="card-body">
-                <h2>Ingrese las credenciales para iniciar sesion</h2>
+@section('content')
 
-                @if (session('success')) 
-                    <div class="alert alert-success alert-dismissible fade show py-2 text-center" role="alert"> 
-                        {{ session('success') }} 
-                    </div> 
-                @endif 
+<section class="ad-auth-wrapper">
+    <div class="container px-4 px-lg-5">
+        <div class="row g-4 align-items-stretch justify-content-center">
 
-                <form class="py-3" action="{{ route('login.post') }}" method="POST">
-                    <div class="form">
-                        <div class="form-group w-75">
-                            <label for="inputEmail">Correo Electronico</label>
-                            <input type="email" class="form-control" id="inputEmail" name="email" placeholder="Ejemplo@correo.com">
-                        </div>
-                        <div class="form-group w-75">
-                            <label for="inputPassword">Contraseña</label>
-                            <input type="password" class="form-control" id="inputPassword" name="password" placeholder="Ingrese su contraseña">
-                        </div>
+            {{-- Columna del formulario de Login --}}
+            <div class="col-12 col-lg-6">
+                <div class="ad-auth-card h-100">
+                    <div class="text-uppercase small fw-bold mb-1" style="letter-spacing: 0.12em; color: #767677;">
+                        Acceso clientes · Sport Center
                     </div>
-                    <div class="d-flex py-2 mt-2 flex-column justify-content-center align-items-center">
-                        <button type="submit" class="btn btn-outline-dark mb-xl-0 text-nowrap">
-                            Iniciar Sesion
+                    <h1 class="ad-auth-title mb-2">INICIAR SESIÓN</h1>
+                    <p class="mb-4" style="font-size: 15px; color: #222;">
+                        Ingresa con tu correo y contraseña para gestionar tu carrito, tus pedidos y tus facturas SAR.
+                    </p>
+
+                    @if (session('success'))
+                        <div class="alert alert-dark rounded-0 mb-3" role="alert">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if (session('info'))
+                        <div class="alert rounded-0 border-dark mb-3" style="background: #eceff1; color: #000;" role="alert">
+                            <i class="bi bi-bag-check me-1"></i> {{ session('info') }}
+                        </div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="alert rounded-0 mb-3" style="background: #fff5f5; border: 1px solid #e32b2b; color: #e32b2b;" role="alert">
+                            <ul class="mb-0 ps-3 small fw-bold">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('login.post') }}" novalidate>
+                        @csrf
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label ad-label">Correo electrónico *</label>
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   value="{{ old('email') }}"
+                                   class="form-control ad-input @error('email') is-invalid @enderror"
+                                   placeholder="ejemplo@correo.com"
+                                   required
+                                   autofocus>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="password" class="form-label ad-label mb-0">Contraseña *</label>
+                                <button type="button" id="togglePassword" class="btn btn-link text-dark p-0 small fw-bold text-uppercase" style="font-size: 12px;">
+                                    Mostrar
+                                </button>
+                            </div>
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   class="form-control ad-input mt-1 @error('password') is-invalid @enderror"
+                                   placeholder="••••••••"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="ad-cta-primary mb-3">
+                            <span>Iniciar sesión</span>
+                            <i class="bi bi-arrow-right fs-5"></i>
                         </button>
+                    </form>
+
+                    <div class="pt-3 mt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small">¿Aún no tienes una cuenta?</span>
+                        <a href="{{ route('register') }}" class="ad-shop-link" style="font-size: 14px;">
+                            Crear cuenta ahora
+                        </a>
                     </div>
-                </form>
-                <div class="d-flex flex-column justify-content-center align-items-center">
-                    <p class="mb-0">Registrate ahora!</p>
-                    <a class="btn btn-outline-dark mb-2 mb-xl-0 text-nowrap" href="{{ route('register') }}">
-                        Crear Cuenta
-                    </a>
                 </div>
-
-                @error('email')
-                    <div class="alert alert-danger alert-dismissible fade show mt-3 text-center" role="alert"> 
-                        <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}  
-                    </div> 
-                @enderror 
-
             </div>
+
+            {{-- Columna lateral estilo editorial deportivo --}}
+            <div class="col-12 col-lg-5">
+                <div class="ad-auth-benefits">
+                    <div>
+                        <span class="badge bg-white text-dark rounded-0 fw-bold mb-3" style="letter-spacing: 0.1em;">
+                            SPORT CENTER CLUB
+                        </span>
+                        <h2 class="mb-3">ENTRENA CON VENTAJA</h2>
+                        <p class="mb-4" style="color: #c7c7c7; font-size: 15px;">
+                            Al iniciar sesión en Sport Center desbloqueas una experiencia de compra rápida y personalizada:
+                        </p>
+
+                        <ul class="list-unstyled d-grid gap-3 mb-4" style="font-size: 15px;">
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check2-square text-white mt-1"></i>
+                                <span>Guarda tus artículos en el carrito y finaliza tu compra en segundos.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check2-square text-white mt-1"></i>
+                                <span>Guarda tus direcciones de entrega en mapa para envíos en todo Honduras.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check2-square text-white mt-1"></i>
+                                <span>Descarga e imprime tus facturas SAR al instante.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-3 border-top border-secondary">
+                        <a href="{{ route('register') }}" class="ad-btn-white w-100 justify-content-between">
+                            <span>Registrarse gratis</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
+</section>
 
-    <footer class="bg-dark text-white py-3 mt-auto">
-        <div class="container px-4 px-lg-5">
-            <div class="row gy-4">
-                <div class="col-12 col-md-4">
-                    <h5 class="fw-bolder">SPORT CENTER</h5>
-                    <p class="text-white-50 mb-0">Ropa y calzado deportivo para Fútbol, Running, Basketball y Gimnasio.</p>
-                </div>
-                <div class="col-6 col-md-4">
-                    <h6 class="fw-bolder">Nuestras sedes</h6>
-                    <p class="text-white-50 mb-1">Tegucigalpa, Boulevard Morazán</p>
-                    <p class="text-white-50 mb-0">San Pedro Sula, Zona comercial</p>
-                </div>
-            </div>
-            <hr class="border-secondary my-4">
-            <p class="m-0 text-center text-white-50 small">&copy; 2026 SPORT CENTER | ISC-305 Programación Web | UNAH</p>
-        </div>
-    </footer>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const toggleBtn = document.getElementById('togglePassword');
+    const passInput = document.getElementById('password');
+    if (!toggleBtn || !passInput) return;
 
-</body>
-</html>
+    toggleBtn.addEventListener('click', () => {
+        const esPassword = passInput.type === 'password';
+        passInput.type = esPassword ? 'text' : 'password';
+        toggleBtn.textContent = esPassword ? 'Ocultar' : 'Mostrar';
+    });
+});
+</script>
+
+@endsection

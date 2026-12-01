@@ -3,93 +3,113 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('titulo', 'SPORT CENTER')</title>
+    <title>@yield('titulo', 'Sport Center')</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon.ico') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('assets/css/styles.css') }}" rel="stylesheet">
     <link href="{{ asset('css/carrito-offcanvas.css') }}" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/tienda-ad.css') }}" rel="stylesheet">
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 ad-font">
     @php
         $carritoSesion = session('carrito', []);
         $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
     @endphp
 
-    <div class="bg-dark text-white text-center py-2 small">
+    <div class="ad-promo">
         Envíos a todo Honduras | Nueva temporada ya disponible
     </div>
 
-    <nav class="navbar navbar-expand-xl navbar-light bg-light">
-        <div class="container px-4 px-lg-5">
-            <a class="navbar-brand fw-bolder" href="{{ url('/') }}">SPORT CENTER</a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
-                    aria-expanded="false" aria-label="Mostrar menú">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-4">
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="{{ url('/') }}">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
-                    <li class="nav-item"><a class="nav-link text-danger" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" id="menuDisciplinas" href="#" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">Disciplinas</a>
-                        <ul class="dropdown-menu" aria-labelledby="menuDisciplinas" style="max-height: 320px; overflow-y: auto;">
-                            @foreach ($disciplinasMenu as $nombreDisciplina)
-                                <li><a class="dropdown-item" href="{{ route('catalogo.index', ['disciplina' => $nombreDisciplina]) }}">{{ $nombreDisciplina }}</a></li>
-                            @endforeach
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ route('catalogo.index') }}">Ver todo el catálogo</a></li>
-                        </ul>
-                    </li>
-                </ul>
-
-                <form class="d-flex me-xl-3 mb-2 mb-xl-0" role="search" action="{{ route('catalogo.index') }}" method="GET">
-                    <input class="form-control me-2" type="search" name="q" maxlength="100" placeholder="Buscar productos" aria-label="Buscar">
-                    <button class="btn btn-outline-dark" type="submit"><i class="bi-search"></i></button>
-                </form>
-
+    <header class="ad-header">
+        <div class="container-fluid px-3 px-xl-4">
+            <nav class="ad-utility" aria-label="Enlaces de ayuda">
+                <a href="{{ route('catalogo.index') }}">catálogo</a>
+                <a href="{{ route('carrito.index') }}">pedidos y carrito</a>
                 @guest
-                    <a class="btn btn-outline-dark me-xl-2 mb-2 mb-xl-0 text-nowrap" href="{{ route('login') }}" title="Iniciar sesión">
-                        <i class="bi-person"></i>
-                        <span class="d-xl-none ms-1">Iniciar sesión</span>
-                    </a>
+                    <a href="{{ route('login') }}">iniciar sesión</a>
                 @endguest
                 @auth
-                    <div class="dropdown me-xl-2 mb-2 mb-xl-0">
-                        <button class="btn btn-outline-dark text-nowrap dropdown-toggle" type="button" id="menuUsuario" data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta">
-                            <i class="bi-person"></i>
-                            <span class="d-xl-none ms-1">Mi cuenta</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUsuario">
-                            <li><h6 class="dropdown-header">{{ Auth::user()->name }}</h6></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form action="{{ route('logout') }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item"><i class="bi-box-arrow-right me-2"></i>Cerrar sesión</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
+                    <span style="font-size:12px;">hola, {{ Auth::user()->name }}</span>
                 @endauth
-                
-                <a class="btn btn-outline-dark mb-2 mb-xl-0 text-nowrap"
-                   href="{{ route('carrito.index') }}"
-                   data-bs-toggle="offcanvas"
-                   data-bs-target="#carritoOffcanvas"
-                   aria-controls="carritoOffcanvas">
-                    <i class="bi-cart-fill me-1"></i>Carrito
-                    <span id="navbar-carrito-badge" class="badge bg-dark text-white ms-1 rounded-pill">{{ $cantidadCarrito }}</span>
+            </nav>
+
+            <div class="ad-mainrow">
+                <a class="ad-brand" href="{{ url('/') }}">
+                    <i class="bi bi-lightning-charge-fill"></i> Sport Center
                 </a>
+
+                <button class="ad-icon-btn ad-burger" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                        aria-expanded="false" aria-label="Mostrar menú">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div class="collapse ad-collapse" id="menuPrincipal">
+                    <ul class="ad-nav">
+                        <li><a class="ad-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
+                        <li><a class="ad-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
+                        <li><a class="ad-bold" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
+                        <li><a href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
+                        <li><a class="ad-sale" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
+                        <li class="dropdown">
+                            <a class="ad-nav-toggle" id="menuDisciplinas" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">Disciplinas</a>
+                            <ul class="dropdown-menu" aria-labelledby="menuDisciplinas" style="max-height: 320px; overflow-y: auto;">
+                                @foreach ($disciplinasMenu as $nombreDisciplina)
+                                    <li><a class="dropdown-item" href="{{ route('catalogo.index', ['disciplina' => $nombreDisciplina]) }}">{{ $nombreDisciplina }}</a></li>
+                                @endforeach
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item fw-bold" href="{{ route('catalogo.index') }}">Ver todo el catálogo</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <form class="ad-search" role="search" action="{{ route('catalogo.index') }}" method="GET">
+                        <input type="search" name="q" maxlength="100" placeholder="Buscar" aria-label="Buscar">
+                        <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+                    </form>
+                </div>
+
+                <div class="ad-actions">
+                    @guest
+                        <a class="ad-icon-btn" href="{{ route('login') }}" title="Iniciar sesión" aria-label="Iniciar sesión">
+                            <i class="bi bi-person"></i>
+                        </a>
+                    @endguest
+                    @auth
+                        <div class="dropdown">
+                            <button class="ad-icon-btn dropdown-toggle" type="button" id="menuUsuario" data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta" aria-label="Mi cuenta">
+                                <i class="bi bi-person-fill"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUsuario">
+                                <li><h6 class="dropdown-header">{{ Auth::user()->name }}</h6></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item"><i class="bi-box-arrow-right me-2"></i>Cerrar sesión</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @endauth
+
+                    <a class="ad-icon-btn"
+                       href="{{ route('carrito.index') }}"
+                       data-bs-toggle="offcanvas"
+                       data-bs-target="#carritoOffcanvas"
+                       aria-controls="carritoOffcanvas"
+                       aria-label="Carrito">
+                        <i class="bi bi-bag"></i>
+                        <span id="navbar-carrito-badge" class="ad-cart-badge">{{ $cantidadCarrito }}</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </nav>
+    </header>
 
     <main class="flex-grow-1">
         @yield('content')
@@ -97,11 +117,11 @@
 
     @include('componentes.carrito-offcanvas')
 
-    <footer class="bg-dark text-white py-5 mt-auto">
+    <footer class="ad-footer py-5 mt-auto">
         <div class="container px-4 px-lg-5">
             <div class="row gy-4">
                 <div class="col-12 col-md-4">
-                    <h5 class="fw-bolder">SPORT CENTER</h5>
+                    <h5 class="fw-bolder">Sport Center</h5>
                     <p class="text-white-50 mb-0">Ropa y calzado deportivo para Fútbol, Running, Basketball y Gimnasio.</p>
                 </div>
                 <div class="col-6 col-md-4">
@@ -120,7 +140,7 @@
                 </div>
             </div>
             <hr class="border-secondary my-4">
-            <p class="m-0 text-center text-white-50 small">&copy; 2026 SPORT CENTER | ISC-305 Programación Web | UNAH</p>
+            <p class="m-0 text-center text-white-50 small">&copy; 2026 Sport Center | ISC-305 Programación Web | UNAH</p>
         </div>
     </footer>
 

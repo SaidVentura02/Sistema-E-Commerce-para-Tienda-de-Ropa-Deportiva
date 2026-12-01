@@ -6,37 +6,30 @@
     <title>Factura SAR {{ $factura->numero_factura_formateado }} | Sport Center</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        @media print {
-            .no-print { display: none !important; }
-            body { background: #fff !important; padding: 0 !important; }
-            .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/factura-sar.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light py-4">
+<body class="py-4">
 <div class="container" style="max-width: 860px;">
 
     {{-- Barra superior de navegación (oculta al imprimir) --}}
-    <div class="card mb-3 border-0 shadow-sm no-print">
-        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <a href="{{ route('inicio') }}" class="btn btn-dark">
-                <i class="bi bi-arrow-left me-1"></i> Volver a la tienda
-            </a>
+    <div class="bg-white border border-dark p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
+        <a href="{{ route('inicio') }}" class="ad-btn-black">
+            <i class="bi bi-arrow-left"></i> Volver a la tienda
+        </a>
 
-            <button type="button" onclick="window.print()" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-printer me-1"></i> Imprimir / Guardar PDF
-            </button>
-        </div>
+        <button type="button" onclick="window.print()" class="ad-btn-white">
+            <i class="bi bi-printer"></i> Imprimir / Guardar PDF
+        </button>
     </div>
 
     {{-- Confirmación visual de compra --}}
-    <div class="alert alert-success border-0 shadow-sm d-flex align-items-center justify-content-between no-print" role="alert">
-        <div>
+    <div class="bg-dark text-white p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 no-print" role="alert">
+        <div class="small">
             <i class="bi bi-check-circle-fill me-2"></i>
-            <strong>¡Compra confirmada!</strong> Tu comprobante fiscal ha sido emitido correctamente.
+            <strong class="text-uppercase">¡Compra confirmada!</strong> Tu comprobante fiscal ha sido emitido correctamente.
         </div>
-        <a href="{{ route('catalogo.index') }}" class="btn btn-sm btn-success">Seguir comprando</a>
+        <a href="{{ route('catalogo.index') }}" class="ad-btn-white py-1 px-3">Seguir comprando</a>
     </div>
 
     @php
@@ -52,7 +45,6 @@
             ? \Illuminate\Support\Facades\DB::table('pedidos')->where('id', $factura->pedido_id)->value('numero_pedido')
             : null;
 
-        // Conversión del total a letras (Lempiras)
         $entero = (int) floor((float) $factura->total);
         $centavos = str_pad((string) round(((float) $factura->total - $entero) * 100), 2, '0', STR_PAD_LEFT);
         $formatter = class_exists(\NumberFormatter::class) ? new \NumberFormatter('es_HN', \NumberFormatter::SPELLOUT) : null;
@@ -62,11 +54,11 @@
     @endphp
 
     {{-- Documento Fiscal SAR --}}
-    <div class="card border-0 shadow p-4 p-md-5 bg-white">
+    <div class="invoice-sheet border border-dark p-4 p-md-5 bg-white">
         {{-- Encabezado Emisor y Datos CAI --}}
-        <div class="row border-bottom pb-3 mb-3">
+        <div class="row border-bottom border-dark pb-3 mb-3">
             <div class="col-md-7">
-                <h4 class="fw-bold mb-1">{{ strtoupper($tienda->nombre ?? 'SPORT CENTER HONDURAS, S. DE R.L.') }}</h4>
+                <h4 class="ad-brand-title mb-1">{{ strtoupper($tienda->nombre ?? 'SPORT CENTER HONDURAS, S. DE R.L.') }}</h4>
                 <p class="mb-1 small"><strong>RTN Emisor:</strong> {{ $tienda->rtn ?? '08019024123456' }}</p>
                 <p class="mb-1 text-muted small">
                     <i class="bi bi-geo-alt me-1"></i>{{ $tienda->direccion ?? 'Boulevard Morazán, Tegucigalpa, M.D.C., Honduras' }}
@@ -78,8 +70,8 @@
             </div>
 
             <div class="col-md-5 text-md-end mt-3 mt-md-0">
-                <span class="badge {{ $factura->estado === 'EMITIDA' ? 'bg-success' : 'bg-secondary' }} mb-2">{{ $factura->estado }}</span>
-                <div class="text-uppercase text-muted small fw-semibold">Factura</div>
+                <span class="badge bg-dark rounded-0 mb-2">{{ $factura->estado }}</span>
+                <div class="text-uppercase text-muted small fw-bold">Factura</div>
                 <h5 class="fw-bold font-monospace text-dark mb-2">{{ $factura->numero_factura_formateado }}</h5>
                 <p class="mb-1 small"><strong>Fecha y Hora:</strong> {{ $factura->fecha_emision->format('d/m/Y H:i') }}</p>
                 @if($numeroPedido)
@@ -89,7 +81,7 @@
         </div>
 
         {{-- Datos del Adquirente / Cliente --}}
-        <div class="row bg-light rounded p-3 mb-4 g-2 border">
+        <div class="row p-3 mb-4 g-2 border" style="background: #eceff1;">
             <div class="col-md-7">
                 <p class="mb-1 small"><strong>Nombre / Razón Social:</strong> {{ $factura->nombre_cliente }}</p>
                 <p class="mb-0 small"><strong>RTN Cliente:</strong> <span class="font-monospace">{{ $factura->rtn_cliente ?: 'CONSUMIDOR FINAL' }}</span></p>
@@ -103,7 +95,7 @@
 
         {{-- Detalle de Productos --}}
         <div class="table-responsive">
-            <table class="table table-bordered align-middle mb-4">
+            <table class="table table-bordered border-dark align-middle mb-4">
                 <thead class="table-dark">
                     <tr>
                         <th style="width: 70px;">Cant.</th>
@@ -123,10 +115,10 @@
                             <td class="text-center">{{ $detalle->cantidad }}</td>
                             <td>{{ $detalle->descripcion }}</td>
                             <td class="text-end">L {{ number_format((float) $detalle->precio_unitario, 2) }}</td>
-                            <td class="text-end text-success">
+                            <td class="text-end" style="color: #e32b2b;">
                                 {{ $descLinea > 0 ? '- L ' . number_format($descLinea, 2) : 'L 0.00' }}
                             </td>
-                            <td class="text-end fw-semibold">L {{ number_format($subLinea - $descLinea, 2) }}</td>
+                            <td class="text-end fw-bold">L {{ number_format($subLinea - $descLinea, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -136,49 +128,49 @@
         {{-- Monto en letras + Resumen Tributario SAR --}}
         <div class="row g-4 align-items-start">
             <div class="col-md-6">
-                <div class="border rounded p-3 bg-light h-100">
-                    <small class="text-muted text-uppercase d-block fw-semibold mb-1">Valor en letras</small>
+                <div class="border border-dark p-3 h-100" style="background: #eceff1;">
+                    <small class="text-uppercase d-block fw-bold mb-1">Valor en letras</small>
                     <p class="fw-bold small mb-3">{{ $enLetras }}</p>
-                    <hr class="my-2">
-                    <small class="text-muted d-block"><strong>Original:</strong> Cliente</small>
-                    <small class="text-muted d-block"><strong>Copia:</strong> Obligado Tributario Emisor</small>
+                    <hr class="border-dark my-2">
+                    <small class="d-block"><strong>Original:</strong> Cliente</small>
+                    <small class="d-block"><strong>Copia:</strong> Obligado Tributario Emisor</small>
                 </div>
             </div>
 
             <div class="col-md-6">
-                <table class="table table-sm table-bordered mb-0">
+                <table class="table table-sm table-bordered border-dark mb-0">
                     <tr>
-                        <td class="bg-light">Subtotal</td>
+                        <td style="background: #eceff1;">Subtotal</td>
                         <td class="text-end">L {{ number_format((float) $factura->subtotal, 2) }}</td>
                     </tr>
                     <tr>
-                        <td class="bg-light">Descuentos y Rebajas Otorgados</td>
-                        <td class="text-end text-success">
+                        <td style="background: #eceff1;">Descuentos y Rebajas Otorgados</td>
+                        <td class="text-end" style="color: #e32b2b;">
                             {{ (float) $factura->descuentos > 0 ? '- L ' . number_format((float) $factura->descuentos, 2) : 'L 0.00' }}
                         </td>
                     </tr>
                     <tr>
-                        <td class="bg-light">Importe Exento</td>
+                        <td style="background: #eceff1;">Importe Exento</td>
                         <td class="text-end">L 0.00</td>
                     </tr>
                     <tr>
-                        <td class="bg-light">Importe Exonerado</td>
+                        <td style="background: #eceff1;">Importe Exonerado</td>
                         <td class="text-end">L 0.00</td>
                     </tr>
                     <tr>
-                        <td class="bg-light">Importe Gravado 15%</td>
+                        <td style="background: #eceff1;">Importe Gravado 15%</td>
                         <td class="text-end">L {{ number_format($baseGravada15, 2) }}</td>
                     </tr>
                     <tr>
-                        <td class="bg-light">Importe Gravado 18%</td>
+                        <td style="background: #eceff1;">Importe Gravado 18%</td>
                         <td class="text-end">L 0.00</td>
                     </tr>
                     <tr>
-                        <td class="bg-light">ISV 15%</td>
+                        <td style="background: #eceff1;">ISV 15%</td>
                         <td class="text-end">L {{ number_format((float) $factura->isv, 2) }}</td>
                     </tr>
                     <tr>
-                        <td class="bg-light">ISV 18%</td>
+                        <td style="background: #eceff1;">ISV 18%</td>
                         <td class="text-end">L 0.00</td>
                     </tr>
                     <tr class="table-dark fw-bold fs-5">
@@ -189,15 +181,15 @@
             </div>
         </div>
 
-        <div class="text-center text-muted small mt-4 pt-3 border-top">
+        <div class="text-center text-muted small mt-4 pt-3 border-top border-dark">
             ¡La Factura es beneficio de todos, exíjala! · Gracias por su compra en Sport Center.
         </div>
     </div>
 
     {{-- Botón inferior para volver a la tienda --}}
     <div class="text-center mt-4 no-print">
-        <a href="{{ route('inicio') }}" class="btn btn-dark btn-lg px-4">
-            <i class="bi bi-shop me-2"></i> Volver a la tienda
+        <a href="{{ route('inicio') }}" class="ad-btn-black py-3 px-4">
+            <i class="bi bi-shop"></i> Volver a la tienda
         </a>
     </div>
 

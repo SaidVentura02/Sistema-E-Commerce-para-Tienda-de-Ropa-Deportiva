@@ -4,7 +4,7 @@ body {
     background: #fff;
 }
 
-.ad-promo {
+.sc-promo {
     background: #000;
     color: #fff;
     height: 40px;
@@ -16,13 +16,13 @@ body {
     text-transform: uppercase;
 }
 
-.ad-header {
+.sc-header {
     border-bottom: 1px solid #eceff1;
     background: #fff;
     padding: 14px 0;
 }
 
-.ad-brand {
+.sc-brand {
     font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-weight: 700;
     font-size: 26px;
@@ -32,7 +32,7 @@ body {
     text-decoration: none;
 }
 
-.ad-title {
+.sc-title {
     font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-weight: 700;
     font-size: 38px;
@@ -41,7 +41,7 @@ body {
     text-transform: uppercase;
 }
 
-.ad-steps {
+.sc-steps {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -50,7 +50,7 @@ body {
     margin-bottom: 24px;
 }
 
-.ad-step-pill {
+.sc-step-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -63,19 +63,19 @@ body {
     color: #767677;
 }
 
-.ad-step-pill.active {
+.sc-step-pill.active {
     background: #000;
     border-color: #000;
     color: #fff;
 }
 
-.ad-box {
+.sc-box {
     border: 1px solid #d3d7da;
     padding: 1.75rem;
     background: #fff;
 }
 
-.ad-choice {
+.sc-choice {
     border: 1px solid #d3d7da;
     padding: 1rem 1.25rem;
     cursor: pointer;
@@ -85,12 +85,12 @@ body {
     transition: all 0.12s ease;
 }
 
-.ad-choice input {
+.sc-choice input {
     display: none;
 }
 
-.ad-choice.selected,
-.ad-choice:hover {
+.sc-choice.selected,
+.sc-choice:hover {
     border-color: #000;
     background: #eceff1;
 }
@@ -116,7 +116,7 @@ body {
     letter-spacing: 0.06em;
 }
 
-.ad-btn-black {
+.sc-btn-black {
     background: #000;
     color: #fff;
     border: 1px solid #000;
@@ -133,12 +133,12 @@ body {
     transition: all 0.15s ease;
 }
 
-.ad-btn-black:hover:not(:disabled) {
+.sc-btn-black:hover:not(:disabled) {
     background: #fff;
     color: #000;
 }
 
-.ad-btn-white {
+.sc-btn-white {
     background: #fff;
     color: #000;
     border: 1px solid #000;
@@ -155,7 +155,7 @@ body {
     text-decoration: none;
 }
 
-.ad-btn-white:hover {
+.sc-btn-white:hover {
     background: #000;
     color: #fff;
 }

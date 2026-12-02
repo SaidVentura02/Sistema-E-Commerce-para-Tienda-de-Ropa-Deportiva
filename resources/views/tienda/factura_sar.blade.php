@@ -14,11 +14,11 @@
 
     {{-- Barra superior de navegación (oculta al imprimir) --}}
     <div class="bg-white border border-dark p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
-        <a href="{{ route('inicio') }}" class="ad-btn-black">
+        <a href="{{ route('inicio') }}" class="sc-btn-black">
             <i class="bi bi-arrow-left"></i> Volver a la tienda
         </a>
 
-        <button type="button" onclick="window.print()" class="ad-btn-white">
+        <button type="button" onclick="window.print()" class="sc-btn-white">
             <i class="bi bi-printer"></i> Imprimir / Guardar PDF
         </button>
     </div>
@@ -29,7 +29,7 @@
             <i class="bi bi-check-circle-fill me-2"></i>
             <strong class="text-uppercase">¡Compra confirmada!</strong> Tu comprobante fiscal ha sido emitido correctamente.
         </div>
-        <a href="{{ route('catalogo.index') }}" class="ad-btn-white py-1 px-3">Seguir comprando</a>
+        <a href="{{ route('catalogo.index') }}" class="sc-btn-white py-1 px-3">Seguir comprando</a>
     </div>
 
     @php
@@ -58,7 +58,7 @@
         {{-- Encabezado Emisor y Datos CAI --}}
         <div class="row border-bottom border-dark pb-3 mb-3">
             <div class="col-md-7">
-                <h4 class="ad-brand-title mb-1">{{ strtoupper($tienda->nombre ?? 'SPORT CENTER HONDURAS, S. DE R.L.') }}</h4>
+                <h4 class="sc-brand-title mb-1">{{ strtoupper($tienda->nombre ?? 'SPORT CENTER HONDURAS, S. DE R.L.') }}</h4>
                 <p class="mb-1 small"><strong>RTN Emisor:</strong> {{ $tienda->rtn ?? '08019024123456' }}</p>
                 <p class="mb-1 text-muted small">
                     <i class="bi bi-geo-alt me-1"></i>{{ $tienda->direccion ?? 'Boulevard Morazán, Tegucigalpa, M.D.C., Honduras' }}
@@ -188,7 +188,7 @@
 
     {{-- Botón inferior para volver a la tienda --}}
     <div class="text-center mt-4 no-print">
-        <a href="{{ route('inicio') }}" class="ad-btn-black py-3 px-4">
+        <a href="{{ route('inicio') }}" class="sc-btn-black py-3 px-4">
             <i class="bi bi-shop"></i> Volver a la tienda
         </a>
     </div>

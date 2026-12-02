@@ -13,19 +13,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
     <link href="{{ asset('css/tienda-ad.css') }}" rel="stylesheet">
 </head>
-<body class="d-flex flex-column min-vh-100 ad-font">
+<body class="d-flex flex-column min-vh-100 sc-font">
     @php
         $carritoSesion = session('carrito', []);
         $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
     @endphp
 
-    <div class="ad-promo">
+    <div class="sc-promo">
         Envíos a todo Honduras | Nueva temporada ya disponible
     </div>
 
-    <header class="ad-header">
+    <header class="sc-header">
         <div class="container-fluid px-3 px-xl-4">
-            <nav class="ad-utility" aria-label="Enlaces de ayuda">
+            <nav class="sc-utility" aria-label="Enlaces de ayuda">
                 <a href="{{ route('catalogo.index') }}">catálogo</a>
                 <a href="{{ route('carrito.index') }}">pedidos y carrito</a>
                 @guest
@@ -36,26 +36,26 @@
                 @endauth
             </nav>
 
-            <div class="ad-mainrow">
-                <a class="ad-brand" href="{{ url('/') }}">
+            <div class="sc-mainrow">
+                <a class="sc-brand" href="{{ url('/') }}">
                     <i class="bi bi-lightning-charge-fill"></i> Sport Center
                 </a>
 
-                <button class="ad-icon-btn ad-burger" type="button" data-bs-toggle="collapse"
+                <button class="sc-icon-btn sc-burger" type="button" data-bs-toggle="collapse"
                         data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
                         aria-expanded="false" aria-label="Mostrar menú">
                     <i class="bi bi-list"></i>
                 </button>
 
-                <div class="collapse ad-collapse" id="menuPrincipal">
-                    <ul class="ad-nav">
-                        <li><a class="ad-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
-                        <li><a class="ad-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
-                        <li><a class="ad-bold" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
+                <div class="collapse sc-collapse" id="menuPrincipal">
+                    <ul class="sc-nav">
+                        <li><a class="sc-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
+                        <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
+                        <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
                         <li><a href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
-                        <li><a class="ad-sale" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
+                        <li><a class="sc-sale" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                         <li class="dropdown">
-                            <a class="ad-nav-toggle" id="menuDisciplinas" href="#" role="button"
+                            <a class="sc-nav-toggle" id="menuDisciplinas" href="#" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">Disciplinas</a>
                             <ul class="dropdown-menu" aria-labelledby="menuDisciplinas" style="max-height: 320px; overflow-y: auto;">
                                 @foreach ($disciplinasMenu as $nombreDisciplina)
@@ -67,21 +67,21 @@
                         </li>
                     </ul>
 
-                    <form class="ad-search" role="search" action="{{ route('catalogo.index') }}" method="GET">
+                    <form class="sc-search" role="search" action="{{ route('catalogo.index') }}" method="GET">
                         <input type="search" name="q" maxlength="100" placeholder="Buscar" aria-label="Buscar">
                         <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
                     </form>
                 </div>
 
-                <div class="ad-actions">
+                <div class="sc-actions">
                     @guest
-                        <a class="ad-icon-btn" href="{{ route('login') }}" title="Iniciar sesión" aria-label="Iniciar sesión">
+                        <a class="sc-icon-btn" href="{{ route('login') }}" title="Iniciar sesión" aria-label="Iniciar sesión">
                             <i class="bi bi-person"></i>
                         </a>
                     @endguest
                     @auth
                         <div class="dropdown">
-                            <button class="ad-icon-btn dropdown-toggle" type="button" id="menuUsuario" data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta" aria-label="Mi cuenta">
+                            <button class="sc-icon-btn dropdown-toggle" type="button" id="menuUsuario" data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta" aria-label="Mi cuenta">
                                 <i class="bi bi-person-fill"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUsuario">
@@ -97,14 +97,14 @@
                         </div>
                     @endauth
 
-                    <a class="ad-icon-btn"
+                    <a class="sc-icon-btn"
                        href="{{ route('carrito.index') }}"
                        data-bs-toggle="offcanvas"
                        data-bs-target="#carritoOffcanvas"
                        aria-controls="carritoOffcanvas"
                        aria-label="Carrito">
                         <i class="bi bi-bag"></i>
-                        <span id="navbar-carrito-badge" class="ad-cart-badge">{{ $cantidadCarrito }}</span>
+                        <span id="navbar-carrito-badge" class="sc-cart-badge">{{ $cantidadCarrito }}</span>
                     </a>
                 </div>
             </div>
@@ -117,7 +117,7 @@
 
     @include('componentes.carrito-offcanvas')
 
-    <footer class="ad-footer py-5 mt-auto">
+    <footer class="sc-footer py-5 mt-auto">
         <div class="container px-4 px-lg-5">
             <div class="row gy-4">
                 <div class="col-12 col-md-4">

@@ -5,11 +5,11 @@
 @section('content')
 
 <style>
-    .ad-cart-page {
+    .sc-cart-page {
         font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif;
         color: #000;
     }
-    .ad-cart-title {
+    .sc-cart-title {
         font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
         font-weight: 700;
         font-size: 38px;
@@ -18,7 +18,7 @@
         text-transform: uppercase;
         color: #000;
     }
-    .ad-step-bar {
+    .sc-step-bar {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -26,13 +26,13 @@
         text-transform: uppercase;
         letter-spacing: 0.08em;
     }
-    .ad-step-bar .current {
+    .sc-step-bar .current {
         background: #000;
         color: #fff;
         font-weight: 700;
         padding: 4px 10px;
     }
-    .ad-cart-item {
+    .sc-cart-item {
         display: flex;
         gap: 1.25rem;
         border: 1px solid #d3d7da;
@@ -41,10 +41,10 @@
         margin-bottom: 1rem;
         transition: border-color 0.15s ease;
     }
-    .ad-cart-item:hover {
+    .sc-cart-item:hover {
         border-color: #000;
     }
-    .ad-cart-thumb {
+    .sc-cart-thumb {
         width: 120px;
         height: 120px;
         background: #eceff1;
@@ -54,27 +54,27 @@
         justify-content: center;
         overflow: hidden;
     }
-    .ad-cart-thumb img {
+    .sc-cart-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
-    .ad-qty-mini {
+    .sc-qty-mini {
         display: inline-flex;
         border: 1px solid #000;
         height: 36px;
     }
-    .ad-qty-mini button {
+    .sc-qty-mini button {
         width: 36px;
         border: 0;
         background: #fff;
         color: #000;
         font-weight: 700;
     }
-    .ad-qty-mini button:hover {
+    .sc-qty-mini button:hover {
         background: #eceff1;
     }
-    .ad-qty-mini output {
+    .sc-qty-mini output {
         width: 42px;
         display: inline-flex;
         align-items: center;
@@ -82,19 +82,19 @@
         font-weight: 700;
         font-size: 14px;
     }
-    .ad-summary-box {
+    .sc-summary-box {
         border: 1px solid #d3d7da;
         background: #fff;
         padding: 1.5rem;
     }
-    .ad-summary-heading {
+    .sc-summary-heading {
         font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
         font-weight: 700;
         font-size: 24px;
         letter-spacing: 2px;
         text-transform: uppercase;
     }
-    .ad-checkout-cta {
+    .sc-checkout-cta {
         background: #000;
         color: #fff;
         border: 1px solid #000;
@@ -111,13 +111,13 @@
         text-decoration: none;
         transition: all 0.15s ease;
     }
-    .ad-checkout-cta:hover {
+    .sc-checkout-cta:hover {
         background: #fff;
         color: #000;
     }
 </style>
 
-<div class="container px-4 px-lg-5 py-4 py-lg-5 ad-cart-page">
+<div class="container px-4 px-lg-5 py-4 py-lg-5 sc-cart-page">
 
     @if (session('error'))
         <div class="alert alert-warning rounded-0 border-dark">{{ session('error') }}</div>
@@ -131,13 +131,13 @@
             <div class="text-uppercase small fw-bold mb-1" style="letter-spacing: 0.12em; color: #767677;">
                 1. Carrito de compras
             </div>
-            <h1 class="ad-cart-title mb-1">TU CARRITO</h1>
+            <h1 class="sc-cart-title mb-1">TU CARRITO</h1>
             <p class="mb-0" style="font-size: 15px;">
                 TOTAL ({{ $resumen['unidades'] }} artículos) <strong>L {{ number_format($resumen['total'], 2) }}</strong>
             </p>
         </div>
 
-        <div class="ad-step-bar">
+        <div class="sc-step-bar">
             <span class="current">1. Carrito</span>
             <i class="bi bi-arrow-right"></i>
             <span>2. Datos</span>
@@ -161,8 +161,8 @@
 
             <div id="cart-list">
                 @forelse ($carrito as $item)
-                    <article class="ad-cart-item" data-variante="{{ $item['variante_id'] }}">
-                        <div class="ad-cart-thumb">
+                    <article class="sc-cart-item" data-variante="{{ $item['variante_id'] }}">
+                        <div class="sc-cart-thumb">
                             <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" onerror="this.style.display='none';">
                         </div>
 
@@ -178,7 +178,7 @@
                             </div>
 
                             <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                                <div class="ad-qty-mini">
+                                <div class="sc-qty-mini">
                                     <button type="button" class="minus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] - 1 }}">−</button>
                                     <output>{{ $item['cantidad'] }}</output>
                                     <button type="button" class="plus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] + 1 }}">+</button>
@@ -196,9 +196,9 @@
                 @empty
                     <div id="empty-cart" class="border p-5 text-center" style="background: #eceff1;">
                         <i class="bi bi-bag-x display-4 d-block mb-3"></i>
-                        <h3 class="ad-summary-heading mb-2">TU CARRITO ESTÁ VACÍO</h3>
+                        <h3 class="sc-summary-heading mb-2">TU CARRITO ESTÁ VACÍO</h3>
                         <p class="text-muted mb-4">Una vez que agregues algo a tu carrito, aparecerá aquí.</p>
-                        <a href="{{ route('catalogo.index') }}" class="ad-checkout-cta d-inline-flex" style="width: auto; gap: 16px;">
+                        <a href="{{ route('catalogo.index') }}" class="sc-checkout-cta d-inline-flex" style="width: auto; gap: 16px;">
                             <span>Explorar catálogo</span>
                             <i class="bi bi-arrow-right"></i>
                         </a>
@@ -215,8 +215,8 @@
         </section>
 
         <aside class="col-lg-4" aria-label="Resumen de compra">
-            <div class="ad-summary-box">
-                <h2 class="ad-summary-heading mb-4">RESUMEN DEL PEDIDO</h2>
+            <div class="sc-summary-box">
+                <h2 class="sc-summary-heading mb-4">RESUMEN DEL PEDIDO</h2>
 
                 <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
                     <span>{{ $resumen['unidades'] }} artículos</span>
@@ -239,7 +239,7 @@
                 </div>
 
                 @if (count($carrito) > 0)
-                    <a href="{{ route('checkout.index') }}" class="ad-checkout-cta">
+                    <a href="{{ route('checkout.index') }}" class="sc-checkout-cta">
                         <span>Ir a pagar</span>
                         <i class="bi bi-arrow-right fs-5"></i>
                     </a>

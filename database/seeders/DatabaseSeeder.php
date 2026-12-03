@@ -12,6 +12,8 @@ class DatabaseSeeder extends Seeder
         // Said: aquí van RolSeeder y UserSeeder, antes de estos.
         $this->call([
             RoleSeeder::class,
+            DepartamentoSeeder::class,
+            MunicipioSeeder::class, 
             UserSeeder::class,
             TiendaSeeder::class,
             MarcaSeeder::class,

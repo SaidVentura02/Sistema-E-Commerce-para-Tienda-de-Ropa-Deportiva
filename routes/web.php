@@ -14,6 +14,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
 use App\Http\Controllers\Admin\TallaController;
 use App\Http\Controllers\Admin\ColorController;
+use App\Http\Controllers\Admin\TiendaController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
@@ -83,6 +84,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('colores', [ColorController::class, 'store'])->name('colores.store');
     Route::put('colores/{color}', [ColorController::class, 'update'])->name('colores.update');
     Route::delete('colores/{color}', [ColorController::class, 'destroy'])->name('colores.destroy');
+
+
+    // Administración de sucursales
+    Route::get('tiendas', [TiendaController::class, 'index'])->name('tiendas.index');
+    Route::get('tiendas/listado', [TiendaController::class, 'listado'])->name('tiendas.listado');
+    Route::get('tiendas/departamentos', [TiendaController::class, 'departamentos'])->name('tiendas.departamentos');
+    Route::get('tiendas/departamentos/{departamento}/municipios',[TiendaController::class, 'municipios'])->name('tiendas.municipios');
+    Route::get('tiendas/{tienda}/productos', [TiendaController::class, 'productos'])->name('tiendas.productos');
+    Route::get('tiendas/{tienda}', [TiendaController::class, 'show'])->name('tiendas.show');
+    Route::post('tiendas', [TiendaController::class, 'store'])->name('tiendas.store');
+    Route::put('tiendas/{tienda}', [TiendaController::class, 'update'])->name('tiendas.update');
+    Route::patch('tiendas/{tienda}/estado', [TiendaController::class, 'cambiarEstado'])->name('tiendas.estado');
+
 });
 
 // Panel de Operador

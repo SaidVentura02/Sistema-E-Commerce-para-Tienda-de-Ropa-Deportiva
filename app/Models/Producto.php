@@ -19,6 +19,12 @@ class Producto extends Model
         'activo' => 'boolean',
     ];
 
+    //agregado para lo que son las tiendas
+    public function tienda()
+    {
+        return $this->belongsTo(Tienda::class);
+    }
+
     public function marca(){
         return $this->belongsTo(Marca::class);
     }

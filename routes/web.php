@@ -12,6 +12,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
+use App\Http\Controllers\Admin\TallaController;
+use App\Http\Controllers\Admin\ColorController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
@@ -69,6 +71,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('disciplinas', [DisciplinaController::class, 'store'])->name('disciplinas.store');
     Route::put('disciplinas/{disciplina}', [DisciplinaController::class, 'update'])->name('disciplinas.update');
     Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
+
+    Route::get('tallas', [TallaController::class, 'index'])->name('tallas.index');
+    Route::get('tallas/listado', [TallaController::class, 'listado'])->name('tallas.listado');
+    Route::post('tallas', [TallaController::class, 'store'])->name('tallas.store');
+    Route::put('tallas/{talla}', [TallaController::class, 'update'])->name('tallas.update');
+    Route::delete('tallas/{talla}', [TallaController::class, 'destroy'])->name('tallas.destroy');
+
+    Route::get('colores', [ColorController::class, 'index'])->name('colores.index');
+    Route::get('colores/listado', [ColorController::class, 'listado'])->name('colores.listado');
+    Route::post('colores', [ColorController::class, 'store'])->name('colores.store');
+    Route::put('colores/{color}', [ColorController::class, 'update'])->name('colores.update');
+    Route::delete('colores/{color}', [ColorController::class, 'destroy'])->name('colores.destroy');
 });
 
 // Panel de Operador

@@ -1,6 +1,5 @@
 <?php
 
-
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductoController;
@@ -13,19 +12,23 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
+use App\Http\Controllers\Admin\TallaController;
+use App\Http\Controllers\Admin\ColorController;
+use App\Http\Controllers\Admin\TiendaController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
-Route::view('/home', 'tienda.home')->name('home');
 Route::view('/home-3d-demo', 'tienda.home-3d-demo')->name('home.3d.demo');
 
-Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
+Route::get('/productos/{id}/imagen', [ProductoController::class, 'imagen'])->name('productos.imagen');
 Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
+Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
+
 Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('/catalogo/productos', [CatalogoController::class, 'listado'])->name('catalogo.listado');
 
-// Agregar al carrito (si no está logueado, CarritoController guarda el ítem pendiente y manda a login)
+// Agregar al carrito
 Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');
 
 // Autenticación
@@ -70,6 +73,31 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('disciplinas', [DisciplinaController::class, 'store'])->name('disciplinas.store');
     Route::put('disciplinas/{disciplina}', [DisciplinaController::class, 'update'])->name('disciplinas.update');
     Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
+
+    Route::get('tallas', [TallaController::class, 'index'])->name('tallas.index');
+    Route::get('tallas/listado', [TallaController::class, 'listado'])->name('tallas.listado');
+    Route::post('tallas', [TallaController::class, 'store'])->name('tallas.store');
+    Route::put('tallas/{talla}', [TallaController::class, 'update'])->name('tallas.update');
+    Route::delete('tallas/{talla}', [TallaController::class, 'destroy'])->name('tallas.destroy');
+
+    Route::get('colores', [ColorController::class, 'index'])->name('colores.index');
+    Route::get('colores/listado', [ColorController::class, 'listado'])->name('colores.listado');
+    Route::post('colores', [ColorController::class, 'store'])->name('colores.store');
+    Route::put('colores/{color}', [ColorController::class, 'update'])->name('colores.update');
+    Route::delete('colores/{color}', [ColorController::class, 'destroy'])->name('colores.destroy');
+
+
+    // Administración de sucursales
+    Route::get('tiendas', [TiendaController::class, 'index'])->name('tiendas.index');
+    Route::get('tiendas/listado', [TiendaController::class, 'listado'])->name('tiendas.listado');
+    Route::get('tiendas/departamentos', [TiendaController::class, 'departamentos'])->name('tiendas.departamentos');
+    Route::get('tiendas/departamentos/{departamento}/municipios',[TiendaController::class, 'municipios'])->name('tiendas.municipios');
+    Route::get('tiendas/{tienda}/productos', [TiendaController::class, 'productos'])->name('tiendas.productos');
+    Route::get('tiendas/{tienda}', [TiendaController::class, 'show'])->name('tiendas.show');
+    Route::post('tiendas', [TiendaController::class, 'store'])->name('tiendas.store');
+    Route::put('tiendas/{tienda}', [TiendaController::class, 'update'])->name('tiendas.update');
+    Route::patch('tiendas/{tienda}/estado', [TiendaController::class, 'cambiarEstado'])->name('tiendas.estado');
+
 });
 
 // Panel de Operador

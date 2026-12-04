@@ -5,17 +5,17 @@
 
 @section('content')
 
-<section class="ad-auth-wrapper">
+<section class="sc-auth-wrapper">
     <div class="container px-4 px-lg-5">
         <div class="row g-4 align-items-stretch justify-content-center">
 
             {{-- Columna del formulario de Login --}}
             <div class="col-12 col-lg-6">
-                <div class="ad-auth-card h-100">
+                <div class="sc-auth-card h-100">
                     <div class="text-uppercase small fw-bold mb-1" style="letter-spacing: 0.12em; color: #767677;">
                         Acceso clientes · Sport Center
                     </div>
-                    <h1 class="ad-auth-title mb-2">INICIAR SESIÓN</h1>
+                    <h1 class="sc-auth-title mb-2">INICIAR SESIÓN</h1>
                     <p class="mb-4" style="font-size: 15px; color: #222;">
                         Ingresa con tu correo y contraseña para gestionar tu carrito, tus pedidos y tus facturas SAR.
                     </p>
@@ -46,12 +46,12 @@
                         @csrf
 
                         <div class="mb-3">
-                            <label for="email" class="form-label ad-label">Correo electrónico *</label>
+                            <label for="email" class="form-label sc-label">Correo electrónico *</label>
                             <input type="email"
                                    id="email"
                                    name="email"
                                    value="{{ old('email') }}"
-                                   class="form-control ad-input @error('email') is-invalid @enderror"
+                                   class="form-control sc-input @error('email') is-invalid @enderror"
                                    placeholder="ejemplo@correo.com"
                                    required
                                    autofocus>
@@ -59,7 +59,7 @@
 
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-center">
-                                <label for="password" class="form-label ad-label mb-0">Contraseña *</label>
+                                <label for="password" class="form-label sc-label mb-0">Contraseña *</label>
                                 <button type="button" id="togglePassword" class="btn btn-link text-dark p-0 small fw-bold text-uppercase" style="font-size: 12px;">
                                     Mostrar
                                 </button>
@@ -67,12 +67,12 @@
                             <input type="password"
                                    id="password"
                                    name="password"
-                                   class="form-control ad-input mt-1 @error('password') is-invalid @enderror"
+                                   class="form-control sc-input mt-1 @error('password') is-invalid @enderror"
                                    placeholder="••••••••"
                                    required>
                         </div>
 
-                        <button type="submit" class="ad-cta-primary mb-3">
+                        <button type="submit" class="sc-cta-primary mb-3">
                             <span>Iniciar sesión</span>
                             <i class="bi bi-arrow-right fs-5"></i>
                         </button>
@@ -80,7 +80,7 @@
 
                     <div class="pt-3 mt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="small">¿Aún no tienes una cuenta?</span>
-                        <a href="{{ route('register') }}" class="ad-shop-link" style="font-size: 14px;">
+                        <a href="{{ route('register') }}" class="sc-shop-link" style="font-size: 14px;">
                             Crear cuenta ahora
                         </a>
                     </div>
@@ -89,7 +89,7 @@
 
             {{-- Columna lateral estilo editorial deportivo --}}
             <div class="col-12 col-lg-5">
-                <div class="ad-auth-benefits">
+                <div class="sc-auth-benefits">
                     <div>
                         <span class="badge bg-white text-dark rounded-0 fw-bold mb-3" style="letter-spacing: 0.1em;">
                             SPORT CENTER CLUB
@@ -116,7 +116,7 @@
                     </div>
 
                     <div class="pt-3 border-top border-secondary">
-                        <a href="{{ route('register') }}" class="ad-btn-white w-100 justify-content-between">
+                        <a href="{{ route('register') }}" class="sc-btn-white w-100 justify-content-between">
                             <span>Registrarse gratis</span>
                             <i class="bi bi-arrow-right"></i>
                         </a>

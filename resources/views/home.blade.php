@@ -4,12 +4,7 @@
 
 @section('content')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
-    <link href="{{ asset('css/tienda-ad.css') }}" rel="stylesheet">
-
-<div class="ad-home">
+<div class="sc-home">
 
     @php
         $bloquesDisciplinas = [
@@ -37,29 +32,29 @@
     @endphp
 
     {{-- 1. HERO EDITORIAL DE ALTO CONTRASTE --}}
-    <header class="ad-hero">
+    <header class="sc-hero">
         <div class="container px-4 px-lg-5 pb-3">
             <div class="col-lg-8">
-                <span class="ad-hero-eyebrow">Nueva Temporada 2026</span><br>
-                <h1 class="ad-hero-title">ENTRENA SIN LÍMITES</h1>
+                <span class="sc-hero-eyebrow">Nueva Temporada 2026</span><br>
+                <h1 class="sc-hero-title">ENTRENA SIN LÍMITES</h1>
 
                 <div class="mb-2">
-                    <span class="ad-hero-box fs-6">EQUIPAMIENTO DE ALTO RENDIMIENTO</span>
+                    <span class="sc-hero-box fs-6">EQUIPAMIENTO DE ALTO RENDIMIENTO</span>
                 </div>
                 <div class="mb-4">
-                    <span class="ad-hero-subbox">
+                    <span class="sc-hero-subbox">
                         Ropa, calzado y accesorios originales con envío rápido a todo Honduras.
                     </span>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}" class="ad-btn-white">
+                    <a href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}" class="sc-btn-white">
                         HOMBRE <i class="bi bi-arrow-right"></i>
                     </a>
-                    <a href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}" class="ad-btn-white">
+                    <a href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}" class="sc-btn-white">
                         MUJER <i class="bi bi-arrow-right"></i>
                     </a>
-                    <a href="{{ route('catalogo.index') }}" class="ad-btn-white">
+                    <a href="{{ route('catalogo.index') }}" class="sc-btn-white">
                         VER TODO <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -71,8 +66,8 @@
     <section class="py-5" id="disciplinas">
         <div class="container px-4 px-lg-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="ad-section-title mb-0">EXPLORA POR DISCIPLINA</h2>
-                <a href="{{ route('catalogo.index') }}" class="ad-shop-link">VER TODO</a>
+                <h2 class="sc-section-title mb-0">EXPLORA POR DISCIPLINA</h2>
+                <a href="{{ route('catalogo.index') }}" class="sc-shop-link">VER TODO</a>
             </div>
 
             <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-4">
@@ -81,23 +76,23 @@
                         $bloque = $bloquesDisciplinas[$loop->index % count($bloquesDisciplinas)];
                     @endphp
                     <div class="col">
-                        <a href="{{ route('catalogo.index', ['disciplina' => $disciplina->nombre]) }}" class="ad-drop-card">
-                            <div class="ad-drop-media">
-                                <div class="ad-drop-media-inner" style="background: {{ $bloque['bg'] }};">
+                        <a href="{{ route('catalogo.index', ['disciplina' => $disciplina->nombre]) }}" class="sc-drop-card">
+                            <div class="sc-drop-media">
+                                <div class="sc-drop-media-inner" style="background: {{ $bloque['bg'] }};">
                                     <span class="badge bg-white text-dark rounded-0 fw-bold align-self-start" style="letter-spacing: 0.08em;">
                                         SPORT CENTER
                                     </span>
-                                    <i class="bi {{ $bloque['icon'] }} ad-drop-watermark"></i>
+                                    <i class="bi {{ $bloque['icon'] }} sc-drop-watermark"></i>
                                     <div>
-                                        <div class="ad-drop-name">
+                                        <div class="sc-drop-name">
                                             {{ $disciplina->nombre }}
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <h3 class="ad-drop-title">{{ $disciplina->nombre }}</h3>
-                            <p class="ad-drop-desc">{{ $bloque['sub'] }}</p>
-                            <span class="ad-shop-link">COMPRAR AHORA</span>
+                            <h3 class="sc-drop-title">{{ $disciplina->nombre }}</h3>
+                            <p class="sc-drop-desc">{{ $bloque['sub'] }}</p>
+                            <span class="sc-shop-link">COMPRAR AHORA</span>
                         </a>
                     </div>
                 @endforeach
@@ -110,19 +105,19 @@
         <div class="container px-4 px-lg-5">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="ad-tab active">Novedades</span>
-                    <a href="#ofertas" class="ad-tab">Ofertas</a>
-                    <a href="{{ route('catalogo.index') }}" class="ad-tab">Catálogo completo</a>
+                    <span class="sc-tab active">Novedades</span>
+                    <a href="#ofertas" class="sc-tab">Ofertas</a>
+                    <a href="{{ route('catalogo.index') }}" class="sc-tab">Catálogo completo</a>
                 </div>
-                <a href="{{ route('catalogo.index') }}" class="ad-shop-link">VER TODO</a>
+                <a href="{{ route('catalogo.index') }}" class="sc-shop-link">VER TODO</a>
             </div>
 
             <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-4">
                 @foreach ($novedades as $producto)
                     <div class="col">
-                        <div class="ad-product-card">
-                            <a href="{{ route('productos.show', $producto->id) }}" class="ad-product-img-wrap d-block">
-                                <span class="ad-tag-badge">Nuevo</span>
+                        <div class="sc-product-card">
+                            <a href="{{ route('productos.show', $producto->id) }}" class="sc-product-img-wrap d-block">
+                                <span class="sc-tag-badge">Nuevo</span>
                                 @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
                                     <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}">
                                 @elseif (file_exists(public_path('img/productos/no-disponible.jpg')))
@@ -134,22 +129,22 @@
                                 @endif
                             </a>
 
-                            <div class="ad-product-body">
+                            <div class="sc-product-body">
                                 @if ($producto->precio_oferta)
-                                    <div class="ad-price-sale">L {{ number_format($producto->precio_oferta, 2) }}</div>
-                                    <div class="ad-price-old text-decoration-line-through">
+                                    <div class="sc-price-sale">L {{ number_format($producto->precio_oferta, 2) }}</div>
+                                    <div class="sc-price-old text-decoration-line-through">
                                         L {{ number_format($producto->precio, 2) }} Precio original
                                     </div>
                                 @else
-                                    <div class="ad-price-now">L {{ number_format($producto->precio, 2) }}</div>
+                                    <div class="sc-price-now">L {{ number_format($producto->precio, 2) }}</div>
                                 @endif
 
-                                <a href="{{ route('productos.show', $producto->id) }}" class="ad-product-name">
+                                <a href="{{ route('productos.show', $producto->id) }}" class="sc-product-name">
                                     {{ $producto->nombre }}
                                 </a>
-                                <div class="ad-product-meta mb-3">Performance · Tallas disponibles</div>
+                                <div class="sc-product-meta mb-3">Performance · Tallas disponibles</div>
 
-                                <a href="{{ route('productos.show', $producto->id) }}" class="ad-shop-link mt-auto align-self-start">
+                                <a href="{{ route('productos.show', $producto->id) }}" class="sc-shop-link mt-auto align-self-start">
                                     VER PRODUCTO
                                 </a>
                             </div>
@@ -164,8 +159,8 @@
     <section class="py-5 border-top" id="ofertas">
         <div class="container px-4 px-lg-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="ad-section-title mb-0">OFERTAS DE TEMPORADA</h2>
-                <a href="{{ route('catalogo.index', ['ofertas' => 1]) }}" class="ad-shop-link">VER OFERTAS</a>
+                <h2 class="sc-section-title mb-0">OFERTAS DE TEMPORADA</h2>
+                <a href="{{ route('catalogo.index', ['ofertas' => 1]) }}" class="sc-shop-link">VER OFERTAS</a>
             </div>
 
             <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-4">
@@ -176,9 +171,9 @@
                             : null;
                     @endphp
                     <div class="col">
-                        <div class="ad-product-card">
-                            <a href="{{ route('productos.show', $producto->id) }}" class="ad-product-img-wrap d-block">
-                                <span class="ad-tag-badge text-danger">
+                        <div class="sc-product-card">
+                            <a href="{{ route('productos.show', $producto->id) }}" class="sc-product-img-wrap d-block">
+                                <span class="sc-tag-badge text-danger">
                                     {{ $descuento ? "-{$descuento}%" : 'Oferta' }}
                                 </span>
                                 @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
@@ -192,21 +187,21 @@
                                 @endif
                             </a>
 
-                            <div class="ad-product-body">
-                                <div class="ad-price-sale">L {{ number_format($producto->precio_oferta, 2) }}</div>
-                                <div class="ad-price-old">
+                            <div class="sc-product-body">
+                                <div class="sc-price-sale">L {{ number_format($producto->precio_oferta, 2) }}</div>
+                                <div class="sc-price-old">
                                     <span class="text-decoration-line-through">L {{ number_format($producto->precio, 2) }}</span>
                                     @if($descuento)
                                         <span class="ms-1">-{{ $descuento }}%</span>
                                     @endif
                                 </div>
 
-                                <a href="{{ route('productos.show', $producto->id) }}" class="ad-product-name">
+                                <a href="{{ route('productos.show', $producto->id) }}" class="sc-product-name">
                                     {{ $producto->nombre }}
                                 </a>
-                                <div class="ad-product-meta mb-3">Unidades limitadas</div>
+                                <div class="sc-product-meta mb-3">Unidades limitadas</div>
 
-                                <a href="{{ route('productos.show', $producto->id) }}" class="ad-shop-link mt-auto align-self-start">
+                                <a href="{{ route('productos.show', $producto->id) }}" class="sc-shop-link mt-auto align-self-start">
                                     COMPRAR AHORA
                                 </a>
                             </div>
@@ -218,7 +213,7 @@
     </section>
 
     {{-- 5. BLOQUE MANIFIESTO DE MARCA NEGRO PURO (ESTILO ADIDAS) --}}
-    <section class="ad-manifesto py-5">
+    <section class="sc-manifesto py-5">
         <div class="container px-4 px-lg-5 py-3">
             <div class="mx-auto text-center" style="max-width: 760px;">
                 <h2 class="text-uppercase mb-4">

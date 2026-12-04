@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -76,42 +77,25 @@ class DashboardController extends Controller
             ];
         }
 
-        // 3. Inventario crítico (detecta tabla inventario / inventarios / producto_variantes)
-        $inventarioCritico = collect();
-        $tablaInv = Schema::hasTable('inventario') ? 'inventario' : (Schema::hasTable('inventarios') ? 'inventarios' : null);
-
-        if ($tablaInv) {
-            $colStock = Schema::hasColumn($tablaInv, 'stock') ? 'stock' : (Schema::hasColumn($tablaInv, 'cantidad') ? 'cantidad' : 'stock');
-            $inventarioCritico = DB::table($tablaInv . ' as i')
-                ->join('producto_variantes as pv', 'pv.id', '=', 'i.variante_id')
-                ->join('productos as p', 'p.id', '=', 'pv.producto_id')
-                ->leftJoin('tiendas as t', 't.id', '=', 'i.tienda_id')
-                ->where("i.{$colStock}", '<=', 3)
-                ->select(
-                    'p.nombre as producto',
-                    'pv.talla',
-                    'pv.color',
-                    't.nombre as tienda',
-                    "i.{$colStock} as stock"
-                )
-                ->orderBy("i.{$colStock}", 'asc')
-                ->limit(6)
-                ->get();
-        } elseif (Schema::hasTable('producto_variantes') && Schema::hasColumn('producto_variantes', 'stock')) {
-            $inventarioCritico = DB::table('producto_variantes as pv')
-                ->join('productos as p', 'p.id', '=', 'pv.producto_id')
-                ->where('pv.stock', '<=', 3)
-                ->select(
-                    'p.nombre as producto',
-                    'pv.talla',
-                    'pv.color',
-                    DB::raw('NULL as tienda'),
-                    'pv.stock as stock'
-                )
-                ->orderBy('pv.stock', 'asc')
-                ->limit(6)
-                ->get();
-        }
+        // 3. Inventario crítico por producto y sucursal
+        $inventarioCritico = DB::table('variantes_productos as pv')
+            ->join('productos as p', 'p.id', '=', 'pv.producto_id')
+            ->join('tallas as ta', 'ta.id', '=', 'pv.talla_id')
+            ->join('colores as c', 'c.id', '=', 'pv.color_id')
+            ->join('tiendas as t', 't.id', '=', 'p.tienda_id')
+            ->where('pv.activo', true)
+            ->where('p.activo', true)
+            ->whereColumn('pv.stock', '<=', 'ta.stock_minimo')
+            ->select(
+                'p.nombre as producto',
+                'ta.nombre as talla',
+                'c.nombre as color',
+                't.nombre as tienda',
+                'pv.stock as stock'
+            )
+            ->orderBy('pv.stock', 'asc')
+            ->limit(6)
+            ->get();
 
         // 4. Últimos pedidos registrados (obtiene el total desde facturas o columna disponible en pedidos)
         $colTotalPedido = collect(['total', 'total_pagar', 'monto_total', 'subtotal'])

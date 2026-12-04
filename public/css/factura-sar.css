@@ -4,14 +4,14 @@ body {
     background: #eceff1;
 }
 
-.ad-brand-title {
+.sc-brand-title {
     font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
 }
 
-.ad-btn-black {
+.sc-btn-black {
     background: #000;
     color: #fff;
     border: 1px solid #000;
@@ -27,12 +27,12 @@ body {
     gap: 8px;
 }
 
-.ad-btn-black:hover {
+.sc-btn-black:hover {
     background: #fff;
     color: #000;
 }
 
-.ad-btn-white {
+.sc-btn-white {
     background: #fff;
     color: #000;
     border: 1px solid #000;
@@ -48,7 +48,7 @@ body {
     gap: 8px;
 }
 
-.ad-btn-white:hover {
+.sc-btn-white:hover {
     background: #000;
     color: #fff;
 }

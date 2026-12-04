@@ -11,6 +11,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputNombre = document.getElementById('nombre');
     const inputDescripcion = document.getElementById('descripcion');
     const inputActiva = document.getElementById('activa');
+    const inputTipo = document.getElementById('tipo');
+    const inputOrden = document.getElementById('orden');
+    const inputStockMinimo = document.getElementById('stock_minimo');
+    const errorTipo = document.getElementById('errorTipo');
+    const errorOrden = document.getElementById('errorOrden');
+    const errorStockMinimo = document.getElementById('errorStockMinimo');
+    const inputCodigoHex = document.getElementById('codigo_hex');
+    const selectorColor = document.getElementById('selectorColor');
+    const errorCodigoHex = document.getElementById('errorCodigoHex');
+    //al seleccionar color lo que hace es mandar el hex al texto
+    if (selectorColor && inputCodigoHex) {
+        selectorColor.addEventListener('input', () => {
+            inputCodigoHex.value = selectorColor.value.toUpperCase();
+        });
+        inputCodigoHex.addEventListener('input', () => {
+            const codigo = inputCodigoHex.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(codigo)) {
+                selectorColor.value = codigo;
+            }
+        });
+    }
+
     const errorNombre = document.getElementById('errorNombre');
     const errorDescripcion = document.getElementById('errorDescripcion');
     const tbody = document.getElementById('tablaCatalogo');
@@ -49,14 +71,24 @@ document.addEventListener('DOMContentLoaded', () => {
         temporizador = setTimeout(() => aviso.classList.add('d-none'), 4000);
     }
 
+    //adaptado para tallas
     function limpiarErrores() {
-        inputNombre.classList.remove('is-invalid');
-        errorNombre.textContent = '';
+        const campos = [
+            [inputNombre, errorNombre],
+            [inputDescripcion, errorDescripcion],
+            [inputTipo, errorTipo],
+            [inputOrden, errorOrden],
+            [inputStockMinimo, errorStockMinimo],
+            [inputCodigoHex, errorCodigoHex]
+        ];
 
-        if (inputDescripcion) {
-            inputDescripcion.classList.remove('is-invalid');
-            errorDescripcion.textContent = '';
-        }
+        campos.forEach(([input, error]) => {
+            if (input && error) {
+                input.classList.remove('is-invalid');
+                error.textContent = '';
+                error.classList.remove('d-block');
+            }
+        });
     }
 
     function crearBoton(clase, icono, etiqueta, accion) {
@@ -85,14 +117,27 @@ document.addEventListener('DOMContentLoaded', () => {
         avatar.className = 'cat-avatar cat-av-' + (registro.nombre.charCodeAt(0) % 6);
         avatar.textContent = registro.nombre.charAt(0).toUpperCase();
 
+        //recuadro para mostrar el color
+        if (modo === 'colores' && /^#[0-9A-Fa-f]{6}$/.test(registro.codigo_hex ?? '')) {
+            avatar.textContent = '';
+            avatar.style.backgroundColor = registro.codigo_hex;
+            avatar.style.border = '1px solid #d4d4d4';
+        }
+
         const nombre = document.createElement('span');
         nombre.textContent = registro.nombre;
 
         celda.append(avatar, nombre);
         tdNombre.appendChild(celda);
 
+        //adaptado a tallas y colores
         const tdExtra = document.createElement('td');
-        if (modo === 'activa') {
+        if (modo === 'colores') {
+            const codigo = document.createElement('span');
+            codigo.className = 'cat-descripcion';
+            codigo.textContent = registro.codigo_hex ?? 'Sin código';
+            tdExtra.appendChild(codigo);
+        } else if (modo === 'activa') {
             const pill = document.createElement('span');
             pill.className = 'cat-pill ' + (registro.activa ? 'cat-pill-activa' : 'cat-pill-inactiva');
             pill.textContent = registro.activa ? 'Activa' : 'Inactiva';
@@ -114,7 +159,24 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         tdAcciones.appendChild(acciones);
 
-        tr.append(tdNombre, tdExtra, tdAcciones);
+        if (modo === 'tallas') {
+
+            const tdTipo = document.createElement('td');
+            const tdOrden = document.createElement('td');
+            const tdStock = document.createElement('td');
+            tdTipo.textContent = registro.tipo;
+            tdOrden.textContent = registro.orden;
+            tdStock.textContent = registro.stock_minimo;
+            tr.append(
+                tdNombre,
+                tdTipo,
+                tdOrden,
+                tdStock,
+                tdAcciones
+            );
+        } else {
+            tr.append(tdNombre, tdExtra, tdAcciones);
+        }
         return tr;
     }
 
@@ -122,7 +184,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const texto = buscar.value.trim().toLowerCase();
         const visibles = registros.filter((registro) =>
             registro.nombre.toLowerCase().includes(texto) ||
-            (registro.descripcion ?? '').toLowerCase().includes(texto)
+            (registro.descripcion ?? '').toLowerCase().includes(texto)||
+            (registro.tipo ?? '').toLowerCase().includes(texto)||
+            (registro.codigo_hex ?? '').toLowerCase().includes(texto)
         );
 
         tbody.replaceChildren();
@@ -130,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (visibles.length === 0) {
             const tr = document.createElement('tr');
             const td = document.createElement('td');
-            td.colSpan = 3;
+            td.colSpan = modo === 'tallas' ? 5 : 3;
             td.className = 'cat-sin-resultados';
             td.textContent = 'No se encontraron registros.';
             tr.appendChild(td);
@@ -155,15 +219,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (inputActiva) {
             inputActiva.checked = true;
         }
-        titulo.textContent = 'Nueva ' + singular;
+        titulo.textContent = (modo === 'colores' ? 'Nuevo ' : 'Nueva ') + singular;
         modal.show();
     }
 
+    //adaptada para tallas y colores
     function abrirEditar(registro) {
         limpiarErrores();
         form.dataset.id = registro.id;
         inputNombre.value = registro.nombre;
-        if (inputActiva) {
+        if (modo === 'tallas') {
+            inputTipo.value = registro.tipo;
+            inputOrden.value = registro.orden;
+            inputStockMinimo.value = registro.stock_minimo;
+        } else if (modo === 'colores') {
+            inputCodigoHex.value = registro.codigo_hex ?? '';
+            selectorColor.value = /^#[0-9A-Fa-f]{6}$/.test(registro.codigo_hex ?? '') ? registro.codigo_hex: '#000000';
+        } else if (inputActiva) {
             inputActiva.checked = registro.activa;
         } else {
             inputDescripcion.value = registro.descripcion ?? '';
@@ -190,11 +262,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = id ? `${urlBase}/${id}` : urlBase;
 
         const cuerpo = { nombre: inputNombre.value.trim() };
-        if (modo === 'activa') {
-            cuerpo.activa = inputActiva.checked;
-        } else {
-            cuerpo.descripcion = inputDescripcion.value.trim() || null;
-        }
+            if (modo === 'tallas') {
+                cuerpo.tipo = inputTipo.value;
+                cuerpo.orden = inputOrden.value;
+                cuerpo.stock_minimo = inputStockMinimo.value;
+            } else if (modo === 'colores') {
+                cuerpo.codigo_hex = inputCodigoHex.value.trim().toUpperCase() || null;
+            } else if (modo === 'activa') {
+                cuerpo.activa = inputActiva.checked;
+            } else {
+                cuerpo.descripcion = inputDescripcion.value.trim() || null;
+            }
 
         const respuesta = await fetch(url, {
             method: id ? 'PUT' : 'POST',
@@ -204,14 +282,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const datos = await respuesta.json();
 
         if (respuesta.status === 422) {
-            if (datos.errors.nombre) {
-                inputNombre.classList.add('is-invalid');
-                errorNombre.textContent = datos.errors.nombre[0];
-            }
-            if (inputDescripcion && datos.errors.descripcion) {
-                inputDescripcion.classList.add('is-invalid');
-                errorDescripcion.textContent = datos.errors.descripcion[0];
-            }
+            const campos = {
+                nombre: [inputNombre, errorNombre],
+                descripcion: [inputDescripcion, errorDescripcion],
+                tipo: [inputTipo, errorTipo],
+                orden: [inputOrden, errorOrden],
+                stock_minimo: [inputStockMinimo, errorStockMinimo],
+                codigo_hex: [inputCodigoHex, errorCodigoHex]
+            };
+            Object.entries(datos.errors ?? {}).forEach(([campo, mensajes]) => {
+                const elementos = campos[campo];
+                if (elementos) {
+                    const [input, error] = elementos;
+                    if (input && error) {
+                        input.classList.add('is-invalid');
+                        error.textContent = mensajes[0];
+                        error.classList.add('d-block');
+                    }
+                }
+            });
             return;
         }
 
@@ -220,9 +309,9 @@ document.addEventListener('DOMContentLoaded', () => {
             mostrarAviso(datos.message || 'Ocurrió un error.', 'danger');
             return;
         }
-
         modal.hide();
-        mostrarAviso(singularMayuscula + (id ? ' actualizada.' : ' creada.'));
+        const mensaje = modo === 'colores' ? (id ? ' actualizado.' : ' creado.') : (id ? ' actualizada.' : ' creada.');
+        mostrarAviso(singularMayuscula + mensaje);
         cargar();
     });
 

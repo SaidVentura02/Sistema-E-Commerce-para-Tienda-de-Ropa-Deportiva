@@ -36,7 +36,13 @@ class CatalogoController extends Controller
             'page' => 'nullable|integer|min:1',
         ]);
 
-        $consulta = Producto::with(['marca', 'imagenPrincipal'])->where('activo', true);
+        $consulta = Producto::select([
+            'id', 'marca_id', 'categoria_id', 'disciplina_id',
+            'nombre', 'imagen_mime', 'modelo_3d',
+            'genero', 'precio', 'precio_oferta', 'destacado', 'activo',
+        ])
+        ->with(['marca', 'imagenPrincipal'])
+        ->where('activo', true);
 
         if (!empty($filtros['q'])) {
             $consulta->where('nombre', 'like', '%' . $filtros['q'] . '%');
@@ -82,7 +88,7 @@ class CatalogoController extends Controller
                 $consulta->orderBy('nombre');
                 break;
             default:
-                $consulta->orderByDesc('id');
+                $consulta->orderByDesc('destacado')->orderByDesc('id');
         }
 
         $consulta->orderBy('id');
@@ -101,8 +107,7 @@ class CatalogoController extends Controller
 
     private function formatear(Producto $producto): array
     {
-        $ruta = $producto->imagenPrincipal?->ruta;
-        $tieneImagen = $ruta && file_exists(public_path($ruta));
+        $urlImagen = $producto->url_imagen;
 
         return [
             'id' => $producto->id,
@@ -110,8 +115,9 @@ class CatalogoController extends Controller
             'marca' => $producto->marca->nombre,
             'precio' => number_format($producto->precio, 2),
             'precio_oferta' => $producto->precio_oferta !== null ? number_format($producto->precio_oferta, 2) : null,
-            'imagen' => asset($tieneImagen ? $ruta : 'img/productos/no-disponible.jpg'),
-            'tiene_imagen' => $tieneImagen,
+            'imagen' => $urlImagen ?? asset('img/productos/no-disponible.jpg'),
+            'tiene_imagen' => $urlImagen !== null,
+            'tiene_3d' => !empty($producto->modelo_3d),
             'url' => route('productos.show', $producto->id),
         ];
     }

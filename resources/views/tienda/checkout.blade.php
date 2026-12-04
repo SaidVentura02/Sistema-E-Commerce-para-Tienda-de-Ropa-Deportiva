@@ -11,11 +11,11 @@
   <link href="{{ asset('css/checkout-ad.css') }}" rel="stylesheet">
 </head>
 <body>
-  <div class="ad-promo">Envíos a Honduras · Retiro en tienda · Facturación SAR</div>
+  <div class="sc-promo">Envíos a Honduras · Retiro en tienda · Facturación SAR</div>
 
-  <header class="ad-header">
+  <header class="sc-header">
     <div class="container-xl d-flex justify-content-between align-items-center">
-      <a class="ad-brand" href="{{ route('inicio') }}"><i class="bi bi-lightning-charge-fill me-1"></i> Sport Center</a>
+      <a class="sc-brand" href="{{ route('inicio') }}"><i class="bi bi-lightning-charge-fill me-1"></i> Sport Center</a>
       <a href="{{ route('carrito.index') }}" class="text-dark fw-bold small text-uppercase text-decoration-underline">
         <i class="bi bi-arrow-left me-1"></i> Volver al carrito
       </a>
@@ -25,21 +25,21 @@
   <main class="container-xl py-4 py-lg-5">
     <div class="mb-3">
       <div class="text-uppercase small fw-bold" style="color: #767677; letter-spacing: 0.1em;">Proceso de compra</div>
-      <h1 class="ad-title mb-1">FINALIZAR COMPRA</h1>
+      <h1 class="sc-title mb-1">FINALIZAR COMPRA</h1>
       <p class="text-muted mb-0">Completa tus datos para preparar tus pedidos por sucursal.</p>
     </div>
 
-    <div class="ad-steps" aria-label="Pasos del checkout">
-      <div class="ad-step-pill active" data-step-indicator="1">1. Entrega</div>
+    <div class="sc-steps" aria-label="Pasos del checkout">
+      <div class="sc-step-pill active" data-step-indicator="1">1. Entrega</div>
       <i class="bi bi-arrow-right"></i>
-      <div class="ad-step-pill" data-step-indicator="2">2. Datos fiscales</div>
+      <div class="sc-step-pill" data-step-indicator="2">2. Datos fiscales</div>
       <i class="bi bi-arrow-right"></i>
-      <div class="ad-step-pill" data-step-indicator="3">3. Pago</div>
+      <div class="sc-step-pill" data-step-indicator="3">3. Pago</div>
     </div>
 
     <div class="row g-4 align-items-start">
       <section class="col-lg-8" aria-label="Formulario de compra">
-        <div class="ad-box">
+        <div class="sc-box">
           <div class="border-bottom pb-3 mb-4">
             <div class="small fw-bold text-uppercase" style="color: #767677; letter-spacing: 0.1em;">
               PASO <span id="current-step">01</span> DE 03
@@ -52,7 +52,7 @@
             <section class="form-step" data-step="1" aria-label="Entrega">
               <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                  <label class="ad-choice selected" for="delivery-home">
+                  <label class="sc-choice selected" for="delivery-home">
                     <input type="radio" name="tipo_entrega" id="delivery-home" value="envio" checked>
                     <div>
                       <strong class="text-uppercase d-block"><i class="bi bi-truck me-1"></i> Envío a domicilio</strong>
@@ -62,7 +62,7 @@
                   </label>
                 </div>
                 <div class="col-md-6">
-                  <label class="ad-choice" for="delivery-store">
+                  <label class="sc-choice" for="delivery-store">
                     <input type="radio" name="tipo_entrega" id="delivery-store" value="retiro_tienda">
                     <div>
                       <strong class="text-uppercase d-block"><i class="bi bi-shop me-1"></i> Retiro en tienda</strong>
@@ -110,7 +110,7 @@
                           @endif
                         </small>
                       </div>
-                      <button type="button" class="ad-btn-black flex-shrink-0" style="height: 40px;" data-bs-toggle="modal" data-bs-target="#modalMapaEntrega">
+                      <button type="button" class="sc-btn-black flex-shrink-0" style="height: 40px;" data-bs-toggle="modal" data-bs-target="#modalMapaEntrega">
                         <i class="bi bi-geo-alt-fill"></i> Abrir mapa
                       </button>
                     </div>
@@ -183,17 +183,17 @@
             <section class="form-step d-none" data-step="3" aria-label="Pago">
               <div class="small fw-bold text-uppercase mb-3" style="letter-spacing: 0.08em;">Selecciona un método de pago</div>
               <div class="d-grid gap-2">
-                <label class="ad-choice selected" for="pay-card">
+                <label class="sc-choice selected" for="pay-card">
                   <input type="radio" name="metodo_pago" id="pay-card" value="tarjeta" checked>
                   <div><strong class="text-uppercase d-block"><i class="bi bi-credit-card-2-front me-2"></i>Tarjeta</strong><small class="text-muted">Pago electrónico</small></div>
                   <i class="bi bi-check-lg fs-5"></i>
                 </label>
-                <label class="ad-choice" for="pay-transfer">
+                <label class="sc-choice" for="pay-transfer">
                   <input type="radio" name="metodo_pago" id="pay-transfer" value="transferencia">
                   <div><strong class="text-uppercase d-block"><i class="bi bi-bank me-2"></i>Transferencia bancaria</strong><small class="text-muted">Referencia bancaria</small></div>
                   <i class="bi bi-check-lg fs-5"></i>
                 </label>
-                <label class="ad-choice" for="pay-delivery">
+                <label class="sc-choice" for="pay-delivery">
                   <input type="radio" name="metodo_pago" id="pay-delivery" value="contra_entrega">
                   <div><strong class="text-uppercase d-block"><i class="bi bi-cash-coin me-2"></i>Contra entrega</strong><small class="text-muted">Pago al recibir</small></div>
                   <i class="bi bi-check-lg fs-5"></i>
@@ -204,15 +204,15 @@
             <div id="form-alert" class="alert alert-warning rounded-0 mt-3 d-none" role="alert"></div>
 
             <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-              <button id="prev-btn" type="button" class="ad-btn-white d-none"><i class="bi bi-arrow-left"></i> Anterior</button>
-              <button id="next-btn" type="button" class="ad-btn-black ms-auto">Continuar <i class="bi bi-arrow-right"></i></button>
+              <button id="prev-btn" type="button" class="sc-btn-white d-none"><i class="bi bi-arrow-left"></i> Anterior</button>
+              <button id="next-btn" type="button" class="sc-btn-black ms-auto">Continuar <i class="bi bi-arrow-right"></i></button>
             </div>
           </form>
         </div>
       </section>
 
       <aside class="col-lg-4" aria-label="Resumen de compra">
-        <div class="ad-box">
+        <div class="sc-box">
           <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
             <h2 class="h5 fw-bold text-uppercase mb-0">TU PEDIDO</h2>
             <span class="small fw-bold">{{ $unidades }} ART.</span>
@@ -283,8 +283,8 @@
           </div>
         </div>
         <div class="modal-footer border-top">
-          <button type="button" class="ad-btn-white" style="height: 40px;" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="ad-btn-black" style="height: 40px;" id="btn-confirmar-ubicacion" data-bs-dismiss="modal"><i class="bi bi-check2-circle"></i> Confirmar ubicación</button>
+          <button type="button" class="sc-btn-white" style="height: 40px;" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="sc-btn-black" style="height: 40px;" id="btn-confirmar-ubicacion" data-bs-dismiss="modal"><i class="bi bi-check2-circle"></i> Confirmar ubicación</button>
         </div>
       </div>
     </div>
@@ -409,13 +409,13 @@
           const envio = r.value === 'envio';
           $('address-fields').classList.toggle('d-none', !envio);
           $('pickup-message').classList.toggle('d-none', envio);
-          document.querySelectorAll('[name="tipo_entrega"]').forEach(x => x.closest('.ad-choice').classList.remove('selected'));
-          r.closest('.ad-choice').classList.add('selected');
+          document.querySelectorAll('[name="tipo_entrega"]').forEach(x => x.closest('.sc-choice').classList.remove('selected'));
+          r.closest('.sc-choice').classList.add('selected');
       });
 
       document.querySelectorAll('input[name="metodo_pago"]').forEach(r => r.onchange = () => {
-          document.querySelectorAll('[name="metodo_pago"]').forEach(x => x.closest('.ad-choice').classList.remove('selected'));
-          r.closest('.ad-choice').classList.add('selected');
+          document.querySelectorAll('[name="metodo_pago"]').forEach(x => x.closest('.sc-choice').classList.remove('selected'));
+          r.closest('.sc-choice').classList.add('selected');
       });
 
       function irPaso(p) {

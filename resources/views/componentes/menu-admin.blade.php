@@ -13,10 +13,16 @@
     <i class="bi bi-grid"></i>Categorías</a>
 <a class="sidebar-link {{ request()->routeIs('admin.disciplinas.*') ? 'active' : ''}}" href="{{ route('admin.disciplinas.index') }}">
     <i class="bi bi-trophy"></i> Disciplinas</a>
+<a class="sidebar-link {{ request()->routeIs('admin.tallas.*') ? 'active' : '' }}" href="{{ route('admin.tallas.index') }}">
+   <i class="bi bi-rulers"></i>Tallas</a>
+<a class="sidebar-link {{ request()->routeIs('admin.colores.*') ? 'active' : '' }}" href="{{ route('admin.colores.index') }}">
+    <i class="bi bi-palette"></i>Colores</a>
 
 <div class="sidebar-section mt-2">
     OPERACIONES
 </div>
+<a class="sidebar-link {{ request()->routeIs('admin.tiendas.*') ? 'active' : '' }}" href="{{ route('admin.tiendas.index') }}">
+    <i class="bi bi-shop"></i>Sucursales</a>
 <a class="sidebar-link" href="{{ route('admin.dashboard')}}#pedidos">
     <i class="bi bi-bag-check"></i>Pedidos</a>
 <a class="sidebar-link" href="{{ route('admin.dashboard') }}#inventario">

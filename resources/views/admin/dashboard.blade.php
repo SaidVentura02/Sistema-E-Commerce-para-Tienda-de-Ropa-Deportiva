@@ -3,6 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
+
     @php
         $ventasEntero = number_format(floor($ventasMes), 0);
         $ventasDecimales = str_pad((string) round(($ventasMes - floor($ventasMes)) * 100), 2, '0', STR_PAD_LEFT);
@@ -24,6 +25,7 @@
             <h1>Tu tienda en <span>movimiento.</span></h1>
             <p>Controla el pulso de tus ventas, pedidos e inventario desde un solo lugar.</p>
         </div>
+
         <div class="intro-tag"><i class="bi bi-database-check"></i> Datos en tiempo real · {{ ucfirst(\Carbon\Carbon::now()->locale('es')->translatedFormat('F Y')) }} <span class="tag-pulse"></span></div>
     </div>
 
@@ -43,6 +45,7 @@
                     <div class="stat-shape" aria-hidden="true"></div>
                 </article>
             </div>
+
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="stat-card h-100">
                     <div class="stat-top"><span>Pedidos registrados</span><span class="stat-icon"><i class="bi bi-bag-check"></i></span></div>
@@ -56,6 +59,7 @@
                     </div>
                 </article>
             </div>
+
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="stat-card h-100">
                     <div class="stat-top"><span>Ticket promedio</span><span class="stat-icon"><i class="bi bi-receipt"></i></span></div>
@@ -63,6 +67,7 @@
                     <div class="stat-bottom"><span class="stat-neutral">Por pedido del mes</span></div>
                 </article>
             </div>
+
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="stat-card h-100">
                     <div class="stat-top"><span>Pedidos entregados</span><span class="stat-icon"><i class="bi bi-truck"></i></span></div>
@@ -119,7 +124,7 @@
                         </div>
                     @endforelse
                 </div>
-                <div class="inventory-note"><i class="bi bi-exclamation-triangle"></i> Umbral de alerta: stock ≤ 3</div>
+                <div class="inventory-note"><i class="bi bi-exclamation-triangle"></i> Umbral de alerta: stock menor o igual a 3</div>
             </section>
         </div>
     </div>
@@ -222,3 +227,4 @@
         </div>
     </div>
 @endsection
+

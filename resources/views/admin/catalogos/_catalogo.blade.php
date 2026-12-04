@@ -13,7 +13,7 @@
             <p>{{ $subtitulo }}</p>
         </div>
         <button type="button" class="cat-btn-nuevo" id="btnNuevo">
-            <i class="bi bi-plus-lg"></i> Nueva {{ $singular }}
+            <i class="bi bi-plus-lg"></i>{{ $modo === 'colores' ? 'Nuevo' : 'Nueva' }} {{ $singular }}
         </button>
     </div>
 
@@ -32,7 +32,16 @@
                 <thead>
                     <tr>
                         <th>Nombre</th>
-                        <th>{{ $modo === 'activa' ? 'Estado' : 'Descripción' }}</th>
+                        <!--para que solo aplique en tallas: v2 a colores-->
+                        @if ($modo === 'tallas')
+                            <th>Tipo</th>
+                            <th>Orden</th>
+                            <th>Stock mínimo</th>
+                        @elseif ($modo === 'colores')
+                            <th>Código hexadecimal</th>
+                        @else
+                            <th>{{ $modo === 'activa' ? 'Estado' : 'Descripción' }}</th>
+                        @endif
                         <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
@@ -48,20 +57,53 @@
             @csrf
             <div class="modal-header">
                 <span class="cat-modal-icono"><i class="bi {{ $icono }}"></i></span>
-                <h5 class="modal-title" id="tituloModalCatalogo">Nueva {{ $singular }}</h5>
+                <h5 class="modal-title" id="tituloModalCatalogo">{{ $modo === 'colores' ? 'Nuevo' : 'Nueva' }} {{ $singular }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
                     <label for="nombre" class="form-label">Nombre</label>
-                    <input type="text" class="form-control" id="nombre" maxlength="100" required>
+                    <!--input adaptado para las tallas-->
+                    <input type="text" class="form-control" id="nombre" maxlength="{{ $modo === 'tallas' ? 30 : ($modo === 'colores' ? 50 : 100) }}" required>
                     <div class="invalid-feedback" id="errorNombre"></div>
                 </div>
-                @if ($modo === 'descripcion')
+                <!--if adaptado para las tallas-->
+                @if ($modo === 'tallas')
+                    <div class="mb-3">
+                        <label for="tipo" class="form-label">Tipo de talla</label>
+                        <select class="form-select" id="tipo" required>
+                            <option value="Ropa">Ropa</option>
+                            <option value="Calzado">Calzado</option>
+                            <option value="Accesorios">Accesorios</option>
+                        </select>
+                        <div class="invalid-feedback" id="errorTipo"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="orden" class="form-label">Orden</label>
+                        <input type="number" class="form-control" id="orden" min="0" max="32767" value="0" required>
+                        <div class="invalid-feedback" id="errorOrden"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="stock_minimo" class="form-label">Stock mínimo</label>
+                        <input type="number" class="form-control" id="stock_minimo" min="0" max="2147483647" value="3" required>
+                        <div class="invalid-feedback" id="errorStockMinimo"></div>
+                        <small class="text-muted">Cantidad mínima para generar alertas de inventario</small>
+                    </div>
+                @elseif ($modo === 'descripcion')
                     <div class="mb-3">
                         <label for="descripcion" class="form-label">Descripción</label>
                         <textarea class="form-control" id="descripcion" rows="3" maxlength="255"></textarea>
                         <div class="invalid-feedback" id="errorDescripcion"></div>
+                    </div>
+                @elseif ($modo === 'colores')
+                    <div class="mb-3">
+                        <label for="codigo_hex" class="form-label">Codigo hexadecimal</label>
+                        <div class="d-flex gap-2">
+                            <input type="color" class="form-control form-control-color" id="selectorColor" value="#000000" title="Seleccionar color">
+                            <input type="text" class="form-control" id="codigo_hex" maxlength="7" placeholder="#000000">
+                        </div>
+                        <div class="invalid-feedback" id="errorCodigoHex"></div>
+                        <small class="text-muted">Selecciona un color o escribe su código hexadecimal</small>
                     </div>
                 @else
                     <div class="form-check form-switch mb-3">
@@ -87,7 +129,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <p class="mb-0">¿Seguro que quieres eliminar la {{ $singular }} <strong id="nombreEliminar"></strong>? Esta acción no se puede deshacer.</p>
+                <p class="mb-0">¿Seguro que quieres eliminar {{ $modo === 'colores' ? 'el' : 'la' }}{{ $singular }} <strong id="nombreEliminar"></strong>? Esta acción no se puede deshacer.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="cat-btn-suave" data-bs-dismiss="modal">Cancelar</button>

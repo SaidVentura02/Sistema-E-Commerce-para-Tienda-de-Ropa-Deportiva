@@ -5,17 +5,17 @@
 
 @section('content')
 
-<section class="ad-auth-wrapper">
+<section class="sc-auth-wrapper">
     <div class="container px-4 px-lg-5">
         <div class="row g-4 align-items-stretch justify-content-center">
 
             {{-- Columna del formulario de Registro --}}
             <div class="col-12 col-lg-7">
-                <div class="ad-auth-card h-100">
+                <div class="sc-auth-card h-100">
                     <div class="text-uppercase small fw-bold mb-1" style="letter-spacing: 0.12em; color: #767677;">
                         Registro de clientes · Sport Center
                     </div>
-                    <h1 class="ad-auth-title mb-2">CREAR CUENTA</h1>
+                    <h1 class="sc-auth-title mb-2">CREAR CUENTA</h1>
                     <p class="mb-4" style="font-size: 15px; color: #222;">
                         Completa tus datos para comprar en línea, guardar tus direcciones de entrega y emitir facturas SAR.
                     </p>
@@ -41,9 +41,9 @@
 
                         <div class="row g-3">
                             <div class="col-12">
-                                <label for="inputName" class="form-label ad-label">Nombre completo *</label>
+                                <label for="inputName" class="form-label sc-label">Nombre completo *</label>
                                 <input type="text"
-                                       class="form-control ad-input @error('name') is-invalid @enderror"
+                                       class="form-control sc-input @error('name') is-invalid @enderror"
                                        id="inputName"
                                        name="name"
                                        value="{{ old('name') }}"
@@ -54,9 +54,9 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="inputTelefono" class="form-label ad-label">Número telefónico</label>
+                                <label for="inputTelefono" class="form-label sc-label">Número telefónico</label>
                                 <input type="tel"
-                                       class="form-control ad-input @error('telefono') is-invalid @enderror"
+                                       class="form-control sc-input @error('telefono') is-invalid @enderror"
                                        id="inputTelefono"
                                        name="telefono"
                                        value="{{ old('telefono') }}"
@@ -65,9 +65,9 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="inputRtn" class="form-label ad-label">RTN <span class="text-muted fw-normal">(opcional)</span></label>
+                                <label for="inputRtn" class="form-label sc-label">RTN <span class="text-muted fw-normal">(opcional)</span></label>
                                 <input type="text"
-                                       class="form-control ad-input @error('rtn') is-invalid @enderror"
+                                       class="form-control sc-input @error('rtn') is-invalid @enderror"
                                        id="inputRtn"
                                        name="rtn"
                                        value="{{ old('rtn') }}"
@@ -77,9 +77,9 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="inputFechaNacimiento" class="form-label ad-label">Fecha de nacimiento *</label>
+                                <label for="inputFechaNacimiento" class="form-label sc-label">Fecha de nacimiento *</label>
                                 <input type="date"
-                                       class="form-control ad-input @error('fecha_nacimiento') is-invalid @enderror"
+                                       class="form-control sc-input @error('fecha_nacimiento') is-invalid @enderror"
                                        id="inputFechaNacimiento"
                                        name="fecha_nacimiento"
                                        value="{{ old('fecha_nacimiento') }}"
@@ -89,9 +89,9 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="inputEmail" class="form-label ad-label">Correo electrónico *</label>
+                                <label for="inputEmail" class="form-label sc-label">Correo electrónico *</label>
                                 <input type="email"
-                                       class="form-control ad-input @error('email') is-invalid @enderror"
+                                       class="form-control sc-input @error('email') is-invalid @enderror"
                                        id="inputEmail"
                                        name="email"
                                        value="{{ old('email') }}"
@@ -108,13 +108,13 @@
 
                             <div class="col-12 mb-2">
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <label for="inputPassword" class="form-label ad-label mb-0">Contraseña *</label>
+                                    <label for="inputPassword" class="form-label sc-label mb-0">Contraseña *</label>
                                     <button type="button" id="toggleRegisterPassword" class="btn btn-link text-dark p-0 small fw-bold text-uppercase" style="font-size: 12px;">
                                         Mostrar
                                     </button>
                                 </div>
                                 <input type="password"
-                                       class="form-control ad-input mt-1 @error('password') is-invalid @enderror"
+                                       class="form-control sc-input mt-1 @error('password') is-invalid @enderror"
                                        id="inputPassword"
                                        name="password"
                                        placeholder="Mínimo 5 caracteres"
@@ -123,7 +123,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="ad-cta-primary mt-3">
+                        <button type="submit" class="sc-cta-primary mt-3">
                             <span>Crear cuenta</span>
                             <i class="bi bi-arrow-right fs-5"></i>
                         </button>
@@ -131,7 +131,7 @@
 
                     <div class="pt-3 mt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="small">¿Ya tienes una cuenta?</span>
-                        <a href="{{ route('login') }}" class="ad-shop-link" style="font-size: 14px;">
+                        <a href="{{ route('login') }}" class="sc-shop-link" style="font-size: 14px;">
                             Iniciar sesión
                         </a>
                     </div>
@@ -140,7 +140,7 @@
 
             {{-- Columna lateral estilo editorial deportivo --}}
             <div class="col-12 col-lg-5">
-                <div class="ad-auth-benefits">
+                <div class="sc-auth-benefits">
                     <div>
                         <span class="badge bg-white text-dark rounded-0 fw-bold mb-3" style="letter-spacing: 0.1em;">
                             SPORT CENTER CLUB
@@ -167,7 +167,7 @@
                     </div>
 
                     <div class="pt-3 border-top border-secondary">
-                        <a href="{{ route('login') }}" class="ad-btn-white w-100 justify-content-between">
+                        <a href="{{ route('login') }}" class="sc-btn-white w-100 justify-content-between">
                             <span>Ya tengo cuenta</span>
                             <i class="bi bi-arrow-right"></i>
                         </a>
@@ -184,7 +184,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggleBtn = document.getElementById('toggleRegisterPassword');
     const passInput = document.getElementById('inputPassword');
     if (!toggleBtn || !passInput) return;
-
 
     toggleBtn.addEventListener('click', () => {
         const esPassword = passInput.type === 'password';

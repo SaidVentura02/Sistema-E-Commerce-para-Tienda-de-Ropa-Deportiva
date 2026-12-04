@@ -14,68 +14,68 @@
              precio bold, nombre normal, info gris #767677
            - Paginación: "Página X de Y" 16px + botones CTA 48px alto, padding 0 16px
            ========================================================= */
-        .ad-plp { font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif; color: #000; }
+        .sc-plp { font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif; color: #000; }
 
-        .ad-crumbs { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; font-size: 16px; line-height: 24px; }
-        .ad-crumbs a { color: #000; text-decoration: underline; }
-        .ad-crumbs li + li::before { content: '/'; margin-right: 8px; color: #767677; }
+        .sc-crumbs { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; font-size: 16px; line-height: 24px; }
+        .sc-crumbs a { color: #000; text-decoration: underline; }
+        .sc-crumbs li + li::before { content: '/'; margin-right: 8px; color: #767677; }
 
-        .ad-plp-title {
+        .sc-plp-title {
             font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
             font-weight: 700; font-size: 46px; line-height: 48px; letter-spacing: 3.5px;
             text-transform: uppercase; margin: 0;
         }
-        .ad-plp-count { font-size: 16px; line-height: 22px; color: #767677; margin-left: 8px; vertical-align: super; }
-        .ad-plp-sub { font-size: 16px; line-height: 22px; color: #000; margin: 8px 0 0; }
+        .sc-plp-count { font-size: 16px; line-height: 22px; color: #767677; margin-left: 8px; vertical-align: super; }
+        .sc-plp-sub { font-size: 16px; line-height: 22px; color: #000; margin: 8px 0 0; }
         @media (max-width: 767.98px) {
-            .ad-plp-title { font-size: 30px; line-height: 34px; letter-spacing: 2px; }
+            .sc-plp-title { font-size: 30px; line-height: 34px; letter-spacing: 2px; }
         }
 
-        .ad-toolbar {
+        .sc-toolbar {
             position: sticky; top: 0; z-index: 20; background: #fff;
             display: flex; justify-content: space-between; align-items: center;
             min-height: 50px; margin-top: 16px; gap: 8px;
         }
-        .ad-cta {
+        .sc-cta {
             display: inline-flex; align-items: center; gap: 8px;
             height: 34px; padding: 0 8px; border: 1px solid #000; border-radius: 0;
             background: #fff; color: #000; font-size: 16px; line-height: 24px; font-weight: 700;
             text-decoration: none; cursor: pointer;
         }
-        .ad-cta:hover { background: #000; color: #fff; }
-        .ad-cta-lg { height: 48px; padding: 0 16px; }
-        .ad-filter-count {
+        .sc-cta:hover { background: #000; color: #fff; }
+        .sc-cta-lg { height: 48px; padding: 0 16px; }
+        .sc-filter-count {
             display: inline-flex; align-items: center; justify-content: center;
             min-width: 16px; height: 16px; padding: 0 4px; background: #000; color: #fff;
             font-size: 12px; font-weight: 700; line-height: 20px;
         }
-        .ad-cta:hover .ad-filter-count { background: #fff; color: #000; }
-        .ad-results { font-size: 14px; line-height: 20px; color: #767677; }
+        .sc-cta:hover .sc-filter-count { background: #fff; color: #000; }
+        .sc-results { font-size: 14px; line-height: 20px; color: #767677; }
 
         /* Panel de filtros (lateral derecho, como en adidas) */
-        .ad-filters.offcanvas { width: 420px; max-width: 100vw; border-left: 0; }
-        .ad-filters .offcanvas-header { padding: 16px 24px; border-bottom: 1px solid #eceff1; }
-        .ad-filters .offcanvas-title {
+        .sc-filters.offcanvas { width: 420px; max-width: 100vw; border-left: 0; }
+        .sc-filters .offcanvas-header { padding: 16px 24px; border-bottom: 1px solid #eceff1; }
+        .sc-filters .offcanvas-title {
             font-family: 'adidasFG', 'Barlow Condensed', sans-serif; font-weight: 700;
             font-size: 24px; line-height: 28px; letter-spacing: 2.5px; text-transform: uppercase;
         }
-        .ad-filters .offcanvas-body { padding: 0 24px 24px; }
-        .ad-filter-group { padding: 20px 0; border-bottom: 1px solid #eceff1; }
-        .ad-filter-group .form-label, .ad-filter-group > span.form-label {
+        .sc-filters .offcanvas-body { padding: 0 24px 24px; }
+        .sc-filter-group { padding: 20px 0; border-bottom: 1px solid #eceff1; }
+        .sc-filter-group .form-label, .sc-filter-group > span.form-label {
             font-size: 16px; line-height: 24px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;
         }
-        .ad-filters .form-control, .ad-filters .form-select {
+        .sc-filters .form-control, .sc-filters .form-select {
             border-radius: 0; border: 1px solid #767677; height: 48px; font-size: 16px; color: #000;
         }
-        .ad-filters .form-control:focus, .ad-filters .form-select:focus { border-color: #000; box-shadow: none; }
-        .ad-filters .form-check-input { border-radius: 0; border-color: #000; width: 20px; height: 20px; margin-top: 2px; }
-        .ad-filters .form-check-input:checked { background-color: #000; border-color: #000; }
-        .ad-filters .form-check-input:focus { box-shadow: none; }
-        .ad-filters .form-check-label { font-size: 16px; line-height: 24px; margin-left: 4px; }
-        .ad-filters-footer { display: flex; gap: 8px; padding: 16px 24px; border-top: 1px solid #eceff1; }
-        .ad-filters-footer .ad-cta { flex: 1; justify-content: center; height: 48px; }
-        .ad-cta-black { background: #000; color: #fff; }
-        .ad-cta-black:hover { background: #fff; color: #000; }
+        .sc-filters .form-control:focus, .sc-filters .form-select:focus { border-color: #000; box-shadow: none; }
+        .sc-filters .form-check-input { border-radius: 0; border-color: #000; width: 20px; height: 20px; margin-top: 2px; }
+        .sc-filters .form-check-input:checked { background-color: #000; border-color: #000; }
+        .sc-filters .form-check-input:focus { box-shadow: none; }
+        .sc-filters .form-check-label { font-size: 16px; line-height: 24px; margin-left: 4px; }
+        .sc-filters-footer { display: flex; gap: 8px; padding: 16px 24px; border-top: 1px solid #eceff1; }
+        .sc-filters-footer .sc-cta { flex: 1; justify-content: center; height: 48px; }
+        .sc-cta-black { background: #000; color: #fff; }
+        .sc-cta-black:hover { background: #fff; color: #000; }
 
         /* Rejilla: 4 columnas con 6px entre tarjetas */
         #gridProductos { --bs-gutter-x: 6px; --bs-gutter-y: 6px; margin-top: 3px; }
@@ -124,21 +124,21 @@
         #errorCatalogo { border-radius: 0; }
     </style>
 
-    <section class="ad-plp pt-4" id="appCatalogo" data-url="{{ route('catalogo.listado') }}">
+    <section class="sc-plp pt-4" id="appCatalogo" data-url="{{ route('catalogo.listado') }}">
         <div class="container-fluid px-3 px-xl-5">
-            <ol class="ad-crumbs" aria-label="Migas de pan">
+            <ol class="sc-crumbs" aria-label="Migas de pan">
                 <li><a href="{{ url('/') }}">Inicio</a></li>
                 <li>Catálogo</li>
             </ol>
 
-            <h1 class="ad-plp-title">Catálogo<span class="ad-plp-count" id="contadorProductos"></span></h1>
-            <p class="ad-plp-sub">Encuentra tu equipamiento deportivo con los filtros.</p>
+            <h1 class="sc-plp-title">Catálogo<span class="sc-plp-count" id="contadorProductos"></span></h1>
+            <p class="sc-plp-sub">Encuentra tu equipamiento deportivo con los filtros.</p>
 
-            <div class="ad-toolbar">
-                <span class="ad-results d-none d-md-inline"></span>
-                <button type="button" class="ad-cta ms-auto" data-bs-toggle="offcanvas" data-bs-target="#panelFiltros" aria-controls="panelFiltros">
+            <div class="sc-toolbar">
+                <span class="sc-results d-none d-md-inline"></span>
+                <button type="button" class="sc-cta ms-auto" data-bs-toggle="offcanvas" data-bs-target="#panelFiltros" aria-controls="panelFiltros">
                     Filtrar y ordenar
-                    <span class="ad-filter-count d-none" id="contadorFiltros">0</span>
+                    <span class="sc-filter-count d-none" id="contadorFiltros">0</span>
                     <i class="bi bi-sliders"></i>
                 </button>
             </div>
@@ -159,7 +159,7 @@
     </section>
 
     {{-- Panel de filtros: mismos ids/nombres de campos, catalogo.js sigue funcionando --}}
-    <div class="offcanvas offcanvas-end ad-filters ad-plp" tabindex="-1" id="panelFiltros" aria-labelledby="panelFiltrosTitulo">
+    <div class="offcanvas offcanvas-end sc-filters sc-plp" tabindex="-1" id="panelFiltros" aria-labelledby="panelFiltrosTitulo">
         <div class="offcanvas-header">
             <h2 class="offcanvas-title" id="panelFiltrosTitulo">Filtrar y ordenar</h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
@@ -167,7 +167,7 @@
 
         <div class="offcanvas-body">
             <form id="formFiltros" novalidate>
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <label for="orden" class="form-label">Ordenar por</label>
                     <select class="form-select" id="orden" name="orden">
                         <option value="recientes">Más recientes</option>
@@ -177,12 +177,12 @@
                     </select>
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <label for="q" class="form-label">Buscar</label>
                     <input type="search" class="form-control" id="q" name="q" maxlength="100" placeholder="Nombre del producto">
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <label for="genero" class="form-label">Género</label>
                     <select class="form-select" id="genero" name="genero">
                         <option value="">Todos</option>
@@ -192,7 +192,7 @@
                     </select>
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <label for="marca" class="form-label">Marca</label>
                     <select class="form-select" id="marca" name="marca">
                         <option value="">Todas</option>
@@ -202,7 +202,7 @@
                     </select>
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <label for="categoria" class="form-label">Categoría</label>
                     <select class="form-select" id="categoria" name="categoria">
                         <option value="">Todas</option>
@@ -212,7 +212,7 @@
                     </select>
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <label for="disciplina" class="form-label">Disciplina</label>
                     <select class="form-select" id="disciplina" name="disciplina">
                         <option value="">Todas</option>
@@ -222,7 +222,7 @@
                     </select>
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <span class="form-label d-block">Precio (L)</span>
                     <div class="row g-2">
                         <div class="col-6">
@@ -234,7 +234,7 @@
                     </div>
                 </div>
 
-                <div class="ad-filter-group">
+                <div class="sc-filter-group">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="ofertas" name="ofertas" value="1">
                         <label class="form-check-label" for="ofertas">Solo ofertas</label>
@@ -243,9 +243,9 @@
             </form>
         </div>
 
-        <div class="ad-filters-footer">
-            <button type="button" class="ad-cta" id="btnLimpiar">Limpiar todo</button>
-            <button type="button" class="ad-cta ad-cta-black" data-bs-dismiss="offcanvas">Ver resultados</button>
+        <div class="sc-filters-footer">
+            <button type="button" class="sc-cta" id="btnLimpiar">Limpiar todo</button>
+            <button type="button" class="sc-cta sc-cta-black" data-bs-dismiss="offcanvas">Ver resultados</button>
         </div>
     </div>
 @endsection

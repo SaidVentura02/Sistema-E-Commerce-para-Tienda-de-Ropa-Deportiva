@@ -57,7 +57,8 @@
     .sc-cart-thumb img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        padding: 0.5rem;
     }
     .sc-qty-mini {
         display: inline-flex;
@@ -161,6 +162,9 @@
 
             <div id="cart-list">
                 @forelse ($carrito as $item)
+                    @php
+                        $tieneOferta = !empty($item['precio_original']) && $item['precio_original'] > $item['precio'];
+                    @endphp
                     <article class="sc-cart-item" data-variante="{{ $item['variante_id'] }}">
                         <div class="sc-cart-thumb">
                             <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" onerror="this.style.display='none';">
@@ -169,8 +173,22 @@
                         <div class="flex-grow-1 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="d-flex justify-content-between align-items-start gap-2">
-                                    <h3 class="h6 fw-bold text-uppercase mb-1">{{ $item['nombre'] }}</h3>
-                                    <strong class="fs-6">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                    <div>
+                                        <h3 class="h6 fw-bold text-uppercase mb-1">
+                                            {{ $item['nombre'] }}
+                                            @if ($tieneOferta)
+                                                <span class="badge rounded-0 ms-1" style="background-color: #e32b2b; font-size: 10px; letter-spacing: 0.06em;">OFERTA</span>
+                                            @endif
+                                        </h3>
+                                    </div>
+                                    <div class="text-end">
+                                        @if ($tieneOferta)
+                                            <strong class="fs-6 d-block" style="color: #e32b2b;">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                            <small class="text-decoration-line-through text-muted">L {{ number_format($item['precio_original'] * $item['cantidad'], 2) }}</small>
+                                        @else
+                                            <strong class="fs-6">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                        @endif
+                                    </div>
                                 </div>
                                 <div class="small text-muted mb-1">{{ $item['categoria'] }}</div>
                                 <div class="small mb-1">Talla: <strong>{{ $item['talla'] }}</strong> · Color: <strong>{{ $item['color'] }}</strong></div>
@@ -185,7 +203,14 @@
                                 </div>
 
                                 <div class="d-flex align-items-center gap-3">
-                                    <span class="small text-muted">L {{ number_format($item['precio'], 2) }} c/u</span>
+                                    <span class="small text-muted">
+                                        @if ($tieneOferta)
+                                            <span style="color: #e32b2b; font-weight: 700;">L {{ number_format($item['precio'], 2) }}</span>
+                                            <span class="text-decoration-line-through ms-1">L {{ number_format($item['precio_original'], 2) }}</span> c/u
+                                        @else
+                                            L {{ number_format($item['precio'], 2) }} c/u
+                                        @endif
+                                    </span>
                                     <button class="remove-item btn btn-link text-dark p-0 small text-uppercase fw-bold" type="button" data-id="{{ $item['variante_id'] }}">
                                         Eliminar
                                     </button>

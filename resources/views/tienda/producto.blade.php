@@ -4,10 +4,10 @@
 
 @section('content')
 
-<div class="container px-4 px-lg-5 py-4 py-lg-5 ad-prod-page">
+<div class="container px-4 px-lg-5 py-4 py-lg-5 sc-prod-page">
 
     <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb ad-prod-breadcrumb mb-0">
+        <ol class="breadcrumb sc-prod-breadcrumb mb-0">
             <li class="breadcrumb-item"><a href="{{ route('inicio') }}">Inicio</a></li>
             <li class="breadcrumb-item"><a href="{{ route('catalogo.index', ['categoria' => $producto->categoria->nombre]) }}">{{ $producto->categoria->nombre }}</a></li>
             <li class="breadcrumb-item active text-dark">{{ $producto->nombre }}</li>
@@ -17,7 +17,7 @@
     <div class="row gx-5 align-items-start">
         {{-- Imagen del producto + Visor 3D interactivo --}}
         <div class="col-md-6 mb-4">
-            <div class="ad-prod-media position-relative">
+            <div class="sc-prod-media position-relative">
                 {{-- Vista 2D (Imagen desde TiDB Cloud o respaldo local) --}}
                 <div id="vista-2d" class="w-100 h-100 d-flex align-items-center justify-content-center">
                     @if ($producto->url_imagen)
@@ -48,7 +48,7 @@
 
                     <button type="button"
                             id="btn-toggle-3d"
-                            class="ad-btn-black position-absolute"
+                            class="sc-btn-black position-absolute"
                             style="bottom: 16px; right: 16px; z-index: 10;">
                         <i class="bi bi-box"></i>
                         <span id="texto-toggle-3d">Ver en 3D</span>
@@ -59,10 +59,10 @@
 
         {{-- Información del producto --}}
         <div class="col-md-6">
-            <div class="ad-prod-kicker mb-1">
+            <div class="sc-prod-kicker mb-1">
                 {{ $producto->marca->nombre }} · {{ $producto->disciplina->nombre }}
             </div>
-            <h1 class="ad-prod-title mb-3">{{ $producto->nombre }}</h1>
+            <h1 class="sc-prod-title mb-3">{{ $producto->nombre }}</h1>
 
             <div class="my-3">
                 @if ($producto->precio_oferta)
@@ -87,7 +87,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     @forelse ($tallas as $talla)
                         <input type="radio" class="btn-check" name="talla" id="talla{{ $talla->id }}" value="{{ $talla->id }}" autocomplete="off">
-                        <label class="ad-size-label" for="talla{{ $talla->id }}">{{ $talla->nombre }}</label>
+                        <label class="sc-size-label" for="talla{{ $talla->id }}">{{ $talla->nombre }}</label>
                     @empty
                         <p class="text-muted small">No hay tallas disponibles</p>
                     @endforelse
@@ -100,7 +100,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     @forelse ($colores as $color)
                         <input type="radio" class="btn-check" name="color" id="color{{ $color->id }}" value="{{ $color->id }}" autocomplete="off">
-                        <label class="ad-size-label" for="color{{ $color->id }}">
+                        <label class="sc-size-label" for="color{{ $color->id }}">
                             <i class="bi bi-circle-fill" style="color: {{ $color->codigo_hex }}"></i>
                             {{ $color->nombre }}
                         </label>
@@ -118,7 +118,7 @@
             {{-- Selección de cantidad --}}
             <div class="mb-4">
                 <div class="text-uppercase fw-bold small mb-2" style="letter-spacing: 0.08em;">Cantidad</div>
-                <div class="ad-qty-box">
+                <div class="sc-qty-box">
                     <button type="button" id="restarcantidad" disabled><i class="bi bi-dash"></i></button>
                     <input type="number" id="cantidad" name="cantidad" value="0" min="0" readonly>
                     <button type="button" id="sumarcantidad" disabled><i class="bi bi-plus"></i></button>
@@ -128,7 +128,7 @@
             <input type="hidden" id="varianteid" name="variante_id">
 
             {{-- Botón conectado al carrito --}}
-            <button type="button" class="ad-cta-primary mb-3" id="agregarcarrito" disabled>
+            <button type="button" class="sc-cta-primary mb-3" id="agregarcarrito" disabled>
                 <span>Agregar al carrito</span>
                 <i class="bi bi-arrow-right fs-5"></i>
             </button>
@@ -136,8 +136,8 @@
             <div id="alerta-carrito" class="alert rounded-0 d-none" role="alert"></div>
 
             <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
-                <a href="{{ route('inicio') }}" class="ad-cta-secondary"><i class="bi bi-arrow-left"></i> Volver a la tienda</a>
-                <a href="{{ route('carrito.index') }}" class="ad-cta-secondary"><i class="bi bi-bag"></i> Ir al carrito</a>
+                <a href="{{ route('inicio') }}" class="sc-cta-secondary"><i class="bi bi-arrow-left"></i> Volver a la tienda</a>
+                <a href="{{ route('carrito.index') }}" class="sc-cta-secondary"><i class="bi bi-bag"></i> Ir al carrito</a>
             </div>
         </div>
     </div>
@@ -228,6 +228,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             alerta.className = 'alert alert-dark rounded-0';
             alerta.textContent = `${data.mensaje} (${data.resumen.unidades} artículo(s) en tu carrito)`;
+
+            // Actualiza el carrito lateral y el contador al instante sin abrir el panel
+            if (typeof window.sincronizarCarritoUI === 'function') {
+                window.sincronizarCarritoUI(data.carrito, data.resumen);
+            }
         } catch (err) {
             alerta.className = 'alert alert-danger rounded-0';
             alerta.textContent = 'Error de conexión al agregar el producto.';

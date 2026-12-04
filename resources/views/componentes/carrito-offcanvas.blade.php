@@ -23,6 +23,9 @@
   <div class="offcanvas-body carrito-drawer-body">
     <div id="drawer-list" class="{{ $carritoItems->isEmpty() ? 'd-none' : '' }}" aria-live="polite">
       @foreach ($carritoItems as $varianteId => $item)
+        @php
+            $tieneOferta = !empty($item['precio_original']) && $item['precio_original'] > $item['precio'];
+        @endphp
         <div class="carrito-drawer-item">
           <div>
             <strong class="carrito-drawer-item-title d-block">{{ $item['nombre'] }}</strong>
@@ -30,14 +33,25 @@
               Talla: {{ $item['talla'] }} · Color: {{ $item['color'] }}
             </small>
             <small class="d-block text-muted">
-              Cant: {{ $item['cantidad'] }} × L {{ number_format($item['precio'], 2) }}
+              Cant: {{ $item['cantidad'] }} ×
+              @if ($tieneOferta)
+                <span style="color: #e32b2b; font-weight: 700;">L {{ number_format($item['precio'], 2) }}</span>
+                <span class="text-decoration-line-through ms-1">L {{ number_format($item['precio_original'], 2) }}</span>
+              @else
+                L {{ number_format($item['precio'], 2) }}
+              @endif
             </small>
             @if (!empty($item['tienda_nombre']))
               <small class="d-block text-muted"><i class="bi bi-shop me-1"></i>{{ $item['tienda_nombre'] }}</small>
             @endif
           </div>
           <div class="text-end">
-            <strong class="d-block">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+            @if ($tieneOferta)
+              <strong class="d-block" style="color: #e32b2b;">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+              <small class="text-decoration-line-through text-muted d-block">L {{ number_format($item['precio_original'] * $item['cantidad'], 2) }}</small>
+            @else
+              <strong class="d-block">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+            @endif
             <button type="button" class="btn btn-sm btn-link text-dark fw-bold text-uppercase p-0 mt-1 btn-drawer-quitar" style="font-size: 12px;" data-id="{{ $varianteId }}">
               Quitar
             </button>
@@ -106,16 +120,29 @@ window.sincronizarCarritoUI = function (carrito, resumen) {
 
     list.innerHTML = carrito.map(item => {
         const totalItem = Number(item.precio) * Number(item.cantidad);
+        const tieneOferta = item.precio_original && Number(item.precio_original) > Number(item.precio);
+        const totalOriginal = tieneOferta ? Number(item.precio_original) * Number(item.cantidad) : 0;
+
+        const detalleUnitario = tieneOferta
+            ? `<span style="color: #e32b2b; font-weight: 700;">L ${Number(item.precio).toFixed(2)}</span>
+               <span class="text-decoration-line-through ms-1">L ${Number(item.precio_original).toFixed(2)}</span>`
+            : `L ${Number(item.precio).toFixed(2)}`;
+
+        const bloqueTotal = tieneOferta
+            ? `<strong class="d-block" style="color: #e32b2b;">L ${totalItem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+               <small class="text-decoration-line-through text-muted d-block">L ${totalOriginal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small>`
+            : `<strong class="d-block">L ${totalItem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`;
+
         return `
             <div class="carrito-drawer-item">
                 <div>
                     <strong class="carrito-drawer-item-title d-block">${item.nombre}</strong>
                     <small class="d-block text-muted">Talla: ${item.talla} · Color: ${item.color}</small>
-                    <small class="d-block text-muted">Cant: ${item.cantidad} × L ${Number(item.precio).toFixed(2)}</small>
+                    <small class="d-block text-muted">Cant: ${item.cantidad} × ${detalleUnitario}</small>
                     ${item.tienda_nombre ? `<small class="d-block text-muted"><i class="bi bi-shop me-1"></i>${item.tienda_nombre}</small>` : ''}
                 </div>
                 <div class="text-end">
-                    <strong class="d-block">L ${totalItem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                    ${bloqueTotal}
                     <button type="button" class="btn btn-sm btn-link text-dark fw-bold text-uppercase p-0 mt-1 btn-drawer-quitar" style="font-size: 12px;" data-id="${item.variante_id}">
                         Quitar
                     </button>

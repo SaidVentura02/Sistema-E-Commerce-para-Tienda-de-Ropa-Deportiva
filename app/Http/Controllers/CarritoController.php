@@ -116,20 +116,19 @@ class CarritoController extends Controller
         $tiendaNombre = DB::table('tiendas')->where('id', $tiendaId)->value('nombre') ?? 'Sucursal Principal';
 
         $carrito[$variante->id] = [
-            'variante_id'   => $variante->id,
-            'producto_id'   => $producto->id,
-            'tienda_id'     => $tiendaId,
-            'tienda_nombre' => $tiendaNombre,
-            'nombre'        => $producto->nombre,
-            'categoria'     => ($producto->categoria->nombre ?? 'Deportes') . ' · ' . ($producto->disciplina->nombre ?? ''),
-            'talla'         => $variante->talla->nombre ?? 'Única',
-            'color'         => $variante->color->nombre ?? 'Estándar',
-            'precio'        => (float) $precioUnitario,
-            'cantidad'      => $nuevaCantidad,
-            'stock_max'     => $variante->stock,
-            'imagen'        => $producto->imagenPrincipal
-                ? asset($producto->imagenPrincipal->ruta)
-                : asset('img/productos/no-disponible.jpg'),
+            'variante_id'     => $variante->id,
+            'producto_id'     => $producto->id,
+            'tienda_id'       => $tiendaId,
+            'tienda_nombre'   => $tiendaNombre,
+            'nombre'          => $producto->nombre,
+            'categoria'       => ($producto->categoria->nombre ?? 'Deportes') . ' · ' . ($producto->disciplina->nombre ?? ''),
+            'talla'           => $variante->talla->nombre ?? 'Única',
+            'color'           => $variante->color->nombre ?? 'Estándar',
+            'precio'          => (float) $precioUnitario,
+            'precio_original' => $producto->precio_oferta ? (float) $producto->precio : null,
+            'cantidad'        => $nuevaCantidad,
+            'stock_max'       => $variante->stock,
+            'imagen'          => $producto->url_imagen ?? asset('img/productos/no-disponible.jpg'),
         ];
 
         session(['carrito' => $carrito]);

@@ -52,6 +52,21 @@ class ProductoSeeder extends Seeder
             ['Bolso Gimnasio Duffel', 'Adidas', 'Mochilas', 'Gimnasio', 'Unisex', 1450, 1190, false],
             ['Banda Elástica Resistencia', 'Reebok', 'Accesorios', 'Entrenamiento funcional', 'Unisex', 390, null, false],
             ['Balón Fútbol Club', 'Umbro', 'Accesorios', 'Fútbol', 'Unisex', 690, 590, true],
+            ['Top Deportivo Yoga Flow', 'Puma', 'Tops deportivos', 'Yoga', 'Mujer', 680, null, false],
+            ['Pantalón Yoga Relax', 'Nike', 'Pantalones', 'Yoga', 'Mujer', 1100, 890, false],
+            ['Zapatillas Classic Leather', 'Reebok', 'Calzado', 'Lifestyle', 'Unisex', 2650, null, false],
+            ['Balón Voleibol Club', 'Mizuno', 'Accesorios', 'Voleibol', 'Unisex', 590, null, false],
+            ['Zapatillas Voleibol Wave Lightning', 'Mizuno', 'Calzado', 'Voleibol', 'Mujer', 3350, 2890, false],
+            ['Rodilleras Voleibol Protección', 'Mizuno', 'Protecciones', 'Voleibol', 'Unisex', 420, null, false],
+            ['Camiseta Béisbol Jersey', 'Nike', 'Camisetas', 'Béisbol', 'Hombre', 950, null, false],
+            ['Gorra Béisbol Ajustable', 'Nike', 'Gorras', 'Béisbol', 'Unisex', 520, 420, false],
+            ['Guante Béisbol Cuero', 'Mizuno', 'Guantes', 'Béisbol', 'Unisex', 2400, null, false],
+            ['Guantes Boxeo Entrenamiento', 'Adidas', 'Guantes', 'Boxeo', 'Unisex', 1450, null, false],
+            ['Short Boxeo Satín', 'Fila', 'Shorts', 'Boxeo', 'Hombre', 780, 650, false],
+            ['Botas Boxeo Caña Alta', 'Adidas', 'Calzado', 'Boxeo', 'Hombre', 2850, null, false],
+            ['Raqueta Pádel Control', 'Adidas', 'Accesorios', 'Pádel', 'Unisex', 3900, 3400, false],
+            ['Zapatillas Pádel Court', 'Asics', 'Calzado', 'Pádel', 'Hombre', 2950, null, false],
+            ['Polo Pádel Club', 'Lotto', 'Polos', 'Pádel', 'Hombre', 690, null, false],
         ];
 
         foreach ($productos as [$nombre, $marca, $categoria, $disciplina, $genero, $precio, $oferta, $destacado]) {

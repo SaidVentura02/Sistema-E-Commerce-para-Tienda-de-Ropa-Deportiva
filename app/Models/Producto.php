@@ -13,9 +13,7 @@ class Producto extends Model
         'genero', 'precio', 'precio_oferta', 'destacado', 'activo',
     ];
 
-    protected $hidden = [
-        'imagen_blob',
-    ];
+    protected $hidden = ['imagen_blob'];
 
     protected $casts = [
         'precio' => 'decimal:2',
@@ -64,10 +62,6 @@ class Producto extends Model
         return $this->hasMany(VarianteProducto::class, 'producto_id');
     }
 
-    /**
-     * Devuelve la URL de la imagen desde TiDB Cloud si existe,
-     * o respalda con la tabla imagenes_productos si aún no se migra.
-     */
     public function getUrlImagenAttribute(): ?string
     {
         if (!empty($this->imagen_mime)) {

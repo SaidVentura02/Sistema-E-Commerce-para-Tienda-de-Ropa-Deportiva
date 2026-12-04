@@ -28,6 +28,7 @@
             <nav class="sc-utility" aria-label="Enlaces de ayuda">
                 <a href="{{ route('catalogo.index') }}">catálogo</a>
                 <a href="{{ route('carrito.index') }}">pedidos y carrito</a>
+
                 @guest
                     <a href="{{ route('login') }}">iniciar sesión</a>
                 @endguest

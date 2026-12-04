@@ -103,7 +103,7 @@ class Productos3DSeeder extends Seeder
                 'nombre'       => 'Nike Tech Fleece Full-Zip Hoodie',
                 'marca'        => 'Nike',
                 'categoria'    => 'Ropa',
-                'disciplina'   => 'Entrenamiento',
+                'disciplina'   => 'Entrenamiento funcional',
                 'genero'       => 'Hombre',
                 'precio'       => 2350.00,
                 'precio_oferta'=> null,

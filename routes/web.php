@@ -7,33 +7,50 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
+use Illuminate\Support\Facades\Route;
 
+// Rutas públicas de la tienda (visitantes y clientes)
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
+Route::view('/home', 'tienda.home')->name('home');
+Route::view('/home-3d-demo', 'tienda.home-3d-demo')->name('home.3d.demo');
 
 Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
 Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
 Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('/catalogo/productos', [CatalogoController::class, 'listado'])->name('catalogo.listado');
 
+// Agregar al carrito (si no está logueado, CarritoController guarda el ítem pendiente y manda a login)
+Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');
 
-Route::view('/admin/dashboard', 'admin.dashboard')
-    ->middleware(['auth', 'rol:Administrador'])
-    ->name('admin.dashboard');
-
+// Autenticación
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); 
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Rutas protegidas para clientes autenticados (Carrito, Checkout y Facturación)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
+    Route::patch('/carrito/actualizar', [CarritoController::class, 'actualizar'])->name('carrito.actualizar');
+    Route::delete('/carrito/eliminar/{varianteId}', [CarritoController::class, 'eliminar'])->name('carrito.eliminar');
+    Route::delete('/carrito/vaciar', [CarritoController::class, 'vaciar'])->name('carrito.vaciar');
 
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/procesar', [CheckoutController::class, 'procesar'])->name('checkout.procesar');
+
+    Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->name('factura.sar');
+});
+
+// Panel de Administración
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('marcas', [MarcaController::class, 'index'])->name('marcas.index');
@@ -55,27 +72,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
 });
 
-Route::view('/operador/dashboard', 'operador.dashboard')->middleware(['auth', 'rol:Operador'])->name('operador.dashboard');
+// Panel de Operador
+Route::view('/operador/dashboard', 'operador.dashboard')
+    ->middleware(['auth', 'rol:Operador'])
+    ->name('operador.dashboard');
 
-Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
-Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');
-Route::patch('/carrito/actualizar', [CarritoController::class, 'actualizar'])->name('carrito.actualizar');
-Route::delete('/carrito/eliminar/{varianteId}', [CarritoController::class, 'eliminar'])->name('carrito.eliminar');
-Route::delete('/carrito/vaciar', [CarritoController::class, 'vaciar'])->name('carrito.vaciar');
-
-Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout/procesar', [CheckoutController::class, 'procesar'])->name('checkout.procesar');  
-
-Route::view('/home-3d-demo', 'tienda.home-3d-demo')
-    ->name('home.3d.demo');
-
-Route::view('/home', 'tienda.home')
-    ->name('home');
-
-Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])
-    ->name('factura.sar');
-
-
+// API de Ubicaciones
 Route::prefix('api/ubicacion')->name('api.ubicacion.')->group(function () {
     Route::get('/reverse', [UbicacionApiController::class, 'reverse'])->name('reverse');
     Route::get('/catalogo', [UbicacionApiController::class, 'catalogo'])->name('catalogo');

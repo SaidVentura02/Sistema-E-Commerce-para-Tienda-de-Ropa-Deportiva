@@ -11,18 +11,28 @@ class HomeController extends Controller
     {
         $disciplinas = Disciplina::orderBy('id')->take(4)->get();
 
-        $novedades = Producto::with('imagenPrincipal')
+        $columnas = [
+            'id', 'marca_id', 'categoria_id', 'disciplina_id',
+            'nombre', 'imagen_mime', 'modelo_3d',
+            'precio', 'precio_oferta', 'destacado', 'activo',
+        ];
+
+        $novedades = Producto::select($columnas)
+            ->with(['marca', 'categoria', 'imagenPrincipal'])
             ->where('activo', true)
+            ->orderByDesc('destacado')
             ->latest('id')
             ->take(8)
             ->get();
 
-        $ofertas = Producto::with('imagenPrincipal')
+        $ofertas = Producto::select($columnas)
+            ->with(['marca', 'categoria', 'imagenPrincipal'])
             ->where('activo', true)
             ->whereNotNull('precio_oferta')
+            ->latest('id')
             ->take(4)
             ->get();
 
-        return view('home', compact('disciplinas', 'novedades', 'ofertas'));
+        return view('tienda.home', compact('disciplinas', 'novedades', 'ofertas'));
     }
 }

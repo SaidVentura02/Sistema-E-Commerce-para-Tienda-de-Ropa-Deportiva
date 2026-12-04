@@ -23,4 +23,9 @@ class Municipio extends Model
     {
         return $this->hasMany(Tienda::class);
     }
+
+    public function proveedores()
+    {
+        return $this->hasMany(Proveedor::class);
+    }
 }

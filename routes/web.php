@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\ProveedorController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
@@ -86,7 +87,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::delete('colores/{color}', [ColorController::class, 'destroy'])->name('colores.destroy');
 
 
-    // Administración de sucursales
+    // para sucursales
     Route::get('tiendas', [TiendaController::class, 'index'])->name('tiendas.index');
     Route::get('tiendas/listado', [TiendaController::class, 'listado'])->name('tiendas.listado');
     Route::get('tiendas/departamentos', [TiendaController::class, 'departamentos'])->name('tiendas.departamentos');
@@ -97,6 +98,25 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::put('tiendas/{tienda}', [TiendaController::class, 'update'])->name('tiendas.update');
     Route::patch('tiendas/{tienda}/estado', [TiendaController::class, 'cambiarEstado'])->name('tiendas.estado');
 
+    //para proveedores
+    Route::get('proveedores', [ProveedorController::class, 'index'])->name('proveedores.index');
+    Route::get('proveedores/listado', [ProveedorController::class, 'listado'])->name('proveedores.listado');
+    Route::get('proveedores/departamentos', [ProveedorController::class, 'departamentos'])->name('proveedores.departamentos');
+    Route::get('proveedores/departamentos/{departamento}/municipios', [ProveedorController::class, 'municipios'])->name('proveedores.municipios');
+    Route::get('proveedores/marcas-disponibles', [ProveedorController::class, 'marcasDisponibles'])->name('proveedores.marcas.disponibles');
+    Route::get('proveedores/comparar/{producto}', [ProveedorController::class, 'compararCostos'])->name('proveedores.comparar');
+
+    Route::get('proveedores/{proveedor}', [ProveedorController::class, 'show'])->name('proveedores.show');
+    Route::post('proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
+    Route::put('proveedores/{proveedor}', [ProveedorController::class, 'update'])->name('proveedores.update');
+    Route::patch('proveedores/{proveedor}/estado', [ProveedorController::class, 'cambiarEstado'])->name('proveedores.estado');
+
+    Route::put('proveedores/{proveedor}/marcas', [ProveedorController::class, 'actualizarMarcas'])->name('proveedores.marcas.update');
+    Route::get('proveedores/{proveedor}/productos-disponibles', [ProveedorController::class, 'productosDisponibles'])->name('proveedores.productos.disponibles');
+    Route::get('proveedores/{proveedor}/productos', [ProveedorController::class, 'productos'])->name('proveedores.productos');
+    Route::post('proveedores/{proveedor}/productos', [ProveedorController::class, 'guardarProducto'])->name('proveedores.productos.store');
+    Route::patch('proveedores/{proveedor}/productos/{producto}/estado', [ProveedorController::class, 'cambiarEstadoProducto'])->name('proveedores.productos.estado');
+    
 });
 
 // Panel de Operador

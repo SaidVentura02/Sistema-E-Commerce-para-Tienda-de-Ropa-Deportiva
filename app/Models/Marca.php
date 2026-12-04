@@ -10,6 +10,11 @@ class Marca extends Model
 
     protected $casts = ['activa' => 'boolean'];
 
+    public function proveedores()
+    {
+        return $this->belongsToMany(Proveedor::class, 'proveedores_marcas', 'marca_id', 'proveedor_id')->withTimestamps();
+    }
+
     public function productos()
     {
         return $this->hasMany(Producto::class);

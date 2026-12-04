@@ -25,6 +25,12 @@ class Producto extends Model
         return $this->belongsTo(Tienda::class);
     }
 
+    //para proveedores
+    public function proveedores()
+    {
+        return $this->belongsToMany(Proveedor::class, 'proveedores_productos', 'producto_id', 'proveedor_id')->withPivot('costo_referencia', 'codigo_proveedor', 'activo')->withTimestamps();
+    }
+
     public function marca(){
         return $this->belongsTo(Marca::class);
     }

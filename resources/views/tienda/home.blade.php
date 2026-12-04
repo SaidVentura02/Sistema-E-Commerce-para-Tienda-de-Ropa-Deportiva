@@ -4,33 +4,7 @@
 
 @section('content')
 
-{{-- HERO EDITORIAL --}}
-<section class="bg-black text-white py-5 border-bottom border-dark ad-font">
-    <div class="container px-4 px-lg-5 py-4 py-lg-5">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <div class="text-uppercase fw-bold small mb-2" style="letter-spacing: 0.14em; color: #b5b5b5;">
-                    COLECCIÓN OFICIAL · RENDIMIENTO Y ESTILO
-                </div>
-                <h1 class="display-3 fw-bold text-uppercase mb-3" style="letter-spacing: -0.02em; line-height: 0.95;">
-                    SUPERA CADA LÍMITE.
-                </h1>
-                <p class="lead mb-4" style="color: #d4d4d4; max-width: 560px; font-size: 16px;">
-                    Equipamiento deportivo de alto rendimiento. Explora nuestra selección y visualiza productos seleccionados en 3D interactivo.
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('catalogo.index') }}" class="ad-btn-white text-decoration-none">
-                        <span>Explorar catálogo</span>
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                    <a href="#novedades" class="btn btn-outline-light rounded-0 text-uppercase fw-bold px-4 py-2" style="letter-spacing: 0.08em; font-size: 13px;">
-                        Ver novedades
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+@include('componentes.hero-carrusel')
 
 {{-- NOVEDADES / DESTACADOS --}}
 <section id="novedades" class="container px-4 px-lg-5 py-5 ad-font">

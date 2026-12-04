@@ -19,15 +19,16 @@ use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
-Route::view('/home', 'tienda.home')->name('home');
 Route::view('/home-3d-demo', 'tienda.home-3d-demo')->name('home.3d.demo');
 
-Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
+Route::get('/productos/{id}/imagen', [ProductoController::class, 'imagen'])->name('productos.imagen');
 Route::get('/productos/{id}/stock', [ProductoController::class, 'consultarStock'])->name('productos.stock');
+Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('productos.show');
+
 Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('/catalogo/productos', [CatalogoController::class, 'listado'])->name('catalogo.listado');
 
-// Agregar al carrito (si no está logueado, CarritoController guarda el ítem pendiente y manda a login)
+// Agregar al carrito
 Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');
 
 // Autenticación

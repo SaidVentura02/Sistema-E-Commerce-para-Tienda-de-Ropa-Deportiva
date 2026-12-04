@@ -15,18 +15,44 @@
     </nav>
 
     <div class="row gx-5 align-items-start">
-        {{-- Imagen del producto --}}
+        {{-- Imagen del producto + Visor 3D interactivo --}}
         <div class="col-md-6 mb-4">
-            <div class="ad-prod-media">
-                @if ($producto->imagenPrincipal && file_exists(public_path($producto->imagenPrincipal->ruta)))
-                    <img src="{{ asset($producto->imagenPrincipal->ruta) }}" alt="{{ $producto->nombre }}">
-                @elseif (file_exists(public_path('img/productos/no-disponible.jpg')))
-                    <img src="{{ asset('img/productos/no-disponible.jpg') }}" alt="Imagen no disponible" style="object-fit: contain; padding: 2rem;">
-                @else
-                    <div class="d-flex flex-column justify-content-center align-items-center text-secondary">
-                        <i class="bi bi-image display-1"></i>
-                        <p class="mt-3 text-uppercase small fw-bold">Imagen no disponible</p>
+            <div class="ad-prod-media position-relative">
+                {{-- Vista 2D (Imagen desde TiDB Cloud o respaldo local) --}}
+                <div id="vista-2d" class="w-100 h-100 d-flex align-items-center justify-content-center">
+                    @if ($producto->url_imagen)
+                        <img src="{{ $producto->url_imagen }}"
+                             alt="{{ $producto->nombre }}"
+                             style="width: 100%; height: 100%; object-fit: contain; padding: 1.5rem;">
+                    @else
+                        <div class="d-flex flex-column justify-content-center align-items-center text-secondary">
+                            <i class="bi bi-image display-1"></i>
+                            <p class="mt-3 text-uppercase small fw-bold">Imagen no disponible</p>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Vista 3D (Solo si el producto tiene modelo_3d en la BD) --}}
+                @if (!empty($producto->modelo_3d) && file_exists(public_path($producto->modelo_3d)))
+                    <div id="vista-3d" class="w-100 h-100 d-none">
+                        <model-viewer
+                            src="{{ asset($producto->modelo_3d) }}"
+                            alt="Modelo 3D de {{ $producto->nombre }}"
+                            camera-controls
+                            auto-rotate
+                            shadow-intensity="1"
+                            exposure="1"
+                            style="width: 100%; height: 100%; background-color: #eceff1;">
+                        </model-viewer>
                     </div>
+
+                    <button type="button"
+                            id="btn-toggle-3d"
+                            class="ad-btn-black position-absolute"
+                            style="bottom: 16px; right: 16px; z-index: 10;">
+                        <i class="bi bi-box"></i>
+                        <span id="texto-toggle-3d">Ver en 3D</span>
+                    </button>
                 @endif
             </div>
         </div>
@@ -119,6 +145,31 @@
 </div>
 
 <script src="{{ asset('js/producto.js') }}" defer></script>
+
+@if (!empty($producto->modelo_3d) && file_exists(public_path($producto->modelo_3d)))
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnToggle = document.getElementById('btn-toggle-3d');
+        const textoBtn = document.getElementById('texto-toggle-3d');
+        const vista2d = document.getElementById('vista-2d');
+        const vista3d = document.getElementById('vista-3d');
+
+        if (!btnToggle || !vista2d || !vista3d) return;
+
+        let mostrando3D = false;
+
+        btnToggle.addEventListener('click', () => {
+            mostrando3D = !mostrando3D;
+            vista2d.classList.toggle('d-none', mostrando3D);
+            vista3d.classList.toggle('d-none', !mostrando3D);
+            textoBtn.textContent = mostrando3D ? 'Ver foto' : 'Ver en 3D';
+            btnToggle.querySelector('i').className = mostrando3D ? 'bi bi-image' : 'bi bi-box';
+        });
+    });
+    </script>
+@endif
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const btnAgregar = document.getElementById('agregarcarrito');

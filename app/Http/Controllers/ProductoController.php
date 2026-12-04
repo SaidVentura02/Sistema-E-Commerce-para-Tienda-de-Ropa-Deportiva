@@ -10,7 +10,12 @@ class ProductoController extends Controller
 {
     public function show($id)
     {
-        $producto = Producto::with([
+        $producto = Producto::select([
+            'id', 'tienda_id', 'marca_id', 'categoria_id', 'disciplina_id',
+            'nombre', 'slug', 'descripcion', 'imagen_mime', 'modelo_3d',
+            'genero', 'precio', 'precio_oferta', 'destacado', 'activo',
+        ])
+        ->with([
             'marca',
             'categoria',
             'disciplina',
@@ -34,7 +39,25 @@ class ProductoController extends Controller
             ->pluck('color')
             ->unique('id');
 
-        return view('tienda.producto', compact('producto','tallas','colores'));
+        return view('tienda.producto', compact('producto', 'tallas', 'colores'));
+    }
+
+    public function imagen($id)
+    {
+        $producto = Producto::select('id', 'imagen_blob', 'imagen_mime')->findOrFail($id);
+
+        if (!empty($producto->imagen_blob)) {
+            return response($producto->imagen_blob)
+                ->header('Content-Type', $producto->imagen_mime ?: 'image/jpeg')
+                ->header('Cache-Control', 'public, max-age=86400');
+        }
+
+        $imagenRelacion = $producto->imagenPrincipal()->first();
+        if ($imagenRelacion && file_exists(public_path($imagenRelacion->ruta))) {
+            return response()->file(public_path($imagenRelacion->ruta));
+        }
+
+        abort(404);
     }
 
     public function consultarStock(Request $request, $id)
@@ -44,7 +67,8 @@ class ProductoController extends Controller
             'color_id' => 'required|integer|exists:colores,id',
         ]);
 
-        $producto = Producto::where('activo', true)
+        $producto = Producto::select('id', 'activo')
+            ->where('activo', true)
             ->findOrFail($id);
 
         $variante = VarianteProducto::where('producto_id', $producto->id)

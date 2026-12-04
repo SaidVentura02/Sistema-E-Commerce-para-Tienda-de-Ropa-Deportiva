@@ -34,7 +34,6 @@
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="stat-card featured-stat h-100">
                     <div class="stat-top"><span>Ventas del mes</span><i class="bi bi-arrow-up-right"></i></div>
-
                     <div class="stat-value">L {{ $ventasEntero }}<span>.{{ $ventasDecimales }}</span></div>
                     <div class="stat-bottom">
                         <span class="stat-trend">
@@ -43,7 +42,6 @@
                         </span>
                         <span>vs. mes anterior</span>
                     </div>
-
                     <div class="stat-shape" aria-hidden="true"></div>
                 </article>
             </div>
@@ -51,7 +49,6 @@
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="stat-card h-100">
                     <div class="stat-top"><span>Pedidos registrados</span><span class="stat-icon"><i class="bi bi-bag-check"></i></span></div>
-
                     <div class="stat-value">{{ number_format($pedidosRegistrados) }}</div>
                     <div class="stat-bottom">
                         <span class="stat-trend">
@@ -74,7 +71,6 @@
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="stat-card h-100">
                     <div class="stat-top"><span>Pedidos entregados</span><span class="stat-icon"><i class="bi bi-truck"></i></span></div>
-
                     <div class="stat-value">{{ number_format($pedidosEntregados) }}</div>
                     <div class="stat-bottom"><span class="stat-neutral">{{ $porcentajeEntregados }}% de los pedidos</span></div>
                 </article>
@@ -231,3 +227,4 @@
         </div>
     </div>
 @endsection
+

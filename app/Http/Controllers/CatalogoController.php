@@ -53,7 +53,11 @@ class CatalogoController extends Controller
         }
 
         if (!empty($filtros['categoria'])) {
-            $consulta->whereHas('categoria', fn ($categoria) => $categoria->where('nombre', $filtros['categoria']));
+            $nombresCategoria = $filtros['categoria'] === 'Accesorios'
+                ? ['Accesorios', 'Gorras', 'Mochilas', 'Medias', 'Guantes', 'Protecciones', 'Toallas', 'Botellas y termos']
+                : [$filtros['categoria']];
+
+            $consulta->whereHas('categoria', fn ($categoria) => $categoria->whereIn('nombre', $nombresCategoria));
         }
 
         if (!empty($filtros['disciplina'])) {

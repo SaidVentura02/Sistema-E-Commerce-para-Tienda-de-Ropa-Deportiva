@@ -85,8 +85,10 @@
             border: 1px solid transparent; border-radius: 0; box-shadow: none !important; height: 100%;
         }
         #gridProductos .card:hover { border-color: #000; }
+        #gridProductos .card .ratio { --bs-aspect-ratio: 120%; background: #efebe4 !important; }
         #gridProductos .card-img-top, #gridProductos .card img {
-            border-radius: 0; background: #eceff1; aspect-ratio: 1 / 1; object-fit: cover; width: 100%;
+            border-radius: 0; background: transparent; object-fit: contain !important;
+            padding: 6%; box-sizing: border-box; mix-blend-mode: multiply;
         }
         #gridProductos .card-body { padding: 8px; font-size: 14px; line-height: 20px; text-align: left !important; }
         #gridProductos .card-body h5, #gridProductos .card-body h6, #gridProductos .card-title {

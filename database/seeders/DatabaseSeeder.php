@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             //productos
             ProductoSeeder::class,
             ImagenProductoSeeder::class,
+            ProveedorSeeder::class,
             // Variantes
             VarianteProductoSeeder::class,
              // Facturacion

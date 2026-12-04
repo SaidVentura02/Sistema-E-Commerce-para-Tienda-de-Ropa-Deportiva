@@ -24,10 +24,16 @@ class Producto extends Model
         'activo' => 'boolean',
     ];
 
-    //agregado para lo que son las tiendas
+  
     public function tienda()
     {
         return $this->belongsTo(Tienda::class);
+    }
+
+  
+    public function proveedores()
+    {
+        return $this->belongsToMany(Proveedor::class, 'proveedores_productos', 'producto_id', 'proveedor_id')->withPivot('costo_referencia', 'codigo_proveedor', 'activo')->withTimestamps();
     }
 
     public function marca()
@@ -60,10 +66,7 @@ class Producto extends Model
         return $this->hasMany(VarianteProducto::class, 'producto_id');
     }
 
-    /**
-     * Devuelve la URL de la imagen desde TiDB Cloud si existe,
-     * o respalda con la tabla imagenes_productos si aún no se migra.
-     */
+
     public function getUrlImagenAttribute(): ?string
     {
         if (!empty($this->imagen_mime)) {

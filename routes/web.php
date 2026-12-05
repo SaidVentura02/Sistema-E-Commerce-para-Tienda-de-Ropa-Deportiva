@@ -4,6 +4,7 @@
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ProveedorController;
+use App\Http\Controllers\Admin\ProductoController as AdminProductoController;
 use App\Http\Controllers\Admin\ConfiguracionController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
@@ -122,6 +123,24 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('proveedores/{proveedor}/productos', [ProveedorController::class, 'guardarProducto'])->name('proveedores.productos.store');
     Route::patch('proveedores/{proveedor}/productos/{producto}/estado', [ProveedorController::class, 'cambiarEstadoProducto'])->name('proveedores.productos.estado');
 
+    // Administración de productos
+    Route::get('productos', [AdminProductoController::class, 'index'])->name('productos.index');
+    Route::get('productos/listado', [AdminProductoController::class, 'listado'])->name('productos.listado');
+    Route::get('productos/catalogos', [AdminProductoController::class, 'catalogos'])->name('productos.catalogos');
+    Route::get('productos/{producto}', [AdminProductoController::class, 'show'])->name('productos.show');
+    Route::post('productos', [AdminProductoController::class, 'store'])->name('productos.store');
+    Route::put('productos/{producto}', [AdminProductoController::class, 'update'])->name('productos.update');
+    Route::patch('productos/{producto}/estado', [AdminProductoController::class, 'cambiarEstado'])->name('productos.estado');
+    Route::get('productos/{producto}/variantes', [AdminProductoController::class, 'variantes'])->name('productos.variantes');
+    Route::get('productos/{producto}/proveedores', [AdminProductoController::class, 'proveedores'])->name('productos.proveedores');
+    Route::post('productos/{producto}/variantes', [AdminProductoController::class, 'guardarVariante'])->name('productos.variantes.store');
+    Route::put('productos/{producto}/variantes/{variante}', [AdminProductoController::class, 'actualizarVariante'])->name('productos.variantes.update');
+    Route::patch('productos/{producto}/variantes/{variante}/estado', [AdminProductoController::class, 'cambiarEstadoVariante'])->name('productos.variantes.estado');
+    // Archivos de las imagenes de productos
+    Route::get('productos/{producto}/multimedia', [AdminProductoController::class, 'multimedia'])->name('productos.multimedia');
+    Route::post('productos/{producto}/imagen', [AdminProductoController::class, 'guardarImagen'])->name('productos.imagen.store');
+    Route::post('productos/{producto}/modelo-3d', [AdminProductoController::class, 'guardarModelo3D'])->name('productos.modelo3d.store');
+    Route::delete('productos/{producto}/modelo-3d', [AdminProductoController::class, 'retirarModelo3D'])->name('productos.modelo3d.destroy');
 });
 
 // Panel de Operador

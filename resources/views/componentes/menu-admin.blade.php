@@ -25,6 +25,8 @@
     <i class="bi bi-shop"></i>Sucursales</a>
 <a class="sidebar-link {{ request()->routeIs('admin.proveedores.*') ? 'active' : '' }}" href="{{ route('admin.proveedores.index') }}">
     <i class="bi bi-truck"></i>Proveedores</a>
+<a class="sidebar-link {{ request()->routeIs('admin.productos.*') ? 'active' : '' }}" href="{{ route('admin.productos.index') }}">
+    <i class="bi bi-box-seam"></i>Productos</a>
 <a class="sidebar-link" href="{{ route('admin.dashboard')}}#pedidos">
     <i class="bi bi-bag-check"></i>Pedidos</a>
 <a class="sidebar-link" href="{{ route('admin.dashboard') }}#inventario">

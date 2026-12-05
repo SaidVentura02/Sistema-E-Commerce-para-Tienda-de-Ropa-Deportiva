@@ -1,8 +1,10 @@
 <?php
 
+
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ProveedorController;
+use App\Http\Controllers\Admin\ConfiguracionController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
@@ -56,6 +58,7 @@ Route::middleware(['auth'])->group(function () {
 // Panel de Administración
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('marcas', [MarcaController::class, 'index'])->name('marcas.index');

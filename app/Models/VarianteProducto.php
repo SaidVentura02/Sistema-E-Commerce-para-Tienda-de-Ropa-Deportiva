@@ -37,4 +37,11 @@ class VarianteProducto extends Model
     public function movimientos(){
         return $this->hasMany(MovimientoInventario::class, 'variante_id');
     }
+
+    public function scopeCriticas($query, ?int $umbral = null)
+    {
+        return $query->where('variantes_productos.activo', true)
+            ->whereHas('producto', fn($q) => $q->where('activo', true))
+            ->where('variantes_productos.stock', '<=', $umbral ?? Configuracion::stockMinimo());
+    }
 }

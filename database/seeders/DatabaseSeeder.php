@@ -34,6 +34,9 @@ class DatabaseSeeder extends Seeder
             ApartadoSeeder::class,
             MovimientoInventarioSeeder::class,
             // Carritos, pedidos y pagos
+
+            //stock mimimo configuracions
+            ConfiguracionSeeder::class,
         ]);
     }
 }

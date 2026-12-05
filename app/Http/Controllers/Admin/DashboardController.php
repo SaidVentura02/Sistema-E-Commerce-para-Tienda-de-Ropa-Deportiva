@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Configuracion;
+use App\Models\VarianteProducto;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,23 +80,17 @@ class DashboardController extends Controller
         }
 
         // 3. Inventario crítico por producto y sucursal
-        $inventarioCritico = DB::table('variantes_productos as pv')
-            ->join('productos as p', 'p.id', '=', 'pv.producto_id')
-            ->join('tallas as ta', 'ta.id', '=', 'pv.talla_id')
-            ->join('colores as c', 'c.id', '=', 'pv.color_id')
+        $stockMinimo = Configuracion::stockMinimo();
+        $totalVariantesCriticas = VarianteProducto::criticas($stockMinimo)->count();
+
+        $inventarioCritico = VarianteProducto::criticas($stockMinimo)
+            ->join('productos as p', 'p.id', '=', 'variantes_productos.producto_id')
+            ->join('tallas as ta', 'ta.id', '=', 'variantes_productos.talla_id')
+            ->join('colores as c', 'c.id', '=', 'variantes_productos.color_id')
             ->join('tiendas as t', 't.id', '=', 'p.tienda_id')
-            ->where('pv.activo', true)
-            ->where('p.activo', true)
-            ->whereColumn('pv.stock', '<=', 'ta.stock_minimo')
-            ->select(
-                'p.nombre as producto',
-                'ta.nombre as talla',
-                'c.nombre as color',
-                't.nombre as tienda',
-                'pv.stock as stock'
-            )
-            ->orderBy('pv.stock', 'asc')
-            ->limit(6)
+            ->select('p.nombre as producto', 'ta.nombre as talla', 'c.nombre as color', 't.nombre as tienda', 'variantes_productos.stock as stock')
+            ->orderBy('variantes_productos.stock', 'asc')
+            ->orderBy('variantes_productos.id')
             ->get();
 
         // 4. Últimos pedidos registrados (obtiene el total desde facturas o columna disponible en pedidos)
@@ -131,6 +127,8 @@ class DashboardController extends Controller
             'ventas7Dias',
             'totalSemana',
             'inventarioCritico',
+            'stockMinimo',
+            'totalVariantesCriticas',
             'ultimosPedidos'
         ));
     }

@@ -106,8 +106,28 @@
         <div class="col-12 col-xl-4" id="inventario">
             <section class="panel-card h-100" aria-labelledby="titulo-inventario">
                 <div class="section-heading"><div class="section-kicker">ATENCIÓN REQUERIDA</div><h2 id="titulo-inventario">Inventario crítico</h2></div>
-                <p class="section-description">Variantes con 3 unidades o menos.</p>
-                <div class="inventory-list">
+                <p class="section-description">Variantes con {{ $stockMinimo }} unidades o menos.</p>
+                <!--aumenta o disminuye cual es el valor de stock minimo-->
+                <form method="POST" action="{{ route('admin.configuraciones.stock-minimo') }}" class="bg-light rounded-3 p-3 mb-3">
+                    @csrf
+                    @method('PATCH')
+                    <label for="stock_minimo" class="form-label small fw-semibold">Stock mínimo de alerta</label>
+                    <div class="input-group input-group-sm">
+                        <button type="button" class="btn btn-outline-secondary" id="btnDisminuirStock" aria-label="Disminuir umbral"><i class="bi bi-dash-lg"></i></button>
+                        <input type="number" class="form-control text-center @error('stock_minimo') is-invalid @enderror" id="stock_minimo" name="stock_minimo" value="{{ old('stock_minimo', $stockMinimo) }}" min="0" max="999" step="1" required>
+                        <button type="button" class="btn btn-outline-secondary" id="btnAumentarStock" aria-label="Aumentar umbral"><i class="bi bi-plus-lg"></i></button>
+                        <button type="submit" class="btn btn-dark"><i class="bi bi-check-lg"></i></button>
+                    </div>
+                    @error('stock_minimo')
+                        <small class="text-danger d-block mt-2">{{ $message }}</small>
+                    @enderror
+                    <small class="text-muted d-block mt-2">Se aplica a todas las variantes.</small>
+                    @if(session('stock_actualizado'))
+                        <small class="text-success d-block mt-2"><i class="bi bi-check-circle me-1"></i>{{ session('stock_actualizado') }}</small>
+                    @endif
+                </form>
+
+                <div class="inventory-list overflow-auto pe-2" style="max-height: 340px;" tabindex="0" aria-label="Listado de variantes críticas">
                     @forelse($inventarioCritico as $idx => $item)
                         @php $estilo = $iconosInventario[$idx % count($iconosInventario)]; @endphp
                         <div class="inventory-item">
@@ -120,11 +140,12 @@
                         </div>
                     @empty
                         <div class="text-muted small py-3">
-                            <i class="bi bi-check-circle-fill text-success me-1"></i> Todo el inventario tiene más de 3 unidades disponibles.
+                            <i class="bi bi-check-circle-fill text-success me-1"></i> No hay variantes activas con {{ $stockMinimo }} unidades o menos.
                         </div>
                     @endforelse
                 </div>
-                <div class="inventory-note"><i class="bi bi-exclamation-triangle"></i> Umbral de alerta: stock menor o igual a 3</div>
+                <small class="text-muted d-block my-2">{{ $totalVariantesCriticas }} variantes críticas en total.</small>
+                <div class="inventory-note"><i class="bi bi-exclamation-triangle"></i> Umbral de alerta: stock menor o igual a {{ $stockMinimo }}</div>
             </section>
         </div>
     </div>
@@ -228,3 +249,12 @@
     </div>
 @endsection
 
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const stock = document.getElementById('stock_minimo');
+    document.getElementById('btnDisminuirStock').addEventListener('click', () => stock.value = Math.max(0, (parseInt(stock.value) || 0) - 1));
+    document.getElementById('btnAumentarStock').addEventListener('click', () => stock.value = Math.min(999, (parseInt(stock.value) || 0) + 1));
+});
+</script>
+@endpush

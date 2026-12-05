@@ -1,0 +1,63 @@
+/* =========================================================
+   Menú superior fijo con auto-ocultar al bajar y revelar con mouse arriba
+   ========================================================= */
+.sc-header.sc-smart-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1030;
+    background: #fff;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    will-change: transform;
+}
+
+.sc-header.sc-smart-header.is-hidden {
+    transform: translateY(-100%);
+    box-shadow: none;
+}
+
+.sc-header.sc-smart-header.is-revealed {
+    transform: translateY(0);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Evita que el contenido quede tapado por el header fijo */
+body.sc-has-fixed-header {
+    padding-top: var(--sc-header-height, 96px);
+}
+
+/* Ajusta el sticky del catálogo para que no choque con el menú fijo */
+body.sc-has-fixed-header .sc-toolbar {
+    top: 0;
+}
+
+/* Desplegar Disciplinas al pasar el cursor en escritorio */
+@media (min-width: 992px) {
+    .sc-nav li.dropdown {
+        position: relative;
+    }
+
+    /* Puente invisible para no perder el hover al bajar hacia el menú */
+    .sc-nav li.dropdown::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: 12px;
+    }
+
+    .sc-nav li.dropdown:hover > .dropdown-menu,
+    .sc-nav li.dropdown:focus-within > .dropdown-menu {
+        display: block;
+        margin-top: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sc-header.sc-smart-header {
+        transition: none;
+    }
+}

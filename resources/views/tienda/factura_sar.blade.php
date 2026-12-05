@@ -27,7 +27,7 @@
     <div class="bg-dark text-white p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 no-print" role="alert">
         <div class="small">
             <i class="bi bi-check-circle-fill me-2"></i>
-            <strong class="text-uppercase">¡Compra confirmada!</strong> Tu comprobante fiscal ha sido emitido correctamente.
+            <strong class="text-uppercase">¡Gracias por tu compra!</strong> Tu comprobante fiscal ha sido emitido correctamente.
         </div>
         <a href="{{ route('catalogo.index') }}" class="sc-btn-white py-1 px-3">Seguir comprando</a>
     </div>
@@ -41,9 +41,39 @@
         $rangoFin = $estab . '-' . $punto . '-' . $tipoDoc . '-' . str_pad((string) ($factura->caiRango->rango_final ?? 1), 8, '0', STR_PAD_LEFT);
         $baseGravada15 = max(0, round((float) $factura->subtotal - (float) $factura->descuentos, 2));
 
-        $numeroPedido = $factura->pedido_id
-            ? \Illuminate\Support\Facades\DB::table('pedidos')->where('id', $factura->pedido_id)->value('numero_pedido')
+        $pedido = $factura->pedido_id
+            ? \Illuminate\Support\Facades\DB::table('pedidos')->where('id', $factura->pedido_id)->first()
             : null;
+
+        $numeroPedido = $pedido->numero_pedido ?? null;
+        $tipoEntrega = $pedido->tipo_entrega ?? null;
+
+        $direccionEntrega = null;
+        if ($tipoEntrega === 'DOMICILIO' && !empty($pedido->direccion_id)) {
+            $dirRow = \Illuminate\Support\Facades\DB::table('direcciones as dc')
+                ->leftJoin('municipios as m', 'dc.municipio_id', '=', 'm.id')
+                ->leftJoin('departamentos as d', 'm.departamento_id', '=', 'd.id')
+                ->where('dc.id', $pedido->direccion_id)
+                ->select(
+                    'dc.direccion_detalle',
+                    'dc.referencia',
+                    'm.nombre as municipio_nombre',
+                    'd.nombre as departamento_nombre'
+                )
+                ->first();
+
+            if ($dirRow) {
+                $partesDir = array_filter([
+                    $dirRow->direccion_detalle ?? null,
+                    $dirRow->municipio_nombre ?? null,
+                    $dirRow->departamento_nombre ?? null,
+                ]);
+                $direccionEntrega = implode(', ', $partesDir);
+                if (!empty($dirRow->referencia)) {
+                    $direccionEntrega .= ' (Ref: ' . $dirRow->referencia . ')';
+                }
+            }
+        }
 
         $descuentoAplicadoNombre = !empty($factura->descuento_id) && \Illuminate\Support\Facades\Schema::hasTable('descuentos')
             ? \Illuminate\Support\Facades\DB::table('descuentos')->where('id', $factura->descuento_id)->value('nombre')
@@ -85,7 +115,7 @@
         </div>
 
         {{-- Datos del Adquirente / Cliente --}}
-        <div class="row p-3 mb-4 g-2 border" style="background: #eceff1;">
+        <div class="row p-3 mb-3 g-2 border" style="background: #eceff1;">
             <div class="col-md-7">
                 <p class="mb-1 small"><strong>Nombre / Razón Social:</strong> {{ $factura->nombre_cliente }}</p>
                 <p class="mb-0 small"><strong>RTN Cliente:</strong> <span class="font-monospace">{{ $factura->rtn_cliente ?: 'CONSUMIDOR FINAL' }}</span></p>
@@ -96,6 +126,36 @@
                 <p class="mb-0 small"><strong>No. Registro SAG:</strong> N/A</p>
             </div>
         </div>
+
+        {{-- Mensaje de entrega según método (Domicilio o Retiro en Tienda) --}}
+        @if($tipoEntrega === 'DOMICILIO')
+            <div class="p-3 mb-4 border border-dark" style="background: #f8f9fa;">
+                <div class="small fw-bold text-uppercase mb-1">
+                    <i class="bi bi-truck me-1"></i> Envío a domicilio
+                </div>
+                <p class="small mb-1">
+                    <strong>Gracias por su compra.</strong> Su pedido será enviado a la dirección:
+                    <strong>{{ $direccionEntrega ?: 'Dirección registrada en su perfil' }}</strong>.
+                </p>
+                <p class="small text-muted mb-0">
+                    Tiempo estimado de entrega: <strong>24 a 48 horas hábiles</strong> a partir de la confirmación de su pago.
+                </p>
+            </div>
+        @elseif($tipoEntrega === 'RETIRO_TIENDA')
+            <div class="p-3 mb-4 border border-dark" style="background: #f8f9fa;">
+                <div class="small fw-bold text-uppercase mb-1">
+                    <i class="bi bi-shop me-1"></i> Retiro en tienda
+                </div>
+                <p class="small mb-1">
+                    <strong>Gracias por su compra.</strong> Puede recoger su pedido en la sucursal
+                    <strong>{{ $tienda->nombre ?? 'Sport Center' }}</strong>.
+                </p>
+                <p class="small mb-0">
+                    <strong>Ubicación de la tienda:</strong> {{ $tienda->direccion ?? 'Dirección de sucursal no disponible' }}
+                    @if(!empty($tienda->telefono)) · <strong>Tel:</strong> {{ $tienda->telefono }} @endif
+                </p>
+            </div>
+        @endif
 
         {{-- Detalle de Productos --}}
         <div class="table-responsive">
@@ -228,7 +288,7 @@
         </div>
 
         <div class="text-center text-muted small mt-4 pt-3 border-top border-dark">
-            ¡La Factura es beneficio de todos, exíjala! · Gracias por su compra en Sport Center.
+            ¡Gracias por su compra en Sport Center! · ¡La Factura es beneficio de todos, exíjala!
         </div>
     </div>
 

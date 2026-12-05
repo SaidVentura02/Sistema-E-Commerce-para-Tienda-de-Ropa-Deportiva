@@ -18,7 +18,9 @@
     $slides = $conFoto->isNotEmpty() ? $conFoto : $catalogoHero->take(3)->values();
 @endphp
 
-<link href="{{ asset('css/hero-carrusel.css') }}" rel="stylesheet">
+@push('styles')
+    <link href="{{ asset('css/hero-carrusel.css') }}" rel="stylesheet">
+@endpush
 
 <section class="hc ad-font" aria-label="Destacados Sport Center">
     <div id="heroCarrusel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000" data-bs-pause="hover">

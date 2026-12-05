@@ -12,8 +12,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
     <link href="{{ asset('css/tienda-ad.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/navbar-smart.css') }}" rel="stylesheet">
+    @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100 sc-font">
+<body class="d-flex flex-column min-vh-100 sc-font" data-carrito-fallback-img="{{ asset('img/productos/no-disponible.jpg') }}">
     @php
         $carritoSesion = session('carrito', []);
         $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
@@ -23,7 +25,7 @@
         Envíos a todo Honduras | Nueva temporada ya disponible
     </div>
 
-    <header class="sc-header">
+    <header class="sc-header" data-smart-header>
         <div class="container-fluid px-3 px-xl-4">
             <nav class="sc-utility" aria-label="Enlaces de ayuda">
                 <a href="{{ route('catalogo.index') }}">catálogo</a>
@@ -56,7 +58,7 @@
                         <li><a href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
                         <li><a class="sc-sale" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                         <li class="dropdown">
-                            <a class="sc-nav-toggle" id="menuDisciplinas" href="#" role="button"
+                            <a class="sc-nav-toggle" id="menuDisciplinas" href="{{ route('catalogo.index') }}" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">Disciplinas</a>
                             <ul class="dropdown-menu" aria-labelledby="menuDisciplinas" style="max-height: 320px; overflow-y: auto;">
                                 @foreach ($disciplinasMenu as $nombreDisciplina)
@@ -147,106 +149,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('assets/js/scripts.js') }}"></script>
-    <script>
-        window.actualizarContadorCarrito = function (total) {
-            const badge = document.getElementById('navbar-carrito-badge');
-            if (badge && typeof total !== 'undefined') {
-                badge.textContent = total;
-            }
-        };
-
-        window.sincronizarCarritoOffcanvas = function (data, abrirPanel = true) {
-            if (!data || !data.resumen) return;
-
-            const items = Array.isArray(data.carrito) ? data.carrito : [];
-            const units = Number(data.resumen.unidades || 0);
-            const subtotal = Number(data.resumen.subtotal || 0);
-            const formatter = new Intl.NumberFormat('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-            window.actualizarContadorCarrito(units);
-            document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = units; });
-
-            const list = document.getElementById('drawer-list');
-            if (list) {
-                list.replaceChildren();
-                items.forEach(item => {
-                    const card = document.createElement('article');
-                    card.className = 'drawer-product';
-
-                    const imageBox = document.createElement('div');
-                    imageBox.className = 'drawer-product-img';
-                    const img = document.createElement('img');
-                    img.src = item.imagen || "{{ asset('img/productos/no-disponible.jpg') }}";
-                    img.alt = item.nombre;
-                    img.style.objectFit = 'contain';
-                    img.addEventListener('error', () => {
-                        imageBox.replaceChildren();
-                        const fallback = document.createElement('i');
-                        fallback.className = 'bi bi-bag';
-                        imageBox.appendChild(fallback);
-                    });
-                    imageBox.appendChild(img);
-                    card.appendChild(imageBox);
-
-                    const info = document.createElement('div');
-                    const cat = document.createElement('span');
-                    cat.className = 'drawer-product-category';
-                    cat.textContent = item.categoria || 'Deportivo';
-
-                    const title = document.createElement('h3');
-                    title.textContent = item.nombre;
-
-                    const meta = document.createElement('p');
-                    meta.className = 'drawer-product-meta';
-                    meta.textContent = `Talla ${item.talla} · ${item.color} · ${item.tienda_nombre || ''}`;
-
-                    const price = document.createElement('div');
-                    price.className = 'drawer-product-price';
-                    price.textContent = 'L ' + formatter.format(Number(item.precio) * Number(item.cantidad));
-
-                    const qtyText = document.createElement('div');
-                    qtyText.className = 'small text-muted mt-1';
-                    qtyText.textContent = `Cantidad: ${item.cantidad}`;
-
-                    info.append(cat, title, meta, price, qtyText);
-                    card.appendChild(info);
-                    list.appendChild(card);
-                });
-            }
-
-            const labelArt = document.getElementById('drawer-articulos-label');
-            if (labelArt) {
-                labelArt.textContent = `${units} ${units === 1 ? 'artículo' : 'artículos'} en tu compra`;
-            }
-
-            const labelSub = document.getElementById('drawer-subtotal');
-            if (labelSub) {
-                labelSub.textContent = 'L ' + formatter.format(subtotal);
-            }
-
-            const emptyBox = document.getElementById('drawer-empty');
-            if (emptyBox) {
-                emptyBox.classList.toggle('d-none', items.length !== 0);
-            }
-
-            const sucursalesBox = document.getElementById('drawer-sucursales');
-            if (sucursalesBox) {
-                const tiendasUnicas = new Set(items.map(i => i.tienda_id));
-                sucursalesBox.classList.toggle('d-none', tiendasUnicas.size <= 1);
-            }
-
-            const checkoutBtn = document.getElementById('drawer-checkout');
-            if (checkoutBtn) {
-                checkoutBtn.setAttribute('aria-disabled', items.length === 0 ? 'true' : 'false');
-                checkoutBtn.tabIndex = items.length === 0 ? -1 : 0;
-            }
-
-            const panel = document.getElementById('carritoOffcanvas');
-            if (abrirPanel && panel && window.bootstrap) {
-                bootstrap.Offcanvas.getOrCreateInstance(panel).show();
-            }
-        };
-    </script>
+    <script src="{{ asset('js/carrito-layout.js') }}"></script>
+    <script src="{{ asset('js/navbar-smart.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

@@ -45,6 +45,10 @@
             ? \Illuminate\Support\Facades\DB::table('pedidos')->where('id', $factura->pedido_id)->value('numero_pedido')
             : null;
 
+        $descuentoAplicadoNombre = !empty($factura->descuento_id) && \Illuminate\Support\Facades\Schema::hasTable('descuentos')
+            ? \Illuminate\Support\Facades\DB::table('descuentos')->where('id', $factura->descuento_id)->value('nombre')
+            : null;
+
         $entero = (int) floor((float) $factura->total);
         $centavos = str_pad((string) round(((float) $factura->total - $entero) * 100), 2, '0', STR_PAD_LEFT);
         $formatter = class_exists(\NumberFormatter::class) ? new \NumberFormatter('es_HN', \NumberFormatter::SPELLOUT) : null;
@@ -100,23 +104,60 @@
                     <tr>
                         <th style="width: 70px;">Cant.</th>
                         <th>Descripción</th>
-                        <th class="text-end" style="width: 130px;">Precio Unit.</th>
-                        <th class="text-end" style="width: 130px;">Descuento</th>
+                        <th class="text-end" style="width: 150px;">Precio Unit.</th>
+                        <th class="text-end" style="width: 145px;">Descuento</th>
                         <th class="text-end" style="width: 140px;">Total Línea</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($factura->detalles as $detalle)
                         @php
-                            $subLinea = (float) ($detalle->subtotal ?? $detalle->importe ?? ($detalle->precio_unitario * $detalle->cantidad));
+                            $cant = (int) $detalle->cantidad;
+                            $precioUnit = (float) $detalle->precio_unitario;
+                            $subLinea = (float) ($detalle->subtotal ?? $detalle->importe ?? ($precioUnit * $cant));
                             $descLinea = (float) ($detalle->descuento ?? $detalle->descuentos ?? 0);
+
+                            $precioAnterior = null;
+                            if (!empty($detalle->variante_id)) {
+                                $prodInfo = \Illuminate\Support\Facades\DB::table('variantes_productos as vp')
+                                    ->join('productos as p', 'vp.producto_id', '=', 'p.id')
+                                    ->where('vp.id', $detalle->variante_id)
+                                    ->select('p.precio', 'p.precio_oferta')
+                                    ->first();
+                                if ($prodInfo && !empty($prodInfo->precio_oferta) && (float) $prodInfo->precio > $precioUnit) {
+                                    $precioAnterior = (float) $prodInfo->precio;
+                                }
+                            } elseif (preg_match('/Antes:\s*L\s*([\d,]+\.\d{2})/', (string) $detalle->descripcion, $m)) {
+                                $precioAnterior = (float) str_replace(',', '', $m[1]);
+                            }
+
+                            $precioMostradoUnit = $precioAnterior ?: $precioUnit;
+                            $ahorroOfertaLinea = $precioAnterior
+                                ? round(($precioAnterior - $precioUnit) * $cant, 2)
+                                : 0.0;
+
+                            $descLimpia = preg_replace('/\s*\[OFERTA.*?\]/', '', (string) $detalle->descripcion);
                         @endphp
                         <tr>
-                            <td class="text-center">{{ $detalle->cantidad }}</td>
-                            <td>{{ $detalle->descripcion }}</td>
-                            <td class="text-end">L {{ number_format((float) $detalle->precio_unitario, 2) }}</td>
+                            <td class="text-center">{{ $cant }}</td>
+                            <td>
+                                {{ $descLimpia }}
+                                @if($precioAnterior)
+                                    <span class="badge rounded-0 ms-1" style="background-color: #e32b2b; font-size: 9px;">OFERTA</span>
+                                @endif
+                            </td>
+                            <td class="text-end">
+                                L {{ number_format($precioMostradoUnit, 2) }}
+                            </td>
                             <td class="text-end" style="color: #e32b2b;">
-                                {{ $descLinea > 0 ? '- L ' . number_format($descLinea, 2) : 'L 0.00' }}
+                                @if($descLinea > 0)
+                                    <span class="fw-bold d-block">- L {{ number_format($descLinea, 2) }}</span>
+                                @elseif($ahorroOfertaLinea > 0)
+                                    <span class="fw-bold d-block">- L {{ number_format($ahorroOfertaLinea, 2) }}</span>
+                                    <small class="text-muted d-block" style="font-size: 11px;">Ahorro oferta</small>
+                                @else
+                                    L 0.00
+                                @endif
                             </td>
                             <td class="text-end fw-bold">L {{ number_format($subLinea - $descLinea, 2) }}</td>
                         </tr>
@@ -144,7 +185,12 @@
                         <td class="text-end">L {{ number_format((float) $factura->subtotal, 2) }}</td>
                     </tr>
                     <tr>
-                        <td style="background: #eceff1;">Descuentos y Rebajas Otorgados</td>
+                        <td style="background: #eceff1;">
+                            Descuentos y Rebajas Otorgados
+                            @if($descuentoAplicadoNombre)
+                                <small class="d-block fw-bold" style="color: #e32b2b;">{{ $descuentoAplicadoNombre }}</small>
+                            @endif
+                        </td>
                         <td class="text-end" style="color: #e32b2b;">
                             {{ (float) $factura->descuentos > 0 ? '- L ' . number_format((float) $factura->descuentos, 2) : 'L 0.00' }}
                         </td>

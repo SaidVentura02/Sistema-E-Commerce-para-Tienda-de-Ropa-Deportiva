@@ -226,6 +226,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             alerta.className = 'alert alert-dark rounded-0';
             alerta.textContent = `${data.mensaje} (${data.resumen.unidades} artículo(s) en tu carrito)`;
+
+            // Actualiza el carrito lateral y el contador al instante sin abrir el panel
+            if (typeof window.sincronizarCarritoUI === 'function') {
+                window.sincronizarCarritoUI(data.carrito, data.resumen);
+            }
         } catch (err) {
             alerta.className = 'alert alert-danger rounded-0';
             alerta.textContent = 'Error de conexión al agregar el producto.';

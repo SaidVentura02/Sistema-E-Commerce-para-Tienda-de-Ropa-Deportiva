@@ -48,6 +48,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/procesar', [CheckoutController::class, 'procesar'])->name('checkout.procesar');
+    Route::get('/checkout/confirmacion/{pedidoId}', [CheckoutController::class, 'confirmacion'])->name('checkout.confirmacion');
 
     Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->name('factura.sar');
 });
@@ -88,18 +89,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::delete('colores/{color}', [ColorController::class, 'destroy'])->name('colores.destroy');
 
 
-    // para sucursales
+    // Administración de sucursales
     Route::get('tiendas', [TiendaController::class, 'index'])->name('tiendas.index');
     Route::get('tiendas/listado', [TiendaController::class, 'listado'])->name('tiendas.listado');
     Route::get('tiendas/departamentos', [TiendaController::class, 'departamentos'])->name('tiendas.departamentos');
-    Route::get('tiendas/departamentos/{departamento}/municipios',[TiendaController::class, 'municipios'])->name('tiendas.municipios');
+    Route::get('tiendas/departamentos/{departamento}/municipios', [TiendaController::class, 'municipios'])->name('tiendas.municipios');
     Route::get('tiendas/{tienda}/productos', [TiendaController::class, 'productos'])->name('tiendas.productos');
     Route::get('tiendas/{tienda}', [TiendaController::class, 'show'])->name('tiendas.show');
     Route::post('tiendas', [TiendaController::class, 'store'])->name('tiendas.store');
     Route::put('tiendas/{tienda}', [TiendaController::class, 'update'])->name('tiendas.update');
     Route::patch('tiendas/{tienda}/estado', [TiendaController::class, 'cambiarEstado'])->name('tiendas.estado');
 
-    //para proveedores
+    // Administración de proveedores
     Route::get('proveedores', [ProveedorController::class, 'index'])->name('proveedores.index');
     Route::get('proveedores/listado', [ProveedorController::class, 'listado'])->name('proveedores.listado');
     Route::get('proveedores/departamentos', [ProveedorController::class, 'departamentos'])->name('proveedores.departamentos');
@@ -117,7 +118,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::get('proveedores/{proveedor}/productos', [ProveedorController::class, 'productos'])->name('proveedores.productos');
     Route::post('proveedores/{proveedor}/productos', [ProveedorController::class, 'guardarProducto'])->name('proveedores.productos.store');
     Route::patch('proveedores/{proveedor}/productos/{producto}/estado', [ProveedorController::class, 'cambiarEstadoProducto'])->name('proveedores.productos.estado');
-    
+
 });
 
 // Panel de Operador

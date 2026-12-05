@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Inventario extends Model
 {
     protected $table = 'inventarios';
-    protected $fillable = ['variante_id', 'tienda_id', 'stock'];
-    protected $casts = ['stock' => 'integer'];
+    protected $fillable = ['variante_id', 'tienda_id', 'stock', 'costo_promedio'];
+    protected $casts = ['stock' => 'integer', 'costo_promedio' => 'decimal:4'];
 
     public function variante()
     {

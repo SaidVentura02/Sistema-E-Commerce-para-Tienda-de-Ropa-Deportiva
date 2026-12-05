@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\InventarioController;
+use App\Http\Controllers\Admin\CompraController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
@@ -144,6 +145,24 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('productos/{producto}/imagen', [AdminProductoController::class, 'guardarImagen'])->name('productos.imagen.store');
     Route::post('productos/{producto}/modelo-3d', [AdminProductoController::class, 'guardarModelo3D'])->name('productos.modelo3d.store');
     Route::delete('productos/{producto}/modelo-3d', [AdminProductoController::class, 'retirarModelo3D'])->name('productos.modelo3d.destroy');
+
+        // Administración de compras
+    Route::get('compras', [CompraController::class, 'index'])->name('compras.index');
+    Route::get('compras/listado', [CompraController::class, 'listado'])->name('compras.listado');
+    Route::get('compras/catalogos', [CompraController::class, 'catalogos'])->name('compras.catalogos');
+    Route::get('compras/mercancia/{proveedor}', [CompraController::class, 'mercancia'])->name('compras.mercancia');
+    Route::get('compras/comparar/{producto}', [CompraController::class, 'comparar'])->name('compras.comparar');
+
+    Route::get('compras/cuentas-bancarias', [CompraController::class, 'cuentasBancarias'])->name('compras.cuentas-bancarias');
+    Route::post('compras/{compra}/generar-transferencia', [CompraController::class, 'generarTransferencia'])->name('compras.generar-transferencia');
+    Route::post('compras/{compra}/pagar', [CompraController::class, 'pagar'])->name('compras.pagar');
+    Route::post('compras/{compra}/recibir', [CompraController::class, 'recibir'])->name('compras.recibir');
+    Route::get('compras/{compra}/comprobante', [CompraController::class, 'comprobante'])->name('compras.comprobante');
+
+    Route::get('compras/{compra}', [CompraController::class, 'show'])->name('compras.show');
+    Route::post('compras', [CompraController::class, 'store'])->name('compras.store');
+    Route::put('compras/{compra}', [CompraController::class, 'update'])->name('compras.update');
+    Route::patch('compras/{compra}/anular', [CompraController::class, 'anular'])->name('compras.anular');
 
     // Administración de inventario
     Route::get('inventarios', [InventarioController::class, 'index'])->name('inventarios.index');

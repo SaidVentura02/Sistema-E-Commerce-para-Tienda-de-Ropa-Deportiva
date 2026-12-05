@@ -43,4 +43,10 @@ class MovimientoInventario extends Model
     {
         return $this->belongsTo(Tienda::class, 'tienda_id');
     }
+
+    public function compraDetalle()
+    {
+        return $this->belongsTo(CompraDetalle::class, 'compra_detalle_id');
+    }
+
 }

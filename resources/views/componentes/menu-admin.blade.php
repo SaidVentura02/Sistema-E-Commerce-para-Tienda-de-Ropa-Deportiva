@@ -31,6 +31,8 @@
     <i class="bi bi-bag-check"></i>Pedidos</a>
 <a class="sidebar-link {{ request()->routeIs('admin.inventarios.*') ? 'active' : '' }}" href="{{ route('admin.inventarios.index') }}">
     <i class="bi bi-boxes"></i>Inventario</a>
+<a class="sidebar-link {{ request()->routeIs('admin.compras.*') ? 'active' : '' }}" href="{{ route('admin.compras.index') }}">
+    <i class="bi bi-bag-plus"></i>Compras</a>
 
 <div class="sidebar-section mt-2">
     REPORTES

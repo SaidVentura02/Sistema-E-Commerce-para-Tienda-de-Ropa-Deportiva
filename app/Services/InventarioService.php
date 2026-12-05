@@ -116,10 +116,24 @@ class InventarioService
             $this->verificarStockEsperado($variante_id, $origen->id, $stock_origen_esperado);
             $this->verificarStockEsperado($variante_id, $destino->id, $stock_destino_esperado);
 
+            $inventarioOrigen = Inventario::where('variante_id', $variante_id)->where('tienda_id', $origen->id)->lockForUpdate()->first();
+            $inventarioDestino = Inventario::where('variante_id', $variante_id)->where('tienda_id', $destino->id)->lockForUpdate()->first();
+
+            $costoOrigen = $inventarioOrigen?->costo_promedio ?? '0.0000';
+            $costoDestino = $inventarioDestino?->costo_promedio ?? '0.0000';
+            $stockDestino = (int) ($inventarioDestino?->stock ?? 0);
+
+            if ((float) $costoOrigen <= 0 || ($stockDestino > 0 && (float) $costoDestino <= 0)) {
+                throw ValidationException::withMessages(['inventario' => 'La mercancía debe tener un costo asignado antes del traslado.']);
+            }
+
+            $valoracionDestino = DB::selectOne('SELECT ROUND((CAST(? AS DECIMAL(14,4)) * ? + CAST(? AS DECIMAL(14,4)) * ?) / ?, 4) AS costo', [$costoDestino, $stockDestino, $costoOrigen, $cantidad, $stockDestino + $cantidad]);
+
             $referencia = 'TR-' . Str::uuid();
 
             $salida = $this->aplicarMovimiento($variante, $origen->id, $user_id, 'AJUSTE', -$cantidad, Str::limit('Traslado hacia ' . $destino->nombre . ': ' . $motivo, 150, ''), $referencia);
             $entrada = $this->aplicarMovimiento($variante, $destino->id, $user_id, 'AJUSTE', $cantidad, Str::limit('Traslado desde ' . $origen->nombre . ': ' . $motivo, 150, ''), $referencia);
+            Inventario::where('variante_id', $variante_id)->where('tienda_id', $destino->id)->update(['costo_promedio' => $valoracionDestino->costo]);
 
             return [
                 'referencia' => $referencia,

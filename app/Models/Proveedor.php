@@ -36,4 +36,10 @@ class Proveedor extends Model
     {
         return $this->belongsToMany(Marca::class, 'proveedores_marcas', 'proveedor_id', 'marca_id')->withTimestamps();
     }
+
+     public function compras()
+    {
+        return $this->hasMany(Compra::class, 'proveedor_id');
+    }
+
 }

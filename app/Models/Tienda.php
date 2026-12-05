@@ -43,4 +43,10 @@ class Tienda extends Model
     {
         return $this->hasMany(CaiRango::class, 'tienda_id');
     }
+
+    public function compras()
+    {
+        return $this->hasMany(Compra::class, 'tienda_id');
+    }
+
 }

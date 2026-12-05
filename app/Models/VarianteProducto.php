@@ -49,4 +49,10 @@ class VarianteProducto extends Model
             ->whereHas('producto', fn($q) => $q->where('activo', true))
             ->where('variantes_productos.stock', '<=', $umbral ?? Configuracion::stockMinimo());
     }
+
+    public function compraDetalles()
+    {
+        return $this->hasMany(CompraDetalle::class, 'variante_id');
+    }
+
 }

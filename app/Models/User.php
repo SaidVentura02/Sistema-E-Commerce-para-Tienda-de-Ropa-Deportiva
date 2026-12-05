@@ -103,4 +103,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pedido::class);
     }
+
+    public function comprasRegistradas()
+    {
+        return $this->hasMany(Compra::class, 'user_id');
+    }
+
+    public function comprasRecibidas()
+    {
+        return $this->hasMany(Compra::class, 'recibido_por');
+    }
+
+        public function movimientosFinancieros()
+    {
+        return $this->hasMany(MovimientoFinanciero::class, 'user_id');
+    }
+
 }

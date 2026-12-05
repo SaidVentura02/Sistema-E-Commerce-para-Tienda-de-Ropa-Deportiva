@@ -1,4 +1,3 @@
-
 @extends('layouts.tienda')
 
 @section('titulo', 'Crear cuenta | Sport Center')
@@ -109,7 +108,11 @@
                             <div class="col-12 mb-2">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <label for="inputPassword" class="form-label sc-label mb-0">Contraseña *</label>
-                                    <button type="button" id="toggleRegisterPassword" class="btn btn-link text-dark p-0 small fw-bold text-uppercase" style="font-size: 12px;">
+                                    <button type="button"
+                                            id="toggleRegisterPassword"
+                                            data-toggle-password="inputPassword"
+                                            class="btn btn-link text-dark p-0 small fw-bold text-uppercase"
+                                            style="font-size: 12px;">
                                         Mostrar
                                     </button>
                                 </div>
@@ -179,18 +182,8 @@
     </div>
 </section>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('toggleRegisterPassword');
-    const passInput = document.getElementById('inputPassword');
-    if (!toggleBtn || !passInput) return;
-
-    toggleBtn.addEventListener('click', () => {
-        const esPassword = passInput.type === 'password';
-        passInput.type = esPassword ? 'text' : 'password';
-        toggleBtn.textContent = esPassword ? 'Ocultar' : 'Mostrar';
-    });
-});
-</script>
+@push('scripts')
+    <script src="{{ asset('js/auth.js') }}"></script>
+@endpush
 
 @endsection

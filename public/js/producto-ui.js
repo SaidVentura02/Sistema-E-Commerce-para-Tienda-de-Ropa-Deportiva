@@ -1,0 +1,108 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // Alternador de vista 2D / 3D si existe el visor en la página
+    const btnToggle = document.getElementById('btn-toggle-3d');
+    const textoBtn = document.getElementById('texto-toggle-3d');
+    const vista2d = document.getElementById('vista-2d');
+    const vista3d = document.getElementById('vista-3d');
+
+    if (btnToggle && vista2d && vista3d) {
+        let mostrando3D = false;
+
+        btnToggle.addEventListener('click', () => {
+            mostrando3D = !mostrando3D;
+            vista2d.classList.toggle('d-none', mostrando3D);
+            vista3d.classList.toggle('d-none', !mostrando3D);
+            if (textoBtn) {
+                textoBtn.textContent = mostrando3D ? 'Ver foto' : 'Ver en 3D';
+            }
+            const icon = btnToggle.querySelector('i');
+            if (icon) {
+                icon.className = mostrando3D ? 'bi bi-image' : 'bi bi-box';
+            }
+        });
+    }
+
+    // Envío de variante y cantidad al carrito
+    const btnAgregar = document.getElementById('agregarcarrito');
+    const alerta = document.getElementById('alerta-carrito');
+    const inputVariante = document.getElementById('varianteid');
+    const inputCantidad = document.getElementById('cantidad');
+
+    if (!btnAgregar) return;
+
+    const urlAgregar = btnAgregar.dataset.urlAgregar || '/carrito/agregar';
+    const urlLogin = btnAgregar.dataset.urlLogin || '/login';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+        || btnAgregar.dataset.csrf
+        || '';
+
+    setInterval(() => {
+        const tieneVariante = inputVariante && inputVariante.value !== '';
+        const tieneCantidad = inputCantidad && parseInt(inputCantidad.value || '0', 10) > 0;
+        if (tieneVariante && tieneCantidad && !btnAgregar.dataset.enviando) {
+            btnAgregar.disabled = false;
+        } else if (!tieneVariante || !tieneCantidad) {
+            btnAgregar.disabled = true;
+        }
+    }, 200);
+
+    btnAgregar.addEventListener('click', async () => {
+        const varianteId = inputVariante?.value || '';
+        const cantidad = parseInt(inputCantidad?.value || '0', 10);
+
+        if (!varianteId || cantidad <= 0) {
+            if (alerta) {
+                alerta.className = 'alert alert-warning rounded-0';
+                alerta.textContent = 'Selecciona una talla, un color y una cantidad válida.';
+            }
+            return;
+        }
+
+        btnAgregar.dataset.enviando = '1';
+        btnAgregar.disabled = true;
+
+        try {
+            const resp = await fetch(urlAgregar, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ variante_id: varianteId, cantidad: cantidad })
+            });
+
+            const data = await resp.json();
+
+            if (resp.status === 401 || data.requires_auth) {
+                window.location.href = data.redirect || urlLogin;
+                return;
+            }
+
+            if (!resp.ok || !data.ok) {
+                if (alerta) {
+                    alerta.className = 'alert alert-danger rounded-0';
+                    alerta.textContent = data.mensaje || 'No se pudo agregar al carrito.';
+                }
+                return;
+            }
+
+            if (alerta) {
+                alerta.className = 'alert alert-dark rounded-0';
+                alerta.textContent = `${data.mensaje} (${data.resumen.unidades} artículo(s) en tu carrito)`;
+            }
+
+            if (typeof window.sincronizarCarritoUI === 'function') {
+                window.sincronizarCarritoUI(data.carrito, data.resumen);
+            }
+        } catch (_) {
+            if (alerta) {
+                alerta.className = 'alert alert-danger rounded-0';
+                alerta.textContent = 'Error de conexión al agregar el producto.';
+            }
+        } finally {
+            delete btnAgregar.dataset.enviando;
+            btnAgregar.disabled = false;
+        }
+    });
+});

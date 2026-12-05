@@ -1,4 +1,3 @@
-
 @extends('layouts.tienda')
 
 @section('titulo', 'Iniciar sesión | Sport Center')
@@ -60,7 +59,11 @@
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <label for="password" class="form-label sc-label mb-0">Contraseña *</label>
-                                <button type="button" id="togglePassword" class="btn btn-link text-dark p-0 small fw-bold text-uppercase" style="font-size: 12px;">
+                                <button type="button"
+                                        id="togglePassword"
+                                        data-toggle-password="password"
+                                        class="btn btn-link text-dark p-0 small fw-bold text-uppercase"
+                                        style="font-size: 12px;">
                                     Mostrar
                                 </button>
                             </div>
@@ -128,18 +131,8 @@
     </div>
 </section>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('togglePassword');
-    const passInput = document.getElementById('password');
-    if (!toggleBtn || !passInput) return;
-
-    toggleBtn.addEventListener('click', () => {
-        const esPassword = passInput.type === 'password';
-        passInput.type = esPassword ? 'text' : 'password';
-        toggleBtn.textContent = esPassword ? 'Ocultar' : 'Mostrar';
-    });
-});
-</script>
+@push('scripts')
+    <script src="{{ asset('js/auth.js') }}"></script>
+@endpush
 
 @endsection

@@ -141,11 +141,14 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $tienda_id = app(\App\Services\SucursalService::class)->id();
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('tienda_id', $tienda_id);
 
-        return redirect()->route('login')->with('success', 'Se ha cerrado la sesion.');
+        return redirect()->route('login')->with('success', 'Se ha cerrado la sesión.');
     }
 }

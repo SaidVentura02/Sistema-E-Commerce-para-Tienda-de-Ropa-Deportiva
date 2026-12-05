@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="sc-home-product-footer">
-                        <span class="sc-home-product-cta">Ver producto</span>
+                        <span class="sc-home-product-cta"><i class="bi bi-bag-plus me-1"></i>Seleccionar producto</span>
                     </div>
                 </a>
             </div>
@@ -151,7 +151,7 @@
                         </div>
 
                         <div class="sc-home-product-footer">
-                            <span class="sc-home-product-cta">Ver producto</span>
+                            <span class="sc-home-product-cta"><i class="bi bi-bag-plus me-1"></i>Seleccionar producto</span>
                         </div>
                     </a>
                 </div>

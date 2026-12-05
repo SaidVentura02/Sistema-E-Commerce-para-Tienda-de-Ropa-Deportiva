@@ -64,6 +64,7 @@ class FinancieroService
                 'activa' => $cuenta->activa,
                 'capital_inicial' => $this->sumarMovimientos($movimientos->where('tipo', MovimientoFinanciero::APERTURA)),
                 'ingresos_ventas' => $this->sumarMovimientos($movimientos->where('tipo', MovimientoFinanciero::VENTA)),
+                'excedentes_clientes' => $this->sumarMovimientos($movimientos->where('tipo', 'EXCEDENTE_CLIENTE')),
                 'egresos_compras' => $this->sumarMovimientos($movimientos->where('tipo', MovimientoFinanciero::COMPRA)),
                 'egresos_gastos' => $this->sumarMovimientos($movimientos->where('tipo', MovimientoFinanciero::GASTO)),
                 'total_ingresos' => $this->sumarMovimientos($movimientos->where('naturaleza', MovimientoFinanciero::INGRESO)),
@@ -90,7 +91,8 @@ class FinancieroService
                 MovimientoFinanciero::APERTURA => MovimientoFinanciero::INGRESO,
                 MovimientoFinanciero::VENTA => MovimientoFinanciero::INGRESO,
                 MovimientoFinanciero::COMPRA => MovimientoFinanciero::EGRESO,
-                MovimientoFinanciero::GASTO => MovimientoFinanciero::EGRESO
+                MovimientoFinanciero::GASTO => MovimientoFinanciero::EGRESO,
+                'EXCEDENTE_CLIENTE' => MovimientoFinanciero::INGRESO
             ];
 
             foreach ($movimientos as $movimiento) {
@@ -339,7 +341,8 @@ class FinancieroService
             MovimientoFinanciero::APERTURA => MovimientoFinanciero::INGRESO,
             MovimientoFinanciero::VENTA => MovimientoFinanciero::INGRESO,
             MovimientoFinanciero::COMPRA => MovimientoFinanciero::EGRESO,
-            MovimientoFinanciero::GASTO => MovimientoFinanciero::EGRESO
+            MovimientoFinanciero::GASTO => MovimientoFinanciero::EGRESO,
+            'EXCEDENTE_CLIENTE' => MovimientoFinanciero::INGRESO
         ];
 
         if (($naturalezas[$tipo] ?? null) !== $naturaleza) {
@@ -448,4 +451,77 @@ class FinancieroService
     {
         throw ValidationException::withMessages([$campo => $mensaje]);
     }
+
+    //generar referencia bancaria para una venta
+    public function verificarTransferenciaVenta(string $referencia, string $monto, int $user_id, bool $bloquear = false): TransferenciaBancaria
+    {
+        $this->validarMonto($monto);
+
+        $consulta = TransferenciaBancaria::where('referencia', strtoupper(trim($referencia)));
+
+        if ($bloquear) $consulta->lockForUpdate();
+
+        $transferencia = $consulta->first();
+
+        if (!$transferencia || !$transferencia->estaDisponible() || !$transferencia->esIngreso() || $transferencia->compra_id !== null || $transferencia->pedido_id !== null) {
+            $this->error('transferencia_referencia', 'La referencia bancaria no es válida o ya fue utilizada.');
+        }
+
+        $cuenta = CuentaBancaria::where('numero_cuenta', 'SIM-SC-000001')->where('activa', true)->firstOrFail();
+
+        if ((int) $transferencia->cuenta_bancaria_id !== (int) $cuenta->id) {
+            $this->error('transferencia_referencia', 'La referencia no corresponde a nuestra cuenta bancaria.');
+        }
+
+        if (!in_array($transferencia->concepto, ['Referencia de demostración para clientes', 'Transferencia de cliente #' . $user_id], true)) {
+            $this->error('transferencia_referencia', 'La referencia no está disponible para este cliente.');
+        }
+
+        if ($this->aCentavos($transferencia->monto) < $this->aCentavos($monto)) {
+            $this->error('transferencia_referencia', 'El importe de la transferencia es insuficiente.');
+        }
+
+        return $transferencia;
+    }
+
+    public function referenciasDisponibles()
+    {
+        return TransferenciaBancaria::where('naturaleza', TransferenciaBancaria::INGRESO)->where('concepto', 'Referencia de demostración para clientes')->orderBy('id')->get();
+    }
+
+    //registrar ingreso por venta
+    public function registrarVenta(int $pedido_id, int $pago_id, int $user_id, string $monto, string $referencia, bool $esTransferencia): MovimientoFinanciero
+    {
+        return DB::transaction(function () use ($pedido_id, $pago_id, $user_id, $monto, $referencia, $esTransferencia) {
+            $cuenta = CuentaBancaria::where('numero_cuenta', 'SIM-SC-000001')->firstOrFail();
+            $cuenta = $this->bloquearCuenta($cuenta->id);
+            $this->validarApertura($cuenta->id);
+
+            if (MovimientoFinanciero::where('pago_id', $pago_id)->exists()) {
+                $this->error('pago', 'Este pago ya fue registrado.');
+            }
+
+            $transferencia = $esTransferencia ? $this->verificarTransferenciaVenta($referencia, $monto, $user_id, true) : null;
+
+            $movimiento = $this->registrarMovimiento($cuenta, MovimientoFinanciero::VENTA, MovimientoFinanciero::INGRESO, $monto, $user_id, $referencia, 'Cobro del pedido #' . $pedido_id);
+
+            $movimiento->update([
+                'pago_id' => $pago_id,
+                'transferencia_bancaria_id' => $transferencia?->id
+            ]);
+
+            if ($transferencia) {
+                $excedente = $this->aCentavos($transferencia->monto) - $this->aCentavos($monto);
+
+                if ($excedente > 0) {
+                    $this->registrarMovimiento($cuenta, 'EXCEDENTE_CLIENTE', MovimientoFinanciero::INGRESO, $this->aDecimal($excedente), $user_id, 'EXC-' . $referencia, 'Excedente pendiente de devolución del pedido #' . $pedido_id);
+                }
+
+                $transferencia->update(['pedido_id' => $pedido_id, 'estado' => TransferenciaBancaria::CONSUMIDA]);
+            }
+
+            return $movimiento;
+        }, 3);
+    }
+
 }

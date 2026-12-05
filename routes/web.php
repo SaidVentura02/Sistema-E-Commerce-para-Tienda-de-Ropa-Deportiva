@@ -35,6 +35,7 @@ Route::get('/productos/{id}', [ProductoController::class, 'show'])->name('produc
 
 Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('/catalogo/productos', [CatalogoController::class, 'listado'])->name('catalogo.listado');
+Route::get('/catalogo/sugerencias', [CatalogoController::class, 'sugerencias'])->name('catalogo.sugerencias');
 
 // Agregar al carrito
 Route::post('/carrito/agregar', [CarritoController::class, 'agregar'])->name('carrito.agregar');
@@ -47,7 +48,7 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Rutas protegidas para clientes autenticados (Carrito, Checkout y Facturación)
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'rol:Cliente'])->group(function () {
     Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
     Route::patch('/carrito/actualizar', [CarritoController::class, 'actualizar'])->name('carrito.actualizar');
     Route::delete('/carrito/eliminar/{varianteId}', [CarritoController::class, 'eliminar'])->name('carrito.eliminar');
@@ -55,9 +56,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/procesar', [CheckoutController::class, 'procesar'])->name('checkout.procesar');
-    Route::get('/checkout/confirmacion/{pedidoId}', [CheckoutController::class, 'confirmacion'])->name('checkout.confirmacion');
+    Route::post('/checkout/verificar-transferencia', [CheckoutController::class, 'verificarTransferencia'])->middleware('throttle:30,1')->name('checkout.verificar-transferencia');
 
-    Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->name('factura.sar');
 });
 
 // Panel de Administración
@@ -158,6 +158,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('compras/{compra}/pagar', [CompraController::class, 'pagar'])->name('compras.pagar');
     Route::post('compras/{compra}/recibir', [CompraController::class, 'recibir'])->name('compras.recibir');
     Route::get('compras/{compra}/comprobante', [CompraController::class, 'comprobante'])->name('compras.comprobante');
+    Route::get('tesoreria/referencias', [\App\Http\Controllers\Admin\TesoreriaController::class, 'referencias'])->name('tesoreria.referencias');
+
 
     Route::get('compras/{compra}', [CompraController::class, 'show'])->name('compras.show');
     Route::post('compras', [CompraController::class, 'store'])->name('compras.store');
@@ -180,6 +182,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
 Route::view('/operador/dashboard', 'operador.dashboard')
     ->middleware(['auth', 'rol:Operador'])
     ->name('operador.dashboard');
+
+
+//pedidos y facturacion
+Route::middleware(['auth', 'rol:Cliente,Administrador,Operador'])->group(function () {
+    Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'index'])->name('pedidos.index');
+    Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->name('factura.sar');
+});
+
+Route::middleware(['auth', 'rol:Administrador,Operador'])->group(function () {
+    Route::patch('/pedidos/{pedido}/estado', [\App\Http\Controllers\PedidoController::class, 'actualizarEstado'])->name('pedidos.estado');
+});
+
 
 // API de Ubicaciones
 Route::prefix('api/ubicacion')->name('api.ubicacion.')->group(function () {

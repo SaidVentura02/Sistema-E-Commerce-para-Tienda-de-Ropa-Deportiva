@@ -1,7 +1,7 @@
 @php
-    $carritoItems = collect(session('carrito', []));
+    $carritoItems = collect(app(\App\Services\CarritoService::class)->actual());
     $totalArticulos = $carritoItems->sum('cantidad');
-    $subtotalDrawer = $carritoItems->sum(fn ($item) => $item['precio'] * $item['cantidad']);
+    $subtotalDrawer = $carritoItems->sum(fn($item) => $item['precio'] * $item['cantidad']);
 @endphp
 
 <div class="offcanvas offcanvas-end carrito-drawer"
@@ -71,7 +71,7 @@
     </div>
 
     <div class="carrito-sucursales" id="drawer-sucursales">
-      <i class="bi bi-shop"></i><span>Tu compra puede dividirse en pedidos por sucursal.</span>
+      <i class="bi bi-shop"></i><span>Estás comprando en {{ app(\App\Services\SucursalService::class)->actual()->nombre }}.</span>
     </div>
   </div>
 

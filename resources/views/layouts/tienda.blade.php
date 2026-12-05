@@ -17,11 +17,11 @@
 </head>
 <body class="d-flex flex-column min-vh-100 sc-font" data-carrito-fallback-img="{{ asset('img/productos/no-disponible.jpg') }}">
     @php
-        $carritoSesion = session('carrito', []);
-        $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
         $servicioSucursal = app(\App\Services\SucursalService::class);
         $sucursalesDisponibles = $servicioSucursal->disponibles();
         $sucursalActual = $servicioSucursal->actual();
+        $carritoSesion = app(\App\Services\CarritoService::class)->actual();
+        $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
     @endphp
 
     <div class="sc-promo text-center px-2">
@@ -41,8 +41,7 @@
                     </select>
                 </form>
                 <a href="{{ route('catalogo.index') }}">catálogo</a>
-                <a href="{{ route('carrito.index') }}">pedidos y carrito</a>
-
+                <a href="{{ route('pedidos.index') }}">Mis pedidos</a>
                 @guest
                     <a href="{{ route('login') }}">iniciar sesión</a>
                 @endguest
@@ -80,6 +79,7 @@
                         <li><a class="sc-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
                         <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
                         <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
+                        <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Niños']) }}">Niños</a></li>
                         <li><a href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
                         <li><a class="sc-sale" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                         <li class="dropdown">
@@ -97,9 +97,10 @@
 
 
 
-                    <form class="sc-search d-none d-xl-flex" role="search" action="{{ route('catalogo.index') }}" method="GET">
-                        <input type="search" name="q" maxlength="100" placeholder="Buscar" aria-label="Buscar">
+                    <form class="sc-search d-none d-xl-flex position-relative" role="search" action="{{ route('catalogo.index') }}" method="GET" data-sugerencias="{{ route('catalogo.sugerencias') }}">
+                        <input type="search" name="q" maxlength="100" placeholder="Buscar" aria-label="Buscar" autocomplete="off" value="{{ request('q') }}">
                         <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+                        <div class="position-absolute top-100 start-0 w-100 bg-white border shadow-sm z-3 d-none" data-resultados-busqueda></div>
                     </form>
                 </div>
 
@@ -149,7 +150,7 @@
                     @endguest
                     <div class="d-flex gap-3">
                         <a href="{{ route('catalogo.index') }}" class="text-dark text-decoration-none">Catálogo</a>
-                        <a href="{{ route('carrito.index') }}" class="text-dark text-decoration-none">Pedidos y carrito</a>
+                        <a href="{{ route('pedidos.index') }}" class="text-dark text-decoration-none">Mis pedidos</a>
                     </div>
                 </div>
 
@@ -163,9 +164,10 @@
                     </select>
                 </form>
 
-                <form class="sc-search d-flex w-100 m-0" role="search" action="{{ route('catalogo.index') }}" method="GET">
-                    <input type="search" name="q" maxlength="100" placeholder="Buscar productos" aria-label="Buscar">
+                <form class="sc-search d-flex w-100 m-0 position-relative" role="search" action="{{ route('catalogo.index') }}" method="GET" data-sugerencias="{{ route('catalogo.sugerencias') }}">
+                    <input type="search" name="q" maxlength="100" placeholder="Buscar productos" aria-label="Buscar" autocomplete="off" value="{{ request('q') }}">
                     <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+                    <div class="position-absolute top-100 start-0 w-100 bg-white border shadow-sm z-3 d-none" data-resultados-busqueda></div>
                 </form>
             </div>
         </div>
@@ -189,6 +191,7 @@
                     <ul class="list-unstyled mb-0">
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
+                        <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Niños']) }}">Niños</a></li>
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                     </ul>
@@ -208,6 +211,7 @@
     <script src="{{ asset('assets/js/scripts.js') }}"></script>
     <script src="{{ asset('js/carrito-layout.js') }}"></script>
     <script src="{{ asset('js/navbar-smart.js') }}"></script>
+    <script src="{{ asset('js/buscador-navbar.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

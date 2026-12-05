@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const mapaCampos = {
+            empresa_envio_id: {paso: 1, el: $('empresa-envio')},
             tienda_retiro_id:         { paso: 1, el: $('store-cards-list') },
             nombre_recibe:            { paso: 1, el: $('full-name') },
             telefono:                 { paso: 1, el: $('phone') },
@@ -79,14 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
             nombre_fiscal:            { paso: 2, el: $('fiscal-name') },
             rtn_fiscal:               { paso: 2, el: $('fiscal-rtn') },
             correo_fiscal:            { paso: 2, el: $('fiscal-email') },
-            tarjeta_titular:          { paso: 3, el: $('card-holder') },
-            tarjeta_numero:           { paso: 3, el: $('card-number'), cont: $('card-number-group') },
-            tarjeta_expiracion:       { paso: 3, el: $('card-expiry') },
-            tarjeta_cvv:              { paso: 3, el: $('card-cvv') },
-            transferencia_banco:      { paso: 3, el: $('transfer-bank') },
-            transferencia_referencia: { paso: 3, el: $('transfer-reference') },
-            transferencia_titular:    { paso: 3, el: $('transfer-holder') },
-            transferencia_fecha:      { paso: 3, el: $('transfer-date') },
+            tarjeta:                  {paso: 3, el: $('card-number')},
+            transferencia_referencia: {paso: 3, el: $('transfer-reference')},
         };
 
         const claves = Object.keys(errors);
@@ -224,79 +219,112 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     }
 
+    //aqui empezaba causa sin tarjetas de prueba auuuuuuuu
+    function detectarTarjeta(numero) {
+        const n = numero.replace(/\D/g, ''), prefijo = Number(n.slice(0, 4));
+
+        if (/^4/.test(n)) return {tipo: 'VISA', longitud: 16, cvv: 3};
+        if (/^5[1-5]/.test(n) || (n.length >= 4 && prefijo >= 2221 && prefijo <= 2720)) return {tipo: 'MASTERCARD', longitud: 16, cvv: 3};
+        if (/^(34|37)/.test(n)) return {tipo: 'AMEX', longitud: 15, cvv: 4};
+
+        return null;
+    }
+
+    function validarLuhn(numero) {
+        if (!/^\d+$/.test(numero)) return false;
+
+        const suma = numero.split('').reverse().reduce((total, digito, indice) => {
+            const valor = Number(digito) * (indice % 2 === 1 ? 2 : 1);
+            return total + (valor > 9 ? valor - 9 : valor);
+        }, 0);
+
+        return suma % 10 === 0;
+    }
+
+    function actualizarTarjeta() {
+        const campo = $('card-number'), marca = $('card-brand'), estado = $('card-status');
+        const numero = campo.value.replace(/\D/g, '').slice(0, 19), tipo = detectarTarjeta(numero);
+
+        campo.value = tipo?.tipo === 'AMEX' ? [numero.slice(0, 4), numero.slice(4, 10), numero.slice(10)].filter(Boolean).join(' ') : numero.replace(/(.{4})/g, '$1 ').trim();
+        campo.classList.remove('is-valid', 'is-invalid');
+        estado.className = 'small d-block mt-1 text-muted';
+        estado.textContent = '';
+
+        const marcas = {
+            VISA: '<strong class="text-primary fst-italic">VISA</strong>',
+            MASTERCARD: '<span class="badge text-bg-danger rounded-pill">MC</span>',
+            AMEX: '<span class="badge text-bg-primary">AMEX</span>'
+        };
+
+        marca.innerHTML = tipo ? marcas[tipo.tipo] : '<i class="bi bi-credit-card"></i>';
+
+        if (!numero.length) return;
+
+        if (!tipo && numero.length >= 4) {
+            campo.classList.add('is-invalid');
+            estado.className = 'small d-block mt-1 text-danger';
+            estado.textContent = 'Tipo de tarjeta no reconocido.';
+        } else if (tipo && numero.length >= tipo.longitud) {
+            const valido = numero.length === tipo.longitud && validarLuhn(numero);
+
+            campo.classList.add(valido ? 'is-valid' : 'is-invalid');
+            estado.className = `small d-block mt-1 text-${valido ? 'success' : 'danger'}`;
+            estado.textContent = valido ? `${tipo.tipo} · Formato válido` : 'Número de tarjeta inválido.';
+        } else {
+            estado.textContent = tipo ? `${tipo.tipo} · Completa el número.` : 'Ingresa el número de tarjeta.';
+        }
+    }
+
     function validarPaso3() {
         limpiarErroresVisuales();
         let primerInvalido = null;
         const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value || 'tarjeta';
 
+        function error(campo, mensaje) {
+            marcarCampoInvalido(campo, mensaje);
+            primerInvalido = primerInvalido || campo;
+        }
+
         if (metodoPago === 'tarjeta') {
-            const titular = $('card-holder');
-            if (!titular.value.trim() || titular.value.trim().length < 3) {
-                marcarCampoInvalido(titular, 'Ingresa el nombre del titular tal como aparece en la tarjeta.');
-                primerInvalido = primerInvalido || titular;
+            const titular = $('card-holder'), campo = $('card-number'), vencimiento = $('card-expiry'), cvv = $('card-cvv');
+            const numero = campo.value.replace(/\D/g, ''), tipo = detectarTarjeta(numero);
+
+            if (titular.value.trim().length < 3) error(titular, 'Ingresa el nombre del titular.');
+
+            if (!tipo || numero.length !== tipo.longitud || !validarLuhn(numero)) {
+                error(campo, 'Ingresa un número de tarjeta válido.');
             }
 
-            const numTarjetaEl = $('card-number');
-            const numTarjeta = numTarjetaEl.value.replace(/\s+/g, '');
-            if (numTarjeta.length < 15 || numTarjeta.length > 16) {
-                marcarCampoInvalido(numTarjetaEl, 'Ingresa un número de tarjeta válido (15 o 16 dígitos).', $('card-number-group'));
-                primerInvalido = primerInvalido || numTarjetaEl;
-            }
+            const fecha = vencimiento.value.match(/^(\d{2})\/(\d{2})$/);
+            const hoy = new Date();
 
-            const expiracionEl = $('card-expiry');
-            const expVal = expiracionEl.value.trim();
-            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expVal)) {
-                marcarCampoInvalido(expiracionEl, 'Ingresa una fecha válida en formato MM/AA.');
-                primerInvalido = primerInvalido || expiracionEl;
+            if (!fecha || Number(fecha[1]) < 1 || Number(fecha[1]) > 12) {
+                error(vencimiento, 'Ingresa una fecha válida en formato MM/AA.');
             } else {
-                const [mesStr, anioStr] = expVal.split('/');
-                const mes = parseInt(mesStr, 10);
-                const anio = 2000 + parseInt(anioStr, 10);
-                const hoy = new Date();
-                const expDate = new Date(anio, mes, 0);
-                if (expDate < hoy) {
-                    marcarCampoInvalido(expiracionEl, 'La tarjeta está vencida.');
-                    primerInvalido = primerInvalido || expiracionEl;
-                }
+                const anio = 2000 + Number(fecha[2]), mes = Number(fecha[1]);
+                const limite = new Date(anio, mes, 1);
+
+                if (limite <= hoy) error(vencimiento, 'La tarjeta se encuentra vencida.');
             }
 
-            const cvvEl = $('card-cvv');
-            if (cvvEl.value.trim().length < 3) {
-                marcarCampoInvalido(cvvEl, 'Ingresa el código CVV (3 o 4 dígitos).');
-                primerInvalido = primerInvalido || cvvEl;
+            if (!tipo || !new RegExp(`^\\d{${tipo.cvv}}$`).test(cvv.value)) {
+                error(cvv, `Ingresa un código de seguridad de ${tipo?.cvv || 3} dígitos.`);
             }
         } else {
-            const banco = $('transfer-bank');
-            if (!banco.value) {
-                marcarCampoInvalido(banco, 'Selecciona el banco emisor.');
-                primerInvalido = primerInvalido || banco;
-            }
-
             const referencia = $('transfer-reference');
-            if (!referencia.value.trim() || referencia.value.trim().length < 4) {
-                marcarCampoInvalido(referencia, 'Ingresa el número de referencia o comprobante.');
-                primerInvalido = primerInvalido || referencia;
-            }
 
-            const titularCuenta = $('transfer-holder');
-            if (!titularCuenta.value.trim() || titularCuenta.value.trim().length < 3) {
-                marcarCampoInvalido(titularCuenta, 'Ingresa el titular de la cuenta origen.');
-                primerInvalido = primerInvalido || titularCuenta;
-            }
-
-            const fechaTransf = $('transfer-date');
-            if (!fechaTransf.value) {
-                marcarCampoInvalido(fechaTransf, 'Selecciona la fecha de la transferencia.');
-                primerInvalido = primerInvalido || fechaTransf;
+            if (!referencia.value.trim() || referenciaValidada !== referencia.value.trim().toUpperCase()) {
+                error(referencia, 'Ingresa una referencia bancaria válida y verificada.');
             }
         }
 
         if (primerInvalido) {
             mostrarAlerta('Revisa y corrige los campos marcados en rojo para completar el pago.');
-            primerInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            primerInvalido.scrollIntoView({behavior: 'smooth', block: 'center'});
             primerInvalido.focus();
             return false;
         }
+
         return true;
     }
 
@@ -304,13 +332,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const selectCity = $('city');
         selectCity.innerHTML = '<option value="">Seleccionar ciudad / municipio</option>';
         const lista = MUNICIPIOS_POR_DEPTO[deptoId] || [];
+
         lista.forEach(m => {
             const opt = document.createElement('option');
             opt.value = m.nombre;
             opt.textContent = m.nombre;
+            opt.dataset.id = m.id;
+
             if (seleccionado && m.nombre.toLowerCase() === seleccionado.toLowerCase()) {
                 opt.selected = true;
             }
+
             selectCity.appendChild(opt);
         });
     }
@@ -525,20 +557,157 @@ document.addEventListener('DOMContentLoaded', () => {
         e.target.value = e.target.value.replace(/\D/g, '').slice(0, 14);
     });
 
-    $('card-number').addEventListener('input', e => {
-        const digitos = e.target.value.replace(/\D/g, '').slice(0, 16);
-        e.target.value = digitos.replace(/(.{4})/g, '$1 ').trim();
-    });
+    //otro aqui
+    $('card-number').addEventListener('input', actualizarTarjeta);
 
     $('card-expiry').addEventListener('input', e => {
-        let val = e.target.value.replace(/\D/g, '').slice(0, 4);
-        if (val.length >= 3) val = val.slice(0, 2) + '/' + val.slice(2);
-        e.target.value = val;
+        const numero = e.target.value.replace(/\D/g, '').slice(0, 4);
+        e.target.value = numero.length > 2 ? numero.slice(0, 2) + '/' + numero.slice(2) : numero;
     });
 
     $('card-cvv').addEventListener('input', e => {
         e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
     });
+
+    let temporizadorReferencia, peticionReferencia, referenciaValidada = '';
+
+    $('transfer-reference').addEventListener('input', () => {
+        clearTimeout(temporizadorReferencia);
+        peticionReferencia?.abort();
+
+        const campo = $('transfer-reference'), mensaje = $('transfer-message');
+        const referencia = campo.value.trim().toUpperCase();
+
+        referenciaValidada = '';
+        campo.classList.remove('is-valid', 'is-invalid');
+        mensaje.className = 'small mt-2 d-none';
+
+        if (referencia.length < 10) return;
+
+        temporizadorReferencia = setTimeout(async () => {
+            peticionReferencia = new AbortController();
+
+            mensaje.className = 'small mt-2 text-muted';
+            mensaje.textContent = 'Verificando referencia bancaria...';
+
+            try {
+                const respuesta = await fetch(configEl.dataset.urlTransferencia, {
+                    method: 'POST',
+                    headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN},
+                    body: JSON.stringify({referencia, ...datosEntrega()}),
+                    signal: peticionReferencia.signal
+                });
+
+                const datos = await respuesta.json();
+
+                if (campo.value.trim().toUpperCase() !== referencia) return;
+
+                if (!respuesta.ok || !datos.ok) throw new Error(datos.mensaje || datos.message || 'Referencia no válida.');
+
+                referenciaValidada = referencia;
+                campo.classList.add('is-valid');
+                mensaje.className = 'small mt-2 text-success';
+                mensaje.textContent = datos.mensaje;
+            } catch (error) {
+                if (error.name === 'AbortError' || campo.value.trim().toUpperCase() !== referencia) return;
+
+                campo.classList.add('is-invalid');
+                mensaje.className = 'small mt-2 text-danger';
+                mensaje.textContent = error.message;
+            }
+        }, 500);
+    });
+
+    function sincronizarMetodoPago() {
+        const tarjeta = document.querySelector('input[name="metodo_pago"]:checked')?.value === 'tarjeta';
+
+        $('form-tarjeta').classList.toggle('d-none', !tarjeta);
+        $('form-transferencia').classList.toggle('d-none', tarjeta);
+    }
+
+    sincronizarMetodoPago();
+    window.addEventListener('pageshow', sincronizarMetodoPago);
+
+    //seleccion de empresa y calculo de entrega
+    const empresasEnvio = JSON.parse(configEl.dataset.empresasEnvio || '[]');
+    const monedaEnvio = valor => 'L ' + Number(valor).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    let claveEnvioAnterior = null;
+
+    function datosEntrega() {
+        const domicilio = document.querySelector('input[name="tipo_entrega"]:checked')?.value === 'envio';
+
+        return {
+            tipo_entrega: domicilio ? 'DOMICILIO' : 'RETIRO_TIENDA',
+            empresa_envio_id: domicilio ? $('empresa-envio').value || null : null,
+            direccion_id: domicilio ? $('direccion_id').value || null : null,
+            departamento: $('department').value,
+            ciudad: $('city').value
+        };
+    }
+
+    function actualizarEntrega() {
+        const datos = datosEntrega(), domicilio = datos.tipo_entrega === 'DOMICILIO';
+        const selector = $('empresa-envio'), seleccion = selector.value;
+        const municipioDestino = $('city').selectedOptions[0]?.dataset.id || '';
+        const municipioOrigen = configEl.dataset.municipioOrigen || '';
+        const ubicacionValida = Boolean(municipioDestino && municipioOrigen);
+        const mismaCiudad = ubicacionValida && String(municipioDestino) === String(municipioOrigen);
+        const tipo = mismaCiudad ? 'LOCAL' : 'NACIONAL';
+        const costo = domicilio && ubicacionValida ? (mismaCiudad ? 80 : 150) : 0;
+        const total = Math.round((Number(configEl.dataset.totalProductos) + costo) * 100) / 100;
+
+        $('selector-empresa-envio').classList.toggle('d-none', !domicilio);
+        selector.replaceChildren(new Option('Seleccionar empresa', ''));
+
+        if (domicilio && ubicacionValida) {
+            empresasEnvio.filter(e => e.tipo === tipo).forEach(e => selector.add(new Option(e.nombre, e.id)));
+            selector.value = seleccion;
+            if (!selector.value) selector.selectedIndex = 0;
+        }
+
+        selector.disabled = !domicilio || !ubicacionValida;
+
+        const descripcion = !domicilio ? 'Retiro gratuito en sucursal' : !ubicacionValida ? 'Pendiente de seleccionar ubicación' : mismaCiudad ? 'Entrega local' : 'Entrega nacional';
+
+        $('tipo-envio-texto').textContent = descripcion;
+        $('resumen-modalidad-envio').textContent = descripcion;
+        $('importe-envio').textContent = monedaEnvio(costo);
+        $('resumen-costo-envio').textContent = domicilio && !ubicacionValida ? 'Por calcular' : monedaEnvio(costo);
+        $('isv-con-envio').textContent = monedaEnvio(Number(configEl.dataset.isvProductos));
+
+        document.querySelectorAll('[data-total-con-envio]').forEach(el => el.textContent = monedaEnvio(total));
+
+        const clave = JSON.stringify(datosEntrega());
+
+        if (claveEnvioAnterior !== clave) {
+            referenciaValidada = '';
+            clearTimeout(temporizadorReferencia);
+            peticionReferencia?.abort();
+            $('transfer-reference').classList.remove('is-valid', 'is-invalid');
+            $('transfer-message').classList.add('d-none');
+
+            if (claveEnvioAnterior !== null && $('transfer-reference').value.trim()) {
+                $('transfer-reference').dispatchEvent(new Event('input'));
+            }
+        }
+
+        claveEnvioAnterior = clave;
+    }
+
+    ['department', 'city'].forEach(id => $(id).addEventListener('change', () => {
+        $('direccion_id').value = '';
+        actualizarEntrega();
+    }));
+
+    $('empresa-envio').addEventListener('change', actualizarEntrega);
+
+    document.querySelectorAll('input[name="tipo_entrega"]').forEach(r => r.addEventListener('change', actualizarEntrega));
+
+    $('btn-confirmar-ubicacion').addEventListener('click', actualizarEntrega);
+    $('saved-addresses-list').addEventListener('click', actualizarEntrega);
+    window.addEventListener('pageshow', actualizarEntrega);
+
+    actualizarEntrega();
 
     const titulosPaso = {
         1: ['¿Cómo quieres recibir tu compra?', 'Escoge una dirección guardada o marca tu punto exacto en el mapa.'],
@@ -555,13 +724,22 @@ document.addEventListener('DOMContentLoaded', () => {
         $('step-title').textContent = titulosPaso[p][0];
         $('step-intro').textContent = titulosPaso[p][1];
         $('prev-btn').classList.toggle('d-none', p === 1);
-        $('next-btn').innerHTML = p === 3 ? 'Confirmar y generar factura <i class="bi bi-check2-circle"></i>' : 'Continuar <i class="bi bi-arrow-right"></i>';
+        $('next-btn').innerHTML = p === 3 ? 'Confirmar pago <i class="bi bi-check2-circle ms-2"></i>' : 'Continuar <i class="bi bi-arrow-right ms-2"></i>';
     }
 
     $('prev-btn').onclick = () => { if (pasoActual > 1) irPaso(pasoActual - 1); };
     $('next-btn').onclick = async () => {
         if (pasoActual === 1) {
+            actualizarEntrega();
             if (!validarPaso1()) return;
+
+            if (datosEntrega().tipo_entrega === 'DOMICILIO' && !$('empresa-envio').value) {
+                marcarCampoInvalido($('empresa-envio'), 'Selecciona una empresa de entrega.');
+                $('empresa-envio').scrollIntoView({behavior: 'smooth', block: 'center'});
+                $('empresa-envio').focus();
+                return;
+            }
+
             return irPaso(2);
         }
 
@@ -580,6 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const payload = {
             tipo_entrega:     tipoEntrega,
+            empresa_envio_id: tipoEntrega === 'DOMICILIO' ? $('empresa-envio').value : null,
             tienda_retiro_id: tipoEntrega === 'RETIRO_TIENDA' ? tiendaRetiroId : null,
             direccion_id:     $('direccion_id').value || null,
             nombre_recibe:    $('full-name').value.trim(),
@@ -594,14 +773,8 @@ document.addEventListener('DOMContentLoaded', () => {
             rtn_fiscal:       $('fiscal-rtn').value.trim(),
             correo_fiscal:    $('fiscal-email').value.trim(),
             metodo_pago:      metodoPago,
-            tarjeta_titular:       metodoPago === 'tarjeta' ? $('card-holder').value.trim() : null,
-            tarjeta_numero:        metodoPago === 'tarjeta' ? $('card-number').value.replace(/\s+/g, '') : null,
-            tarjeta_expiracion:    metodoPago === 'tarjeta' ? $('card-expiry').value.trim() : null,
-            tarjeta_cvv:           metodoPago === 'tarjeta' ? $('card-cvv').value.trim() : null,
-            transferencia_banco:      metodoPago === 'transferencia' ? $('transfer-bank').value : null,
+            tarjeta:          metodoPago === 'tarjeta' ? detectarTarjeta($('card-number').value)?.tipo : null,
             transferencia_referencia: metodoPago === 'transferencia' ? $('transfer-reference').value.trim() : null,
-            transferencia_titular:    metodoPago === 'transferencia' ? $('transfer-holder').value.trim() : null,
-            transferencia_fecha:      metodoPago === 'transferencia' ? $('transfer-date').value : null,
         };
 
         $('next-btn').disabled = true;
@@ -622,7 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mostrarAlerta('Error de conexión al procesar la compra.');
         } finally {
             $('next-btn').disabled = false;
-            $('next-btn').innerHTML = 'Confirmar y generar factura <i class="bi bi-check2-circle"></i>';
+            $('next-btn').innerHTML = 'Confirmar pago <i class="bi bi-check2-circle ms-2"></i>';
         }
     };
 });

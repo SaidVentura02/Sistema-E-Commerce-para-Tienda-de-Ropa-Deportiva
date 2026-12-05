@@ -28,7 +28,7 @@
             </div>
             <h1 class="sc-cart-title mb-1">TU CARRITO</h1>
             <p class="mb-0" style="font-size: 15px;">
-                TOTAL ({{ $resumen['unidades'] }} artículos) <strong>L {{ number_format($resumen['total'], 2) }}</strong>
+                TOTAL (<span id="cart-total-unidades">{{ $resumen['unidades'] }}</span> artículos) <strong id="cart-total-superior">L {{ number_format($resumen['total'], 2) }}</strong>
             </p>
         </div>
 
@@ -77,10 +77,10 @@
                                     </div>
                                     <div class="text-end">
                                         @if ($tieneOferta)
-                                            <strong class="fs-6 d-block" style="color: #e32b2b;">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
-                                            <small class="text-decoration-line-through text-muted">L {{ number_format($item['precio_original'] * $item['cantidad'], 2) }}</small>
+                                            <strong class="fs-6 d-block cart-item-total" style="color: #e32b2b;">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                            <small class="text-decoration-line-through text-muted cart-item-original">L {{ number_format($item['precio_original'] * $item['cantidad'], 2) }}</small>
                                         @else
-                                            <strong class="fs-6">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                            <strong class="fs-6 cart-item-total">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
                                         @endif
                                     </div>
                                 </div>
@@ -138,12 +138,12 @@
                 <h2 class="sc-summary-heading mb-4">RESUMEN DEL PEDIDO</h2>
 
                 <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
-                    <span>{{ $resumen['unidades'] }} artículos</span>
-                    <span>L {{ number_format($resumen['subtotal'], 2) }}</span>
+                    <span><span id="cart-resumen-unidades">{{ $resumen['unidades'] }}</span> artículos</span>
+                    <span id="cart-resumen-subtotal">L {{ number_format($resumen['subtotal'], 2) }}</span>
                 </div>
                 <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
                     <span>ISV (15%)</span>
-                    <span>L {{ number_format($resumen['isv'], 2) }}</span>
+                    <span id="cart-resumen-isv">L {{ number_format($resumen['isv'], 2) }}</span>
                 </div>
                 <div class="d-flex justify-content-between mb-3" style="font-size: 15px;">
                     <span>Envío</span>
@@ -154,7 +154,7 @@
 
                 <div class="d-flex justify-content-between align-items-baseline mb-4">
                     <span class="fw-bold text-uppercase">Total</span>
-                    <strong class="fs-4">L {{ number_format($resumen['total'], 2) }}</strong>
+                    <strong class="fs-4" id="cart-resumen-total">L {{ number_format($resumen['total'], 2) }}</strong>
                 </div>
 
                 @if (count($carrito) > 0)

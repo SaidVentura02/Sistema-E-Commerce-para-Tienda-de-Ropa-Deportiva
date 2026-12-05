@@ -84,6 +84,7 @@ document.addEventListener('click', async (e) => {
         const data = await resp.json();
         if (resp.ok && data.ok) {
             window.sincronizarCarritoUI(data.carrito, data.resumen);
+            document.dispatchEvent(new CustomEvent('carrito:actualizado', {detail: data}));
         }
     } catch (_) {}
 });

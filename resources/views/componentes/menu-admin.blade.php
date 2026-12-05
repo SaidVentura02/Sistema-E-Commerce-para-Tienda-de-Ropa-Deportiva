@@ -27,7 +27,7 @@
     <i class="bi bi-truck"></i>Proveedores</a>
 <a class="sidebar-link {{ request()->routeIs('admin.productos.*') ? 'active' : '' }}" href="{{ route('admin.productos.index') }}">
     <i class="bi bi-box-seam"></i>Productos</a>
-<a class="sidebar-link" href="{{ route('admin.dashboard')}}#pedidos">
+<a class="sidebar-link {{ request()->routeIs('pedidos.*') ? 'active' : '' }}" href="{{ route('pedidos.index') }}">
     <i class="bi bi-bag-check"></i>Pedidos</a>
 <a class="sidebar-link {{ request()->routeIs('admin.inventarios.*') ? 'active' : '' }}" href="{{ route('admin.inventarios.index') }}">
     <i class="bi bi-boxes"></i>Inventario</a>
@@ -45,5 +45,6 @@
 @elseif(Auth::user()->role?->nombre === 'Operador')
     <a class="sidebar-link {{ request()->routeIs('operador.dashboard') ? 'active' : '' }}" href="{{ route('operador.dashboard') }}">
         <i class="bi bi-grid-1x2-fill"></i>Resumen general</a>
-
+    <a class="sidebar-link {{ request()->routeIs('pedidos.*') ? 'active' : '' }}" href="{{ route('pedidos.index') }}">
+        <i class="bi bi-bag-check"></i>Pedidos</a>
 @endif

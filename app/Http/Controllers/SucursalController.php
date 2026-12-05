@@ -8,10 +8,10 @@ use Illuminate\Http\Request;
 
 class SucursalController extends Controller
 {
-     public function seleccionar(Request $request, SucursalService $sucursales)
+    public function seleccionar(Request $request, SucursalService $sucursales)
     {
         $request->validate([
-            'tienda_id' => 'required|integer|exists:tiendas,id',
+            'tienda_id' => 'required|integer|exists:tiendas,id'
         ]);
 
         $tienda = Tienda::whereKey($request->tienda_id)->where('activa', true)->first();
@@ -20,17 +20,26 @@ class SucursalController extends Controller
             return back()->withErrors(['tienda_id' => 'La sucursal seleccionada no está disponible.']);
         }
 
-        $actual = $sucursales->id();
+        session(['tienda_id' => $tienda->id]);
+        session()->forget(['carrito', 'carritos_sucursales']);
 
-        if ($actual !== (int) $tienda->id) {
-            $carritos = session('carritos_sucursales', []);
-            $carritos[$actual] = session('carrito', []);
+        $anterior = url()->previous();
+        $ruta = parse_url($anterior, PHP_URL_PATH);
+        $consulta = [];
 
-            session([
-                'tienda_id' => $tienda->id,
-                'carritos_sucursales' => $carritos,
-                'carrito' => $carritos[$tienda->id] ?? [],
-            ]);
+        if ($ruta === '/catalogo') {
+            parse_str(parse_url($anterior, PHP_URL_QUERY) ?? '', $consulta);
+            unset($consulta['page']);
+
+            return redirect()->route('catalogo.index', $consulta);
+        }
+
+        if (in_array($ruta, ['/carrito', '/checkout'], true) && auth()->check() && auth()->user()->role?->nombre === 'Cliente') {
+            return redirect()->route('carrito.index');
+        }
+
+        if (str_starts_with($ruta ?? '', '/productos/')) {
+            return redirect()->route('catalogo.index');
         }
 
         return redirect()->route('inicio');

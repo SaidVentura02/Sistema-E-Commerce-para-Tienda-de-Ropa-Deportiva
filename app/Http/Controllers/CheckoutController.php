@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Api\UbicacionApiController;
+use App\Services\CarritoService;
+use App\Services\FinancieroService;
+use App\Services\EntregaService;
 use App\Models\VarianteProducto;
 use App\Services\InventarioService;
 use App\Services\SucursalService;
@@ -19,7 +22,7 @@ class CheckoutController extends Controller
 {
     public function index()
     {
-        $carrito = session('carrito', []);
+        $carrito = app(CarritoService::class)->actual();
         if (empty($carrito)) {
             return redirect()->route('carrito.index')
                 ->with('error', 'Tu carrito está vacío. Agrega productos antes de finalizar compra.');
@@ -56,7 +59,6 @@ class CheckoutController extends Controller
             ->first();
 
         $departamentos = DB::table('departamentos')
-            ->whereIn('nombre', ['Francisco Morazán', 'Cortés', 'Atlántida', 'Comayagua'])
             ->orderBy('nombre')
             ->get(['id', 'nombre']);
 
@@ -79,12 +81,15 @@ class CheckoutController extends Controller
                 't.direccion',
                 't.telefono',
                 't.correo',
+                't.municipio_id',
                 'm.nombre as municipio_nombre',
                 'd.nombre as departamento_nombre'
             )
             ->get();
 
         $tiendasIdsCarrito = $gruposPorTienda->keys()->map(fn ($id) => (int) $id)->all();
+
+        $empresasEnvio = app(EntregaService::class)->empresas();
 
         return view('tienda.checkout', compact(
             'carrito',
@@ -102,13 +107,14 @@ class CheckoutController extends Controller
             'departamentos',
             'municipiosPorDepto',
             'tiendas',
-            'tiendasIdsCarrito'
+            'tiendasIdsCarrito',
+            'empresasEnvio'
         ));
     }
 
     public function procesar(Request $request)
     {
-        $carrito = session('carrito', []);
+        $carrito = app(CarritoService::class)->actual();
         if (empty($carrito)) {
             return response()->json([
                 'ok'      => false,
@@ -121,6 +127,7 @@ class CheckoutController extends Controller
         try {
             $data = $request->validate([
                 'tipo_entrega'     => 'required|in:DOMICILIO,RETIRO_TIENDA',
+                'empresa_envio_id' => 'required_if:tipo_entrega,DOMICILIO|nullable|integer|exists:empresas_envio,id',
                 'tienda_retiro_id' => 'required_if:tipo_entrega,RETIRO_TIENDA|nullable|integer|in:' . $sucursalId,
                 'direccion_id'     => 'nullable|integer',
                 'nombre_recibe'    => 'required_if:tipo_entrega,DOMICILIO|nullable|string|max:150',
@@ -128,21 +135,15 @@ class CheckoutController extends Controller
                 'departamento'     => 'required_if:tipo_entrega,DOMICILIO|nullable|string|max:100',
                 'ciudad'           => 'required_if:tipo_entrega,DOMICILIO|nullable|string|max:100',
                 'direccion_exacta' => 'required_if:tipo_entrega,DOMICILIO|nullable|string|max:255',
-                'latitud'          => 'nullable|numeric',
-                'longitud'         => 'nullable|numeric',
+                'latitud' => 'required_if:tipo_entrega,DOMICILIO|nullable|numeric|between:-90,90',
+                'longitud' => 'required_if:tipo_entrega,DOMICILIO|nullable|numeric|between:-180,180',
                 'es_principal'     => 'nullable|boolean',
                 'nombre_fiscal'    => 'required|string|max:150',
                 'rtn_fiscal'       => 'nullable|string|max:20',
                 'correo_fiscal'    => 'required|email|max:150',
-                'metodo_pago'      => 'required|in:tarjeta,transferencia',
-                'tarjeta_titular'       => 'required_if:metodo_pago,tarjeta|nullable|string|max:100',
-                'tarjeta_numero'        => 'required_if:metodo_pago,tarjeta|nullable|string|max:20',
-                'tarjeta_expiracion'    => 'required_if:metodo_pago,tarjeta|nullable|string|max:7',
-                'tarjeta_cvv'           => 'required_if:metodo_pago,tarjeta|nullable|string|max:4',
-                'transferencia_banco'      => 'required_if:metodo_pago,transferencia|nullable|string|max:100',
+                'metodo_pago' => 'required|in:tarjeta,transferencia',
+                'tarjeta' => 'required_if:metodo_pago,tarjeta|nullable|in:VISA,MASTERCARD,AMEX',
                 'transferencia_referencia' => 'required_if:metodo_pago,transferencia|nullable|string|max:50',
-                'transferencia_titular'    => 'required_if:metodo_pago,transferencia|nullable|string|max:120',
-                'transferencia_fecha'      => 'required_if:metodo_pago,transferencia|nullable|date',
             ], [
                 'tienda_retiro_id.required_if' => 'Debes seleccionar una sucursal para retirar tu pedido.',
                 'tienda_retiro_id.in'          => 'La sucursal de retiro debe coincidir con la sucursal seleccionada.',
@@ -195,9 +196,35 @@ class CheckoutController extends Controller
 
         try {
             $primerFacturaId = DB::transaction(function () use ($items, $data, $userId, $descuentoRegla, $sucursalId) {
+
+            $servicioCarrito = app(CarritoService::class);
+            $servicioCarrito->bloquearUsuario($userId);
+
+            $contenidoActual = $servicioCarrito->contenido($userId, $sucursalId);
+
+            if ($contenidoActual !== $items->all()) {
+                throw ValidationException::withMessages(['carrito' => 'El contenido o las existencias de tu carrito cambiaron. Regresa al carrito antes de continuar.']);
+            }
+
+            foreach ($contenidoActual as $item) {
+                $servicioCarrito->validarExistencias($sucursalId, $item['variante_id'], $item['cantidad']);
+            }
+
+                $descuentoRegla = $this->calcularTotalesConDescuentos($items, $userId)['descuento_regla'];
+
+                $servicioEntrega = app(EntregaService::class);
+                $entrega = $servicioEntrega->cotizar($sucursalId, $data, $userId);
+
                 $direccionId = null;
+
                 if ($data['tipo_entrega'] === 'DOMICILIO') {
                     $direccionId = app(UbicacionApiController::class)->registrarDireccion($userId, $data);
+
+                    $municipioReal = DB::table('direcciones')->where('id', $direccionId)->where('user_id', $userId)->value('municipio_id');
+
+                    if ((int) $municipioReal !== (int) $entrega['municipio_id']) {
+                        throw ValidationException::withMessages(['ciudad' => 'La dirección registrada no coincide con el municipio de entrega.']);
+                    }
                 }
 
                 $tasaImpuestoId = $this->resolverTasaImpuestoId();
@@ -215,9 +242,9 @@ class CheckoutController extends Controller
                         : 0.0;
 
                     $baseGravadaTienda = max(0, round($subNetoTienda - $descClienteTienda, 2));
-                    $isvTienda = round($baseGravadaTienda * 0.15, 2);
+                    $isvTienda = round($baseGravadaTienda * 0.15, 2) + $entrega['isv'];
                     // Cumple chk_facturas_total: total = subtotal - descuentos + isv
-                    $totalTienda = round($subNetoTienda - $descClienteTienda + $isvTienda, 2);
+                    $totalTienda = round($subNetoTienda + $entrega['base'] - $descClienteTienda + $isvTienda, 2);
 
                     $pedidoId = DB::table('pedidos')->insertGetId([
                         'user_id'       => $userId,
@@ -226,7 +253,7 @@ class CheckoutController extends Controller
                         'numero_pedido' => 'SC-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
                         'tipo_entrega'  => $data['tipo_entrega'],
                         'estado'        => 'CONFIRMADO',
-                        'costo_envio'   => 0,
+                        'costo_envio' => $entrega['costo'],
                         'fecha_pedido'  => now(),
                         'created_at'    => now(),
                         'updated_at'    => now(),
@@ -266,7 +293,7 @@ class CheckoutController extends Controller
                         'rtn_cliente'      => !empty($data['rtn_fiscal']) ? $data['rtn_fiscal'] : 'CF',
                         'nombre_cliente'   => $data['nombre_fiscal'],
                         'tasa_impuesto_id' => $tasaImpuestoId,
-                        'subtotal'         => $subNetoTienda,
+                        'subtotal'         => round($subNetoTienda + $entrega['base'], 2),
                         'descuentos'       => $descClienteTienda,
                         'isv'              => $isvTienda,
                         'total'            => $totalTienda,
@@ -331,33 +358,47 @@ class CheckoutController extends Controller
 
                     }
 
-                    if ($data['metodo_pago'] === 'tarjeta') {
-                        $ultimos4 = substr(preg_replace('/\D/', '', (string) $data['tarjeta_numero']), -4);
-                        $referenciaPago = 'TARJ-****' . $ultimos4 . '-' . strtoupper(Str::random(5));
-                    } else {
-                        $banco = trim((string) $data['transferencia_banco']);
-                        $ref = trim((string) $data['transferencia_referencia']);
-                        $referenciaPago = "TRF [{$banco}] #{$ref}";
-                    }
+                        if ($entrega['empresa_id']) {
+                            $servicioEntrega->registrar($pedidoId, $entrega['empresa_id']);
 
-                    DB::table('pagos')->insert([
-                        'pedido_id'      => $pedidoId,
+                            DB::table('factura_detalles')->insert([
+                                'factura_id' => $facturaId,
+                                'variante_id' => null,
+                                'descripcion' => 'Servicio de entrega a domicilio',
+                                'cantidad' => 1,
+                                'precio_unitario' => $entrega['base'],
+                                'descuento' => 0,
+                                'created_at' => now(),
+                                'updated_at' => now()
+                            ]);
+                        }
+
+                    $esTransferencia = $data['metodo_pago'] === 'transferencia';
+
+                    $referenciaPago = $esTransferencia
+                        ? strtoupper(trim($data['transferencia_referencia']))
+                        : 'TC-' . strtoupper(Str::random(20));
+
+                    $pagoId = DB::table('pagos')->insertGetId([
+                        'pedido_id' => $pedidoId,
                         'metodo_pago_id' => $metodoPagoId,
-                        'monto'          => $totalTienda,
-                        'estado'         => 'COMPLETADO',
-                        'referencia'     => $referenciaPago,
-                        'fecha_pago'     => now(),
-                        'created_at'     => now(),
-                        'updated_at'     => now(),
+                        'monto' => $totalTienda,
+                        'estado' => 'COMPLETADO',
+                        'referencia' => $referenciaPago,
+                        'fecha_pago' => now(),
+                        'created_at' => now(),
+                        'updated_at' => now()
                     ]);
+
+                    app(FinancieroService::class)->registrarVenta($pedidoId, $pagoId, $userId, number_format($totalTienda, 2, '.', ''), $referenciaPago, $esTransferencia);
 
                     $facturasCreadas[] = $facturaId;
                 }
 
+                $servicioCarrito->vaciar($userId, $sucursalId);
+
                 return $facturasCreadas[0];
             });
-
-            session()->forget('carrito');
 
             return response()->json([
                 'ok'           => true,
@@ -375,6 +416,49 @@ class CheckoutController extends Controller
             return response()->json(['ok' => false, 'mensaje' => 'No se pudo completar la compra. Verifica tu carrito e inténtalo nuevamente.'], 422);
         }
     }
+
+    public function verificarTransferencia(Request $request)
+    {
+        $datos = $request->validate([
+            'referencia' => 'required|string|max:50',
+            'tipo_entrega' => 'required|in:DOMICILIO,RETIRO_TIENDA',
+            'empresa_envio_id' => 'nullable|integer',
+            'direccion_id' => 'nullable|integer',
+            'departamento' => 'nullable|string|max:100',
+            'ciudad' => 'nullable|string|max:100'
+        ]);
+        $carrito = app(CarritoService::class)->actual();
+
+        if (empty($carrito)) {
+            throw ValidationException::withMessages(['carrito' => 'El carrito está vacío.']);
+        }
+
+        $calculo = $this->calcularTotalesConDescuentos(collect($carrito), Auth::id());
+        $entrega = app(EntregaService::class)->cotizar(app(SucursalService::class)->id(), $datos, Auth::id());
+        $monto = number_format($calculo['total'] + $entrega['costo'], 2, '.', '');
+
+        try {
+            $transferencia = app(FinancieroService::class)->verificarTransferenciaVenta($datos['referencia'], $monto, Auth::id());
+            $excedente = round((float) $transferencia->monto - (float) $monto, 2);
+            $mensaje = 'Referencia bancaria verificada. Importe: L ' . number_format((float) $transferencia->monto, 2);
+
+            if ($excedente > 0) $mensaje .= '. Excedente pendiente de devolución: L ' . number_format($excedente, 2);
+
+            return response()->json([
+                'ok' => true,
+                'monto' => $transferencia->monto,
+                'excedente' => $excedente,
+                'mensaje' => $mensaje
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'ok' => false,
+                'mensaje' => collect($e->errors())->flatten()->first()
+            ], 422);
+        }
+    }
+
+
 
     /**
      * Calcula subtotales y evalúa los 3 tipos de descuentos de la BD:

@@ -28,6 +28,11 @@
         data-api-reverse="{{ route('api.ubicacion.reverse') }}"
         data-api-direcciones="{{ route('api.ubicacion.direcciones.index') }}"
         data-url-procesar="{{ route('checkout.procesar') }}"
+        data-url-transferencia="{{ route('checkout.verificar-transferencia') }}"
+        data-empresas-envio='@json($empresasEnvio)'
+        data-municipio-origen="{{ $tiendas->first()?->municipio_id }}"
+        data-total-productos="{{ $total }}"
+        data-isv-productos="{{ $isv }}"
         data-csrf="{{ csrf_token() }}"
         data-municipios='@json($municipiosPorDepto)'
         data-municipio-inicial="{{ $direccionPrincipal->municipio_nombre ?? '' }}"
@@ -182,6 +187,21 @@
                 </div>
               </div>
 
+              <div id="selector-empresa-envio" class="border p-3 mb-4 d-none">
+                  <h6 class="fw-bold text-uppercase mb-3"><i class="bi bi-truck me-2"></i>Empresa de entrega</h6>
+                  <div class="alert alert-light border small mb-3" id="tipo-envio-texto"></div>
+                  <label for="empresa-envio" class="form-label">Seleccionar transportista *</label>
+                  <select id="empresa-envio" class="form-select">
+                      <option value="">Seleccionar empresa</option>
+                  </select>
+                  <div class="d-flex justify-content-between mt-3 pt-3 border-top">
+                      <span>Cargo de entrega</span>
+                      <strong id="importe-envio">L 0.00</strong>
+                  </div>
+                  <small class="text-muted d-block mt-2">El número de guía estará disponible al confirmar tu pedido.</small>
+              </div>
+
+
               {{-- SELECTOR INTERACTIVO DE SUCURSALES PARA RETIRO EN TIENDA --}}
               <div id="pickup-message" class="d-none">
                 <div class="alert rounded-0 border-0 mb-3" style="background: #eceff1; color: #000; font-size: 13px;">
@@ -324,87 +344,58 @@
 
               {{-- FORMULARIO DE TARJETA --}}
               <div id="form-tarjeta" class="border p-3 p-md-4" style="background: #fafafa;">
-                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-                  <span class="small fw-bold text-uppercase" style="letter-spacing: 0.08em;">
-                    <i class="bi bi-shield-lock-fill me-1"></i> Datos de la tarjeta
-                  </span>
-                  <span class="small text-muted fw-bold">VISA · MASTERCARD</span>
-                </div>
-
-                <div class="row g-3">
-                  <div class="col-12">
-                    <label class="form-label" for="card-holder">Nombre del titular en la tarjeta *</label>
-                    <input type="text" class="form-control text-uppercase" id="card-holder"
-                           placeholder="COMO APARECE EN LA TARJETA" maxlength="100"
-                           value="{{ strtoupper($usuario->name ?? '') }}">
+                  <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                      <span class="small fw-bold text-uppercase"><i class="bi bi-shield-lock-fill me-1"></i> Tarjeta bancaria</span>
+                      <span class="small text-muted fw-bold">VISA · MC · AMEX</span>
                   </div>
-                  <div class="col-12">
-                    <label class="form-label" for="card-number">Número de tarjeta *</label>
-                    <div class="input-group" id="card-number-group">
-                      <span class="input-group-text rounded-0 bg-white"><i class="bi bi-credit-card"></i></span>
-                      <input type="text" class="form-control" id="card-number"
-                             placeholder="0000 0000 0000 0000" inputmode="numeric" maxlength="19" autocomplete="cc-number">
-                    </div>
+                  <div class="row g-3">
+                      <div class="col-12">
+                          <label for="card-holder" class="form-label">Titular de la tarjeta</label>
+                          <input type="text" class="form-control text-uppercase" id="card-holder" value="{{ $usuario->name }}" autocomplete="cc-name" maxlength="100">
+                      </div>
+                      <div class="col-12">
+                          <label for="card-number" class="form-label">Número de tarjeta *</label>
+                          <div class="input-group" id="card-number-group">
+                              <input type="text" class="form-control" id="card-number" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="0000 0000 0000 0000">
+                              <span class="input-group-text bg-white" id="card-brand"><i class="bi bi-credit-card"></i></span>
+                          </div>
+                          <small id="card-status" class="d-block mt-1 text-muted"></small>
+                      </div>
+                      <div class="col-7">
+                          <label for="card-expiry" class="form-label">Vencimiento *</label>
+                          <input type="text" class="form-control" id="card-expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5">
+                      </div>
+                      <div class="col-5">
+                          <label for="card-cvv" class="form-label">CVV *</label>
+                          <input type="password" class="form-control" id="card-cvv" inputmode="numeric" autocomplete="off" placeholder="•••" maxlength="4">
+                      </div>
+                      <div class="col-12">
+                          <div class="border bg-white p-3 d-flex justify-content-between align-items-center">
+                              <span>Total a pagar</span>
+                              <strong class="fs-5"><span data-total-con-envio>L {{ number_format($total, 2) }}</span></strong>
+                          </div>
+                      </div>
                   </div>
-                  <div class="col-6">
-                    <label class="form-label" for="card-expiry">Fecha de expiración (MM/AA) *</label>
-                    <input type="text" class="form-control" id="card-expiry"
-                           placeholder="MM/AA" inputmode="numeric" maxlength="5" autocomplete="cc-exp">
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label" for="card-cvv">Código de seguridad (CVV) *</label>
-                    <input type="password" class="form-control" id="card-cvv"
-                           placeholder="123" inputmode="numeric" maxlength="4" autocomplete="cc-csc">
-                  </div>
-                </div>
+                  <small class="text-muted d-block mt-3">Entorno de demostración. Utiliza exclusivamente datos de prueba.</small>
               </div>
 
-              {{-- FORMULARIO DE TRANSFERENCIA BANCARIA --}}
               <div id="form-transferencia" class="border p-3 p-md-4 d-none" style="background: #fafafa;">
-                <div class="border-bottom pb-2 mb-3">
-                  <span class="small fw-bold text-uppercase" style="letter-spacing: 0.08em;">
-                    <i class="bi bi-bank2 me-1"></i> Datos de la transferencia bancaria
-                  </span>
-                </div>
-
-                <div class="alert rounded-0 border mb-3" style="background: #eceff1; color: #000; font-size: 13px;">
-                  <strong class="text-uppercase d-block mb-1">Cuentas oficiales Sport Center Honduras S.A.:</strong>
-                  <div>• <strong>BAC Credomatic (Lempiras):</strong> 741-892341-0</div>
-                  <div>• <strong>Banco Atlántida (Lempiras):</strong> 1100-452189-3</div>
-                  <div class="mt-1 text-muted">Transfiere el monto exacto de <strong>L {{ number_format($total, 2) }}</strong> e ingresa los datos de tu comprobante abajo.</div>
-                </div>
-
-                <div class="row g-3">
-                  <div class="col-md-6">
-                    <label class="form-label" for="transfer-bank">Banco emisor (desde donde transfieres) *</label>
-                    <select class="form-select" id="transfer-bank">
-                      <option value="">Selecciona tu banco</option>
-                      <option value="BAC Credomatic">BAC Credomatic</option>
-                      <option value="Banco Atlántida">Banco Atlántida</option>
-                      <option value="Banco Ficohsa">Banco Ficohsa</option>
-                      <option value="Banpaís">Banpaís</option>
-                      <option value="Banco de Occidente">Banco de Occidente</option>
-                      <option value="Davivienda">Davivienda</option>
-                      <option value="Otro banco">Otro banco</option>
-                    </select>
+                  <div class="border-bottom pb-2 mb-3">
+                      <span class="small fw-bold text-uppercase"><i class="bi bi-bank2 me-1"></i> Transferencia bancaria</span>
                   </div>
-                  <div class="col-md-6">
-                    <label class="form-label" for="transfer-reference">Número de referencia / comprobante *</label>
-                    <input type="text" class="form-control" id="transfer-reference"
-                           placeholder="Ej. TRF-98451203" maxlength="50">
+                  <div class="border bg-white p-3 mb-3">
+                      <strong>Sport Center Honduras</strong>
+                      <div class="small text-muted">Banco Comercial · Cuenta empresarial</div>
+                      <hr>
+                      <div class="d-flex justify-content-between">
+                          <span>Importe requerido</span>
+                          <strong><span data-total-con-envio>L {{ number_format($total, 2) }}</span></strong>
+                      </div>
                   </div>
-                  <div class="col-md-6">
-                    <label class="form-label" for="transfer-holder">Titular de la cuenta origen *</label>
-                    <input type="text" class="form-control" id="transfer-holder"
-                           placeholder="Nombre del titular que transfiere" maxlength="120"
-                           value="{{ $usuario->name ?? '' }}">
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label" for="transfer-date">Fecha de la transferencia *</label>
-                    <input type="date" class="form-control" id="transfer-date"
-                           value="{{ now()->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}">
-                  </div>
-                </div>
+                  <label class="form-label" for="transfer-reference">Referencia bancaria *</label>
+                  <input type="text" class="form-control text-uppercase" id="transfer-reference" placeholder="Número de referencia bancaria" maxlength="50" autocomplete="off">
+                  <div id="transfer-message" class="small mt-2 d-none" role="status"></div>
+                  <small class="text-muted d-block mt-3">Ingresa una referencia bancaria de prueba previamente registrada.</small>
               </div>
             </section>
 
@@ -479,14 +470,21 @@
               <strong>- L {{ number_format($descuento, 2) }}</strong>
             </div>
           @endif
+          <div class="d-flex justify-content-between small mb-2">
+              <span>ISV de productos (15%)</span>
+              <strong id="isv-con-envio">L {{ number_format($isv, 2) }}</strong>
+          </div>
           <div class="d-flex justify-content-between small mb-3">
-            <span>ISV (15%)</span>
-            <strong>L {{ number_format($isv, 2) }}</strong>
+              <div>
+                  <span>Cargo de entrega</span>
+                  <small class="d-block text-muted" id="resumen-modalidad-envio">Selecciona modalidad de entrega</small>
+              </div>
+              <strong id="resumen-costo-envio">L 0.00</strong>
           </div>
           <hr>
           <div class="d-flex justify-content-between align-items-baseline">
             <span class="fw-bold text-uppercase">Total a pagar</span>
-            <strong class="fs-4">L {{ number_format($total, 2) }}</strong>
+            <strong class="fs-4"><span data-total-con-envio>L {{ number_format($total, 2) }}</span></strong>
           </div>
         </div>
       </aside>

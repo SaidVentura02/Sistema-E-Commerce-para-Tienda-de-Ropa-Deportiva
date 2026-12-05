@@ -48,6 +48,11 @@
         $numeroPedido = $pedido->numero_pedido ?? null;
         $tipoEntrega = $pedido->tipo_entrega ?? null;
 
+        $envio = \Illuminate\Support\Facades\DB::table('envios as e')
+            ->join('empresas_envio as emp', 'emp.id', '=', 'e.empresa_envio_id')
+            ->where('e.pedido_id', $factura->pedido_id)
+            ->first(['e.numero_guia', 'e.estado', 'emp.nombre as empresa']);
+
         $direccionEntrega = null;
         if ($tipoEntrega === 'DOMICILIO' && !empty($pedido->direccion_id)) {
             $dirRow = \Illuminate\Support\Facades\DB::table('direcciones as dc')
@@ -225,6 +230,16 @@
                 </tbody>
             </table>
         </div>
+
+        @if($envio)
+            <div class="border border-dark p-3 mb-3">
+                <h6 class="fw-bold"><i class="bi bi-truck me-2"></i>Información de entrega</h6>
+                <div>Transportista: <strong>{{ $envio->empresa }}</strong></div>
+                <div>Número de guía interno: <strong class="font-monospace">{{ $envio->numero_guia }}</strong></div>
+                <div>Cargo de entrega con ISV: <strong>L {{ number_format($pedido->costo_envio, 2) }}</strong></div>
+            </div>
+        @endif
+
 
         {{-- Monto en letras + Resumen Tributario SAR --}}
         <div class="row g-4 align-items-start">

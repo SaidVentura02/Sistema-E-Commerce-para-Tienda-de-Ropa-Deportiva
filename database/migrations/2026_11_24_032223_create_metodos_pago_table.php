@@ -17,7 +17,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement("ALTER TABLE metodos_pago ADD CONSTRAINT chk_metodos_pago_nombre CHECK (nombre IN ('EFECTIVO','TARJETA_CREDITO','TARJETA_DEBITO'))");
+        DB::statement("ALTER TABLE metodos_pago ADD CONSTRAINT chk_metodos_pago_nombre CHECK (nombre IN ('EFECTIVO','TARJETA_CREDITO','TARJETA_DEBITO','Tarjeta de Crédito / Débito','Transferencia Bancaria'))");
     }
 
     public function down(): void

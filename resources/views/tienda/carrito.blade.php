@@ -2,123 +2,17 @@
 
 @section('titulo', 'Tu carrito | Sport Center')
 
+@push('styles')
+    <link href="{{ asset('css/carrito.css') }}" rel="stylesheet">
+@endpush
+
 @section('content')
 
-<style>
-    .sc-cart-page {
-        font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif;
-        color: #000;
-    }
-    .sc-cart-title {
-        font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
-        font-weight: 700;
-        font-size: 38px;
-        line-height: 40px;
-        letter-spacing: 3px;
-        text-transform: uppercase;
-        color: #000;
-    }
-    .sc-step-bar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-    }
-    .sc-step-bar .current {
-        background: #000;
-        color: #fff;
-        font-weight: 700;
-        padding: 4px 10px;
-    }
-    .sc-cart-item {
-        display: flex;
-        gap: 1.25rem;
-        border: 1px solid #d3d7da;
-        background: #fff;
-        padding: 1rem;
-        margin-bottom: 1rem;
-        transition: border-color 0.15s ease;
-    }
-    .sc-cart-item:hover {
-        border-color: #000;
-    }
-    .sc-cart-thumb {
-        width: 120px;
-        height: 120px;
-        background: #eceff1;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-    .sc-cart-thumb img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        padding: 0.5rem;
-    }
-    .sc-qty-mini {
-        display: inline-flex;
-        border: 1px solid #000;
-        height: 36px;
-    }
-    .sc-qty-mini button {
-        width: 36px;
-        border: 0;
-        background: #fff;
-        color: #000;
-        font-weight: 700;
-    }
-    .sc-qty-mini button:hover {
-        background: #eceff1;
-    }
-    .sc-qty-mini output {
-        width: 42px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 14px;
-    }
-    .sc-summary-box {
-        border: 1px solid #d3d7da;
-        background: #fff;
-        padding: 1.5rem;
-    }
-    .sc-summary-heading {
-        font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
-        font-weight: 700;
-        font-size: 24px;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-    }
-    .sc-checkout-cta {
-        background: #000;
-        color: #fff;
-        border: 1px solid #000;
-        border-radius: 0;
-        height: 50px;
-        font-weight: 700;
-        font-size: 15px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 20px;
-        text-decoration: none;
-        transition: all 0.15s ease;
-    }
-    .sc-checkout-cta:hover {
-        background: #fff;
-        color: #000;
-    }
-</style>
-
-<div class="container px-4 px-lg-5 py-4 py-lg-5 sc-cart-page">
+<div class="container px-4 px-lg-5 py-4 py-lg-5 sc-cart-page"
+     id="appCarritoPage"
+     data-csrf="{{ csrf_token() }}"
+     data-url-actualizar="{{ route('carrito.actualizar') }}"
+     data-url-vaciar="{{ route('carrito.vaciar') }}">
 
     @if (session('error'))
         <div class="alert alert-warning rounded-0 border-dark">{{ session('error') }}</div>
@@ -275,43 +169,8 @@
 
 </div>
 
-<script>
-const csrf = '{{ csrf_token() }}';
-
-document.querySelectorAll('.minus, .plus').forEach(btn => {
-    btn.addEventListener('click', async () => {
-        const id = btn.dataset.id;
-        const qty = parseInt(btn.dataset.qty, 10);
-        if (qty <= 0) {
-            await fetch(`/carrito/eliminar/${id}`, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } });
-            location.reload();
-            return;
-        }
-        const resp = await fetch("{{ route('carrito.actualizar') }}", {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-            body: JSON.stringify({ variante_id: id, cantidad: qty })
-        });
-        const data = await resp.json();
-        if (!resp.ok || !data.ok) {
-            alert(data.mensaje || 'No se pudo actualizar la cantidad.');
-            return;
-        }
-        location.reload();
-    });
-});
-
-document.querySelectorAll('.remove-item').forEach(btn => {
-    btn.addEventListener('click', async () => {
-        await fetch(`/carrito/eliminar/${btn.dataset.id}`, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } });
-        location.reload();
-    });
-});
-
-document.getElementById('clear-cart')?.addEventListener('click', async () => {
-    await fetch("{{ route('carrito.vaciar') }}", { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } });
-    location.reload();
-});
-</script>
+@push('scripts')
+    <script src="{{ asset('js/carrito-page.js') }}"></script>
+@endpush
 
 @endsection

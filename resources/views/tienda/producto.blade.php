@@ -46,7 +46,10 @@
                         </model-viewer>
                     </div>
 
-                    <button type="button" id="btn-toggle-3d" class="btn btn-dark position-absolute" style="bottom: 16px; right: 16px; z-index: 10;">
+                    <button type="button"
+                            id="btn-toggle-3d"
+                            class="sc-btn-black position-absolute"
+                            style="bottom: 16px; right: 16px; z-index: 10;">
                         <i class="bi bi-box"></i>
                         <span id="texto-toggle-3d">Ver en 3D</span>
                     </button>
@@ -125,7 +128,13 @@
             <input type="hidden" id="varianteid" name="variante_id">
 
             {{-- Botón conectado al carrito --}}
-            <button type="button" class="sc-cta-primary mb-3" id="agregarcarrito" disabled>
+            <button type="button"
+                    class="sc-cta-primary mb-3"
+                    id="agregarcarrito"
+                    data-url-agregar="{{ route('carrito.agregar') }}"
+                    data-url-login="{{ route('login') }}"
+                    data-csrf="{{ csrf_token() }}"
+                    disabled>
                 <span>Agregar al carrito</span>
                 <i class="bi bi-arrow-right fs-5"></i>
             </button>
@@ -141,105 +150,12 @@
 
 </div>
 
-<script src="{{ asset('js/producto.js') }}" defer></script>
-
-@if (!empty($producto->modelo_3d) && file_exists(public_path($producto->modelo_3d)))
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const btnToggle = document.getElementById('btn-toggle-3d');
-        const textoBtn = document.getElementById('texto-toggle-3d');
-        const vista2d = document.getElementById('vista-2d');
-        const vista3d = document.getElementById('vista-3d');
-
-        if (!btnToggle || !vista2d || !vista3d) return;
-
-        let mostrando3D = false;
-
-        btnToggle.addEventListener('click', () => {
-            mostrando3D = !mostrando3D;
-            vista2d.classList.toggle('d-none', mostrando3D);
-            vista2d.classList.toggle('d-flex', !mostrando3D);
-            vista3d.classList.toggle('d-none', !mostrando3D);
-            textoBtn.textContent = mostrando3D ? 'Ver foto' : 'Ver en 3D';
-            btnToggle.querySelector('i').className = mostrando3D ? 'bi bi-image' : 'bi bi-box';
-        });
-    });
-    </script>
-@endif
-
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const btnAgregar = document.getElementById('agregarcarrito');
-    const alerta = document.getElementById('alerta-carrito');
-    const inputVariante = document.getElementById('varianteid');
-    const inputCantidad = document.getElementById('cantidad');
-
-    if (!btnAgregar) return;
-
-    setInterval(() => {
-        const tieneVariante = inputVariante && inputVariante.value !== '';
-        const tieneCantidad = inputCantidad && parseInt(inputCantidad.value || '0', 10) > 0;
-        if (tieneVariante && tieneCantidad && !btnAgregar.dataset.enviando) {
-            btnAgregar.disabled = false;
-        } else if (!tieneVariante || !tieneCantidad) {
-            btnAgregar.disabled = true;
-        }
-    }, 200);
-
-    btnAgregar.addEventListener('click', async () => {
-        const varianteId = inputVariante.value;
-        const cantidad = parseInt(inputCantidad.value || '0', 10);
-
-        if (!varianteId || cantidad <= 0) {
-            alerta.className = 'alert alert-warning rounded-0';
-            alerta.textContent = 'Selecciona una talla, un color y una cantidad válida.';
-            return;
-        }
-
-        btnAgregar.dataset.enviando = '1';
-        btnAgregar.disabled = true;
-
-        try {
-            const resp = await fetch("{{ route('carrito.agregar') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({ variante_id: varianteId, cantidad: cantidad })
-            });
-
-            const data = await resp.json();
-
-            if (resp.status === 401 || data.requires_auth) {
-                window.location.href = data.redirect || "{{ route('login') }}";
-                return;
-            }
-
-            if (!resp.ok || !data.ok) {
-                alerta.className = 'alert alert-danger rounded-0';
-                alerta.textContent = data.mensaje || 'No se pudo agregar al carrito.';
-                return;
-            }
-
-            alerta.className = 'alert alert-dark rounded-0';
-            alerta.textContent = `${data.mensaje} (${data.resumen.unidades} artículo(s) en tu carrito)`;
-
-            // Actualiza el carrito lateral y el contador al instante sin abrir el panel
-            if (typeof window.sincronizarCarritoUI === 'function') {
-                window.sincronizarCarritoUI(data.carrito, data.resumen);
-            }
-        } catch (err) {
-            alerta.className = 'alert alert-danger rounded-0';
-            alerta.textContent = 'Error de conexión al agregar el producto.';
-        } finally {
-            delete btnAgregar.dataset.enviando;
-            btnAgregar.disabled = false;
-        }
-    });
-});
-</script>
+@push('scripts')
+    <script src="{{ asset('js/producto.js') }}" defer></script>
+    <script src="{{ asset('js/producto-ui.js') }}" defer></script>
+    @if (!empty($producto->modelo_3d) && file_exists(public_path($producto->modelo_3d)))
+        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    @endif
+@endpush
 
 @endsection

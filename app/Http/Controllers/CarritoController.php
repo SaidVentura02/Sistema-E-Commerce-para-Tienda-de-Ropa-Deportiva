@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\VarianteProducto;
+use App\Services\InventarioService;
+use App\Services\SucursalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -102,18 +104,19 @@ class CarritoController extends Controller
         $carrito = session('carrito', []);
         $cantidadActual = $carrito[$variante->id]['cantidad'] ?? 0;
         $nuevaCantidad = $cantidadActual + $cantidad;
+        $stockDisponible = app(InventarioService::class)->stockDisponible($variante->id, app(SucursalService::class)->id());
 
-        if ($nuevaCantidad > $variante->stock) {
+        if ($nuevaCantidad > $stockDisponible) {
             return [
-                'ok'      => false,
-                'mensaje' => "Stock insuficiente. Solo hay {$variante->stock} unidades disponibles.",
+                'ok' => false,
+                'mensaje' => "Stock insuficiente. Solo hay {$stockDisponible} unidades disponibles.",
             ];
         }
 
         $producto = $variante->producto;
         $precioUnitario = $producto->precio_oferta ?? $producto->precio;
-        $tiendaId = $producto->tienda_id ?? 1;
-        $tiendaNombre = DB::table('tiendas')->where('id', $tiendaId)->value('nombre') ?? 'Sucursal Principal';
+        $tiendaId = app(SucursalService::class)->id();
+        $tiendaNombre = app(SucursalService::class)->actual()->nombre;
 
         $carrito[$variante->id] = [
             'variante_id'     => $variante->id,
@@ -127,7 +130,7 @@ class CarritoController extends Controller
             'precio'          => (float) $precioUnitario,
             'precio_original' => $producto->precio_oferta ? (float) $producto->precio : null,
             'cantidad'        => $nuevaCantidad,
-            'stock_max'       => $variante->stock,
+            'stock_max'       => $stockDisponible,
             'imagen'          => $producto->url_imagen ?? asset('img/productos/no-disponible.jpg'),
         ];
 
@@ -162,17 +165,17 @@ class CarritoController extends Controller
             ->where('activo', true)
             ->first();
 
-        if (!$variante || $request->cantidad > $variante->stock) {
-            $max = $variante ? $variante->stock : 0;
+        $max = $variante ? app(InventarioService::class)->stockDisponible($variante->id, app(SucursalService::class)->id()) : 0;
 
+        if (!$variante || $request->cantidad > $max) {
             return response()->json([
-                'ok'      => false,
+                'ok' => false,
                 'mensaje' => "Solo hay {$max} unidades disponibles en inventario.",
             ], 422);
         }
 
         $carrito[$id]['cantidad'] = (int) $request->cantidad;
-        $carrito[$id]['stock_max'] = $variante->stock;
+        $carrito[$id]['stock_max'] = $max;
         session(['carrito' => $carrito]);
 
         return response()->json([

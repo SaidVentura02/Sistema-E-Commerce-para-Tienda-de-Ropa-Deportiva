@@ -68,6 +68,12 @@
         <a href="{{ route('admin.dashboard') }}" class="small text-decoration-none"><i class="bi bi-gear me-1"></i>Configurar umbral</a>
     </div>
 
+    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div><i class="bi bi-shop me-2"></i>Existencias consultadas: <strong id="alcanceStockProductos">Todas las sucursales</strong></div>
+        <a href="{{ route('admin.inventarios.index') }}" class="small text-decoration-none"><i class="bi bi-boxes me-1"></i>Gestionar inventario</a>
+    </div>
+
+
     <!--lista los productos-->
     <section class="panel-card catalogo-card">
         <div class="catalogo-toolbar flex-wrap gap-3">
@@ -96,7 +102,7 @@
                         <select class="form-select form-select-sm" id="filtroDisciplina"><option value="">Todas</option></select>
                     </div>
                     <div class="col-6 col-lg-3">
-                        <label for="filtroTienda" class="form-label small">Sucursal</label>
+                        <label for="filtroTienda" class="form-label small">Sucursal de inventario</label>
                         <select class="form-select form-select-sm" id="filtroTienda"><option value="">Todas</option></select>
                     </div>
                     <div class="col-6 col-lg-3">
@@ -151,7 +157,7 @@
                     <tr>
                         <th>Producto</th>
                         <th>Marca / Categoría</th>
-                        <th>Sucursal</th>
+                        <th>Distribución</th>
                         <th>Precio</th>
                         <th>Existencias</th>
                         <th>Variantes</th>

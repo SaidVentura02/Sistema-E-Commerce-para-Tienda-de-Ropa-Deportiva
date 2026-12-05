@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Producto;
+use App\Services\InventarioService;
+use App\Services\SucursalService;
 use App\Models\VarianteProducto;
 use Illuminate\Http\Request;
 
 class ProductoController extends Controller
 {
-    public function show($id)
+    public function show($id, SucursalService $sucursales)
     {
+        $tienda_id = $sucursales->id();
         $producto = Producto::select([
             'id', 'tienda_id', 'marca_id', 'categoria_id', 'disciplina_id',
             'nombre', 'slug', 'descripcion', 'imagen_mime', 'modelo_3d',
@@ -21,11 +24,13 @@ class ProductoController extends Controller
             'disciplina',
             'imagenes',
             'imagenPrincipal',
-            'variantes.talla',
-            'variantes.color',
+            'variantes' => fn($q) => $q->where('activo', true)->withSum(['inventarios as stock_sucursal' => fn($i) => $i->where('tienda_id', $tienda_id)], 'stock')->with(['talla', 'color']),
         ])
         ->where('activo', true)
         ->findOrFail($id);
+        foreach ($producto->variantes as $variante) {
+            $variante->stock = (int) $variante->stock_sucursal;
+        }
 
         $variantes = $producto->variantes
             ->where('activo', true);
@@ -67,7 +72,7 @@ class ProductoController extends Controller
             'color_id' => 'required|integer|exists:colores,id',
         ]);
 
-        $producto = Producto::select('id', 'activo')
+        $producto = Producto::select('id', 'activo', 'tienda_id')
             ->where('activo', true)
             ->findOrFail($id);
 
@@ -89,7 +94,7 @@ class ProductoController extends Controller
             'existe' => true,
             'variante_id' => $variante->id,
             'sku' => $variante->sku,
-            'stock' => $variante->stock,
+            'stock' => app(InventarioService::class)->stockDisponible($variante->id, app(SucursalService::class)->id()),
         ]);
     }
 }

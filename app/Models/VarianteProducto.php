@@ -38,6 +38,11 @@ class VarianteProducto extends Model
         return $this->hasMany(MovimientoInventario::class, 'variante_id');
     }
 
+    public function inventarios()
+    {
+        return $this->hasMany(Inventario::class, 'variante_id');
+    }
+
     public function scopeCriticas($query, ?int $umbral = null)
     {
         return $query->where('variantes_productos.activo', true)

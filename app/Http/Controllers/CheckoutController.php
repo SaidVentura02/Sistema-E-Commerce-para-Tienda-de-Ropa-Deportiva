@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Api\UbicacionApiController;
 use App\Models\VarianteProducto;
+use App\Services\InventarioService;
+use App\Services\SucursalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +26,7 @@ class CheckoutController extends Controller
         }
 
         $items = collect($carrito);
+        $sucursalId = app(SucursalService::class)->id();
         $unidades = $items->sum('cantidad');
         $usuario = Auth::user();
 
@@ -67,6 +70,7 @@ class CheckoutController extends Controller
             ->leftJoin('municipios as m', 't.municipio_id', '=', 'm.id')
             ->leftJoin('departamentos as d', 'm.departamento_id', '=', 'd.id')
             ->where('t.activa', true)
+            ->where('t.id', $sucursalId)
             ->orderBy('t.id')
             ->select(
                 't.id',
@@ -112,10 +116,12 @@ class CheckoutController extends Controller
             ], 422);
         }
 
+        $sucursalId = app(SucursalService::class)->id();
+
         try {
             $data = $request->validate([
                 'tipo_entrega'     => 'required|in:DOMICILIO,RETIRO_TIENDA',
-                'tienda_retiro_id' => 'required_if:tipo_entrega,RETIRO_TIENDA|nullable|integer|exists:tiendas,id',
+                'tienda_retiro_id' => 'required_if:tipo_entrega,RETIRO_TIENDA|nullable|integer|in:' . $sucursalId,
                 'direccion_id'     => 'nullable|integer',
                 'nombre_recibe'    => 'required_if:tipo_entrega,DOMICILIO|nullable|string|max:150',
                 'telefono'         => 'required_if:tipo_entrega,DOMICILIO|nullable|string|max:20',
@@ -139,6 +145,7 @@ class CheckoutController extends Controller
                 'transferencia_fecha'      => 'required_if:metodo_pago,transferencia|nullable|date',
             ], [
                 'tienda_retiro_id.required_if' => 'Debes seleccionar una sucursal para retirar tu pedido.',
+                'tienda_retiro_id.in'          => 'La sucursal de retiro debe coincidir con la sucursal seleccionada.',
                 'nombre_recibe.required_if'    => 'Ingresa el nombre de quien recibe el pedido.',
                 'telefono.required_if'         => 'Ingresa un número de teléfono de contacto.',
                 'departamento.required_if'     => 'Selecciona el departamento de entrega.',
@@ -175,19 +182,19 @@ class CheckoutController extends Controller
 
         $userId = Auth::id();
         $items = collect($carrito);
+        if ($items->contains(fn($item) => (int) ($item['tienda_id'] ?? 0) !== $sucursalId)) {
+            return response()->json(['ok' => false, 'mensaje' => 'El carrito contiene productos de otra sucursal. Regresa al carrito y verifica tu selección.'], 422);
+        }
         $calculoGlobal = $this->calcularTotalesConDescuentos($items, $userId);
         $descuentoRegla = $calculoGlobal['descuento_regla'];
 
-        $existeCaiActivo = DB::table('cai_rangos')->where('activo', true)->exists();
+        $existeCaiActivo = DB::table('cai_rangos')->where('tienda_id', $sucursalId)->where('activo', true)->whereDate('fecha_limite_emision', '>=', today())->whereColumn('numero_actual', '<', 'rango_final')->exists();
         if (!$existeCaiActivo) {
-            return response()->json([
-                'ok'      => false,
-                'mensaje' => 'No existe un rango CAI activo configurado en cai_rangos.',
-            ], 500);
+            return response()->json(['ok' => false, 'mensaje' => 'Esta sucursal no tiene facturación disponible actualmente. Contacta con atención al cliente.'], 422);
         }
 
         try {
-            $primerFacturaId = DB::transaction(function () use ($items, $data, $userId, $descuentoRegla) {
+            $primerFacturaId = DB::transaction(function () use ($items, $data, $userId, $descuentoRegla, $sucursalId) {
                 $direccionId = null;
                 if ($data['tipo_entrega'] === 'DOMICILIO') {
                     $direccionId = app(UbicacionApiController::class)->registrarDireccion($userId, $data);
@@ -196,10 +203,7 @@ class CheckoutController extends Controller
                 $tasaImpuestoId = $this->resolverTasaImpuestoId();
                 $metodoPagoId = $this->resolverMetodoPagoId($data['metodo_pago']);
 
-                $grupos = $data['tipo_entrega'] === 'RETIRO_TIENDA'
-                    ? collect([(int) $data['tienda_retiro_id'] => $items])
-                    : $items->groupBy('tienda_id');
-
+                $grupos = collect([$sucursalId => $items]);
                 $facturasCreadas = [];
 
                 foreach ($grupos as $tiendaId => $itemsTienda) {
@@ -231,13 +235,11 @@ class CheckoutController extends Controller
                     $caiRango = DB::table('cai_rangos')
                         ->where('tienda_id', $tiendaId)
                         ->where('activo', true)
+                        ->whereDate('fecha_limite_emision', '>=', today())
+                        ->whereColumn('numero_actual', '<', 'rango_final')
+                        ->orderBy('id')
                         ->lockForUpdate()
-                        ->first()
-                        ?? DB::table('cai_rangos')
-                            ->where('activo', true)
-                            ->orderBy('id')
-                            ->lockForUpdate()
-                            ->first();
+                        ->first();
 
                     if (!$caiRango) {
                         throw new \RuntimeException('No se encontró un rango CAI activo disponible.');
@@ -282,13 +284,7 @@ class CheckoutController extends Controller
                     $tieneFacturaDetalles = Schema::hasTable('factura_detalles');
 
                     foreach ($itemsTienda as $item) {
-                        $variante = VarianteProducto::where('id', $item['variante_id'])
-                            ->lockForUpdate()
-                            ->first();
-
-                        if (!$variante || $variante->stock < $item['cantidad']) {
-                            throw new \RuntimeException("Stock insuficiente para {$item['nombre']}.");
-                        }
+                        $variante = app(InventarioService::class)->descontarStock((int) $item['variante_id'], (int) $item['cantidad'], (int) $userId, (int) $tiendaId, 'PEDIDO-' . $pedidoId);
 
                         $precioFinal = (float) $item['precio'];
                         $precioOrig = !empty($item['precio_original']) && (float) $item['precio_original'] > $precioFinal
@@ -333,7 +329,6 @@ class CheckoutController extends Controller
                             DB::table('factura_detalles')->insert($filaDetalle);
                         }
 
-                        $variante->decrement('stock', $item['cantidad']);
                     }
 
                     if ($data['metodo_pago'] === 'tarjeta') {
@@ -369,11 +364,15 @@ class CheckoutController extends Controller
                 'mensaje'      => 'Compra realizada con éxito.',
                 'redirect_url' => route('factura.sar', $primerFacturaId),
             ]);
-        } catch (Throwable $e) {
+        } catch (ValidationException $e) {
             return response()->json([
-                'ok'      => false,
-                'mensaje' => $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')',
+                'ok' => false,
+                'mensaje' => collect($e->errors())->flatten()->first() ?? 'Verifica las existencias de tu carrito.',
+                'errors' => $e->errors(),
             ], 422);
+        } catch (Throwable $e) {
+            report($e);
+            return response()->json(['ok' => false, 'mensaje' => 'No se pudo completar la compra. Verifica tu carrito e inténtalo nuevamente.'], 422);
         }
     }
 

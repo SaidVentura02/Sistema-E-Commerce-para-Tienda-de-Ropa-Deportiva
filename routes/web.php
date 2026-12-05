@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ProveedorController;
 use App\Http\Controllers\Admin\ProductoController as AdminProductoController;
 use App\Http\Controllers\Admin\ConfiguracionController;
+use App\Http\Controllers\SucursalController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\MarcaController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Admin\InventarioController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Api\UbicacionApiController;
@@ -23,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
 Route::get('/', [HomeController::class, 'index'])->name('inicio');
+Route::post('/sucursal/seleccionar', [SucursalController::class, 'seleccionar'])->name('sucursal.seleccionar');
 Route::view('/home-3d-demo', 'tienda.home-3d-demo')->name('home.3d.demo');
 
 Route::get('/productos/{id}/imagen', [ProductoController::class, 'imagen'])->name('productos.imagen');
@@ -141,6 +144,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('productos/{producto}/imagen', [AdminProductoController::class, 'guardarImagen'])->name('productos.imagen.store');
     Route::post('productos/{producto}/modelo-3d', [AdminProductoController::class, 'guardarModelo3D'])->name('productos.modelo3d.store');
     Route::delete('productos/{producto}/modelo-3d', [AdminProductoController::class, 'retirarModelo3D'])->name('productos.modelo3d.destroy');
+
+    // Administración de inventario
+    Route::get('inventarios', [InventarioController::class, 'index'])->name('inventarios.index');
+    Route::get('inventarios/listado', [InventarioController::class, 'listado'])->name('inventarios.listado');
+    Route::get('inventarios/movimientos', [InventarioController::class, 'movimientos'])->name('inventarios.movimientos');
+    Route::get('inventarios/{variante}', [InventarioController::class, 'show'])->name('inventarios.show');
+    Route::post('inventarios/{variante}/ajustar', [InventarioController::class, 'ajustar'])->name('inventarios.ajustar');
+    Route::post('inventarios/{variante}/salida', [InventarioController::class, 'salida'])->name('inventarios.salida');
+    Route::post('inventarios/{variante}/trasladar', [InventarioController::class, 'trasladar'])->name('inventarios.trasladar');
+
+
 });
 
 // Panel de Operador

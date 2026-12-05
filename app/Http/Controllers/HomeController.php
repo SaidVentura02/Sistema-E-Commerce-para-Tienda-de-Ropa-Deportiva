@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Disciplina;
 use App\Models\Producto;
+use App\Services\SucursalService;
 
 class HomeController extends Controller
 {
-    public function index()
+     public function index(SucursalService $sucursales)
     {
-        $disciplinas = Disciplina::orderBy('id')->take(4)->get();
+        $tienda_id = $sucursales->id();
+
+        $disciplinas = Disciplina::whereIn('id', Producto::disponibleEnSucursal($tienda_id)->select('disciplina_id'))->orderBy('id')->take(4)->get();
 
         $columnas = [
             'id', 'marca_id', 'categoria_id', 'disciplina_id',
@@ -19,7 +22,7 @@ class HomeController extends Controller
 
         $novedades = Producto::select($columnas)
             ->with(['marca', 'categoria', 'imagenPrincipal'])
-            ->where('activo', true)
+            ->disponibleEnSucursal($tienda_id)
             ->orderByDesc('destacado')
             ->latest('id')
             ->take(8)
@@ -27,7 +30,7 @@ class HomeController extends Controller
 
         $ofertas = Producto::select($columnas)
             ->with(['marca', 'categoria', 'imagenPrincipal'])
-            ->where('activo', true)
+            ->disponibleEnSucursal($tienda_id)
             ->whereNotNull('precio_oferta')
             ->latest('id')
             ->take(4)

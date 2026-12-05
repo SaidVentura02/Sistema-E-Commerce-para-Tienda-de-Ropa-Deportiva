@@ -186,11 +186,11 @@
               <div id="pickup-message" class="d-none">
                 <div class="alert rounded-0 border-0 mb-3" style="background: #eceff1; color: #000; font-size: 13px;">
                   <i class="bi bi-info-circle-fill me-1"></i>
-                  <strong>Retiro en tienda:</strong> Haz clic en la sucursal donde deseas recoger tu pedido. Presenta tu número de pedido y documento de identidad al retirarlo.
+                  <strong>Retiro en tienda:</strong> Tu pedido estará disponible en la sucursal seleccionada. Presenta tu número de pedido y documento de identidad al retirarlo.
                 </div>
 
                 <div class="small fw-bold text-uppercase mb-2" style="letter-spacing: 0.08em;">
-                  Selecciona la sucursal de retiro *
+                  Sucursal de retiro
                 </div>
 
                 @php

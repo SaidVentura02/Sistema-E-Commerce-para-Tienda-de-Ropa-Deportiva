@@ -133,7 +133,7 @@
                         <strong id="detalleGeneroProducto">—</strong>
                     </div>
                     <div class="col-6 col-md-4">
-                        <small class="text-muted d-block">Sucursal</small>
+                        <small class="text-muted d-block">Inventario consultado</small>
                         <strong id="detalleTiendaProducto">—</strong>
                     </div>
                     <div class="col-6 col-md-4">
@@ -303,6 +303,9 @@
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <input type="search" class="form-control form-control-sm w-auto" id="buscarVariante" placeholder="Buscar variante..." aria-label="Buscar variante">
+                        <select class="form-select form-select-sm w-auto" id="filtroSucursalVariantes" aria-label="Sucursal de inventario">
+                            <option value="">Todas las sucursales</option>
+                        </select>
                         <select class="form-select form-select-sm w-auto" id="filtroVariantesModal" aria-label="Filtrar variantes">
                             <option value="">Todas las variantes</option>
                             <option value="criticas">Variantes críticas</option>

@@ -38,7 +38,7 @@ class ProductoController extends Controller
         $stockMinimo = Configuracion::stockMinimo();
 
         $productos = Producto::select(self::CAMPOS)
-            ->with(['marca:id,nombre', 'categoria:id,nombre', 'disciplina:id,nombre', 'tienda:id,nombre', 'imagenPrincipal'])
+            ->with(['marca:id,nombre', 'categoria:id,nombre', 'disciplina:id,nombre', 'tienda:id,nombre', 'imagenPrincipal', 'variantes:id,producto_id,activo,stock', 'variantes.inventarios:id,variante_id,tienda_id,stock'])
             ->withSum(['variantes as stock_total' => fn($q) => $q->where('activo', true)], 'stock')
             ->withCount([
                 'variantes',
@@ -50,9 +50,49 @@ class ProductoController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        $productos->each(function ($producto) {
+        $tiendas = Tienda::get(['id', 'nombre', 'activa'])->keyBy('id');
+
+        $productos->each(function ($producto) use ($stockMinimo, $tiendas) {
+            $distribucion = [];
+
+            foreach ($producto->variantes as $variante) {
+                foreach ($variante->inventarios as $inventario) {
+                    $tiendaId = $inventario->tienda_id;
+                    $tienda = $tiendas->get($tiendaId);
+
+                    if (!isset($distribucion[$tiendaId])) {
+                        $distribucion[$tiendaId] = [
+                            'tienda_id' => $tiendaId,
+                            'nombre' => $tienda?->nombre,
+                            'stock_total' => 0,
+                            'variantes_count' => 0,
+                            'variantes_activas_count' => 0,
+                            'variantes_agotadas_count' => 0,
+                            'variantes_bajas_count' => 0,
+                        ];
+                    }
+
+                    $distribucion[$tiendaId]['variantes_count']++;
+
+                    if (!$variante->activo) continue;
+
+                    $distribucion[$tiendaId]['variantes_activas_count']++;
+                    $distribucion[$tiendaId]['stock_total'] += (int) $inventario->stock;
+
+                    if (!$producto->activo || !$tienda?->activa) continue;
+
+                    if ((int) $inventario->stock === 0) {
+                        $distribucion[$tiendaId]['variantes_agotadas_count']++;
+                    } elseif ($inventario->stock <= $stockMinimo) {
+                        $distribucion[$tiendaId]['variantes_bajas_count']++;
+                    }
+                }
+            }
+
+            $producto->distribucion = array_values($distribucion);
             $producto->stock_total = (int) $producto->stock_total;
             $producto->url_imagen = $producto->url_imagen ?? asset('img/productos/no-disponible.jpg');
+            $producto->unsetRelation('variantes');
         });
 
         return response()->json(['stock_minimo' => $stockMinimo, 'productos' => $productos]);
@@ -148,7 +188,7 @@ class ProductoController extends Controller
     {
         $stockMinimo = Configuracion::stockMinimo();
         $variantes = $producto->variantes()
-            ->with(['talla:id,nombre,tipo', 'color:id,nombre,codigo_hex'])
+            ->with(['talla:id,nombre,tipo', 'color:id,nombre,codigo_hex', 'inventarios:id,variante_id,tienda_id,stock', 'inventarios.tienda:id,nombre,activa'])
             ->orderBy('stock')
             ->orderBy('id')
             ->get();
@@ -162,6 +202,7 @@ class ProductoController extends Controller
                 default => 'disponible'
             };
         });
+
         return response()->json(['stock_minimo' => $stockMinimo, 'variantes' => $variantes]);
     }
 
@@ -182,8 +223,13 @@ class ProductoController extends Controller
 
         $datos['stock'] = 0;
         $datos['activo'] = true;
-        $variante = $producto->variantes()->create($datos);
 
+        $variante = DB::transaction(function () use ($producto, $datos) {
+            $variante = $producto->variantes()->create($datos);
+            $variante->inventarios()->create(['tienda_id' => $producto->tienda_id, 'stock' => 0]);
+
+            return $variante;
+        });
         return response()->json(['message' => 'Variante registrada correctamente.', 'variante' => $variante], 201);
     }
 

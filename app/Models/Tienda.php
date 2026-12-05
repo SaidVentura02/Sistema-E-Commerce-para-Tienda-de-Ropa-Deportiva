@@ -34,6 +34,11 @@ class Tienda extends Model
         return $this->hasMany(Producto::class, 'tienda_id');
     }
 
+    public function inventarios()
+    {
+        return $this->hasMany(Inventario::class, 'tienda_id');
+    }
+
     public function caiRangos()
     {
         return $this->hasMany(CaiRango::class, 'tienda_id');

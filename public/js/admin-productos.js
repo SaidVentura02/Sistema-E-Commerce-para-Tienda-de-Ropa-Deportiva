@@ -79,52 +79,85 @@ document.addEventListener('DOMContentLoaded', () => {
         renderizarProductos();
     }
 
-    function actualizarContadores() {
-        texto('totalProductos', productos.length);
-        texto('totalProductosActivos', productos.filter(p => activo(p.activo)).length);
-        texto('totalVariantesBajas', productos.reduce((s, p) => s + Number(p.variantes_bajas_count || 0), 0));
-        texto('totalVariantesAgotadas', productos.reduce((s, p) => s + Number(p.variantes_agotadas_count || 0), 0));
-        texto('umbralStockProductos', stockMinimo);
+    //existencias del producto segun sucursal
+    function productoEnSucursal(p, tiendaId = $('filtroTienda').value) {
+        if (!tiendaId) return p;
+
+        const distribucion = (p.distribucion || []).find(d => String(d.tienda_id) === String(tiendaId));
+        if (!distribucion) return null;
+
+        return { ...p, ...distribucion, nombre: p.nombre, tienda: p.tienda };
     }
 
-    // Listado y filtros
+    function actualizarContadores() {
+        const tiendaId = $('filtroTienda').value;
+        const registros = productos.map(p => productoEnSucursal(p, tiendaId)).filter(Boolean);
+        const tienda = catalogos.tiendas?.find(t => String(t.id) === tiendaId);
+
+        texto('totalProductos', registros.length);
+        texto('totalProductosActivos', registros.filter(p => activo(p.activo)).length);
+        texto('totalVariantesBajas', registros.reduce((s, p) => s + Number(p.variantes_bajas_count || 0), 0));
+        texto('totalVariantesAgotadas', registros.reduce((s, p) => s + Number(p.variantes_agotadas_count || 0), 0));
+        texto('umbralStockProductos', stockMinimo);
+        texto('alcanceStockProductos', tienda?.nombre || 'Todas las sucursales');
+    }
+
+    //listado y filtros
     function cumpleInventario(p, filtro) {
         const agotadas = Number(p.variantes_agotadas_count), bajas = Number(p.variantes_bajas_count), cantidad = Number(p.variantes_activas_count);
+
         switch (filtro) {
             case 'criticas': return agotadas + bajas > 0;
             case 'agotadas': return agotadas > 0;
             case 'bajas': return bajas > 0;
             case 'sin_stock': return activo(p.activo) && cantidad > 0 && Number(p.stock_total) === 0;
-            case 'disponibles': return activo(p.activo) && cantidad > 0 && agotadas + bajas === 0;
+            case 'disponibles': return activo(p.activo) && cantidad > 0 && agotadas + bajas === 0 && Number(p.stock_total) > 0;
             case 'sin_variantes': return cantidad === 0;
             default: return true;
         }
     }
 
+    function mostrarDistribucionProducto(p, tiendaId) {
+        const registros = p.distribucion || [];
+
+        if (tiendaId) {
+            const tienda = registros.find(t => String(t.tienda_id) === String(tiendaId));
+            return `<small>${escapar(tienda?.nombre || 'Sin asignar')}</small>`;
+        }
+
+        if (!registros.length) return '<span class="text-muted small">Sin asignar</span>';
+
+        return registros.map(t => `<small class="d-block mb-1">${escapar(t.nombre)}<br><strong>${Number(t.stock_total)} uds.</strong></small>`).join('');
+    }
+
     function renderizarProductos() {
         const busqueda = normalizar($('buscarProducto').value);
         const [marca, categoria, disciplina, tienda, genero, estado, precio, inventario] = filtros.map(id => $(id).value);
-        const resultado = productos.filter(p =>
+        const registros = productos.map(p => productoEnSucursal(p, tienda)).filter(Boolean);
+
+        actualizarContadores();
+
+        const resultado = registros.filter(p =>
             normalizar([p.nombre, p.slug, p.marca?.nombre, p.categoria?.nombre, p.disciplina?.nombre].join(' ')).includes(busqueda)
             && (!marca || String(p.marca_id) === marca)
             && (!categoria || String(p.categoria_id) === categoria)
             && (!disciplina || String(p.disciplina_id) === disciplina)
-            && (!tienda || String(p.tienda_id) === tienda)
             && (!genero || p.genero === genero)
             && (!estado || activo(p.activo) === (estado === 'activos'))
             && (!precio || (precio === 'ofertas' && Number(p.precio_oferta) > 0) || (precio === 'normal' && !Number(p.precio_oferta)) || (precio === 'destacados' && activo(p.destacado)))
             && cumpleInventario(p, inventario)
         );
 
-        texto('contadorProductos', `${resultado.length} de ${productos.length} registros`);
+        texto('contadorProductos', `${resultado.length} de ${registros.length} registros`);
         $('tablaProductos').innerHTML = resultado.map(p => {
             const agotadas = Number(p.variantes_agotadas_count), bajas = Number(p.variantes_bajas_count);
             const stockClase = !activo(p.activo) ? 'text-muted' : agotadas > 0 ? 'text-danger' : bajas > 0 ? 'text-warning' : Number(p.variantes_activas_count) > 0 ? 'text-success' : 'text-muted';
             const oferta = Number(p.precio_oferta) > 0;
+
             return `<tr>
                 <td><div class="d-flex align-items-center gap-2"><img class="rounded border object-fit-contain flex-shrink-0" width="48" height="48" src="${escapar(p.url_imagen || imagenDefault)}" alt="Producto" loading="lazy"><div><strong>${escapar(p.nombre)}</strong><small class="d-block text-muted">${escapar(p.genero)}${p.modelo_3d ? ' · Modelo 3D' : ''}</small></div></div></td>
                 <td>${escapar(p.marca?.nombre || '—')}<small class="d-block text-muted">${escapar(p.categoria?.nombre || '—')}</small></td>
-                <td>${escapar(p.tienda?.nombre || '—')}</td>
+                <td>${mostrarDistribucionProducto(p, tienda)}</td>
                 <td><strong>${dinero(oferta ? p.precio_oferta : p.precio)}</strong>${oferta ? `<small class="d-block text-muted text-decoration-line-through">${dinero(p.precio)}</small>` : ''}</td>
                 <td><strong class="${stockClase}">${Number(p.stock_total)} uds.</strong>${agotadas ? `<small class="d-block text-danger">${agotadas} agotadas</small>` : ''}${bajas ? `<small class="d-block text-warning">${bajas} con stock bajo</small>` : ''}</td>
                 <td>${Number(p.variantes_count)} registradas<small class="d-block text-muted">${Number(p.variantes_activas_count)} activas</small></td>
@@ -189,27 +222,34 @@ document.addEventListener('DOMContentLoaded', () => {
     // Detalles del producto
     async function abrirDetalle(p) {
         const detalle = await peticion(`${base}/${p.id}`);
+        const seleccionado = productoEnSucursal(p) || p;
+        const tiendaId = $('filtroTienda').value;
+        const tienda = catalogos.tiendas.find(t => String(t.id) === tiendaId);
+
         asignarImagen('detalleImagenProducto', detalle.url_imagen);
         texto('detalleNombreProducto', detalle.nombre);
         texto('detalleDescripcionProducto', detalle.descripcion || 'Sin descripción.');
         $('detalleEtiquetasProducto').innerHTML = etiqueta(activo(detalle.activo) ? 'Activo' : 'Inactivo', activo(detalle.activo) ? 'text-bg-success' : 'text-bg-secondary') + etiqueta(detalle.genero, 'text-bg-light') + (activo(detalle.destacado) ? etiqueta('Destacado', 'text-bg-warning') : '');
+
         const oferta = Number(detalle.precio_oferta) > 0;
         texto('detallePrecioProducto', dinero(oferta ? detalle.precio_oferta : detalle.precio));
         texto('detallePrecioAnterior', oferta ? dinero(detalle.precio) : '');
         texto('detalleDescuentoProducto', oferta ? `-${Math.round((1 - detalle.precio_oferta / detalle.precio) * 100)}%` : '');
         mostrar('detalleDescuentoProducto', oferta);
+
         texto('detalleMarcaProducto', detalle.marca?.nombre);
         texto('detalleCategoriaProducto', detalle.categoria?.nombre);
         texto('detalleDisciplinaProducto', detalle.disciplina?.nombre);
         texto('detalleGeneroProducto', detalle.genero);
-        texto('detalleTiendaProducto', detalle.tienda?.nombre);
+        texto('detalleTiendaProducto', tienda?.nombre || 'Todas las sucursales');
         texto('detalleModeloProducto', detalle.modelo_3d ? 'Registrado' : 'Sin modelo');
-        texto('detalleStockProducto', p.stock_total);
-        texto('detalleVariantesProducto', p.variantes_activas_count);
-        texto('detalleAgotadasProducto', p.variantes_agotadas_count);
-        texto('detalleBajasProducto', p.variantes_bajas_count);
+        texto('detalleStockProducto', seleccionado.stock_total);
+        texto('detalleVariantesProducto', seleccionado.variantes_activas_count);
+        texto('detalleAgotadasProducto', seleccionado.variantes_agotadas_count);
+        texto('detalleBajasProducto', seleccionado.variantes_bajas_count);
         texto('detalleProveedoresProducto', detalle.proveedores_count);
         texto('detalleFechaProducto', detalle.created_at ? new Date(detalle.created_at).toLocaleDateString('es-HN') : '—');
+
         $('detalleVerCatalogo').href = `${app.dataset.publico}/${p.id}`;
         mostrar('detalleVerCatalogo', activo(detalle.activo));
         modal('modalDetalleProducto').show();
@@ -240,13 +280,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Administración de variantes
+    //administracion de variantes
     async function abrirVariantes(p) {
         productoActual = p;
         valor('variantesProductoId', p.id);
         texto('nombreProductoVariantes', p.nombre);
         valor('buscarVariante', '');
         valor('filtroVariantesModal', '');
+        opciones('filtroSucursalVariantes', catalogos.tiendas, 'Todas las sucursales', $('filtroTienda').value);
         aviso('avisoVariantes');
         mostrar('confirmacionEstadoVariante', false);
         reiniciarVariante();
@@ -258,31 +299,67 @@ document.addEventListener('DOMContentLoaded', () => {
         const datos = await peticion(`${base}/${$('variantesProductoId').value}/variantes`);
         variantes = datos.variantes;
         texto('umbralVariantesModal', datos.stock_minimo);
-        texto('totalVariantesModal', variantes.length);
-        texto('stockVariantesModal', variantes.filter(v => activo(v.activo)).reduce((s, v) => s + Number(v.stock), 0));
-        texto('agotadasVariantesModal', variantes.filter(v => v.alerta_stock === 'agotada').length);
-        texto('bajasVariantesModal', variantes.filter(v => v.alerta_stock === 'bajo').length);
         renderizarVariantes();
+    }
+
+    function variantesEnSucursal() {
+        const tiendaId = $('filtroSucursalVariantes').value;
+        if (!tiendaId) return variantes;
+
+        const tienda = catalogos.tiendas.find(t => String(t.id) === tiendaId);
+        const umbral = Number($('umbralVariantesModal').textContent);
+
+        return variantes.map(v => {
+            const inventario = (v.inventarios || []).find(i => String(i.tienda_id) === tiendaId);
+            if (!inventario) return null;
+
+            const stock = Number(inventario.stock);
+            const alerta_stock = !activo(productoActual?.activo) ? 'producto_inactivo' : !activo(v.activo) ? 'inactiva' : !activo(tienda?.activa) ? 'sucursal_inactiva' : stock === 0 ? 'agotada' : stock <= umbral ? 'bajo' : 'disponible';
+
+            return { ...v, stock, alerta_stock };
+        }).filter(Boolean);
     }
 
     function renderizarVariantes() {
         const busqueda = normalizar($('buscarVariante').value), filtro = $('filtroVariantesModal').value;
-        const resultado = variantes.filter(v => normalizar([v.talla?.nombre, v.color?.nombre, v.sku, v.codigo_barras].join(' ')).includes(busqueda) && (!filtro || (filtro === 'criticas' && ['agotada', 'bajo'].includes(v.alerta_stock)) || (filtro === 'inactiva' ? !activo(v.activo) : v.alerta_stock === filtro)));
-        const alertas = {agotada: ['Agotada', 'text-bg-danger'], bajo: ['Stock bajo', 'text-bg-warning'], disponible: ['Disponible', 'text-bg-success'], inactiva: ['Inactiva', 'text-bg-secondary'], producto_inactivo: ['Producto inactivo', 'text-bg-secondary']};
+        const tiendaId = $('filtroSucursalVariantes').value;
+        const registros = variantesEnSucursal();
+
+        texto('totalVariantesModal', registros.length);
+        texto('stockVariantesModal', registros.filter(v => activo(v.activo)).reduce((s, v) => s + Number(v.stock), 0));
+        texto('agotadasVariantesModal', registros.filter(v => v.alerta_stock === 'agotada').length);
+        texto('bajasVariantesModal', registros.filter(v => v.alerta_stock === 'bajo').length);
+
+        const resultado = registros.filter(v => normalizar([v.talla?.nombre, v.color?.nombre, v.sku, v.codigo_barras].join(' ')).includes(busqueda) && (!filtro || (filtro === 'criticas' && ['agotada', 'bajo'].includes(v.alerta_stock)) || (filtro === 'inactiva' ? !activo(v.activo) : v.alerta_stock === filtro)));
+
+        const alertas = {
+            agotada: ['Agotada', 'text-bg-danger'],
+            bajo: ['Stock bajo', 'text-bg-warning'],
+            disponible: ['Disponible', 'text-bg-success'],
+            inactiva: ['Inactiva', 'text-bg-secondary'],
+            producto_inactivo: ['Producto inactivo', 'text-bg-secondary'],
+            sucursal_inactiva: ['Sucursal inactiva', 'text-bg-secondary']
+        };
+
         $('tablaVariantesProducto').innerHTML = resultado.map(v => {
             const alerta = alertas[v.alerta_stock] || ['Sin alerta', 'text-bg-secondary'];
             const color = /^#[0-9a-f]{6}$/i.test(v.color?.codigo_hex || '') ? v.color.codigo_hex : '#cccccc';
+            const distribucion = tiendaId ? '' : (v.inventarios || []).map(i => `<small class="d-block text-muted">${escapar(i.tienda?.nombre || 'Sucursal')}: ${Number(i.stock)} uds.</small>`).join('');
+
             return `<tr>
                 <td>${escapar(v.talla?.nombre || '—')}<small class="d-block text-muted">${escapar(v.talla?.tipo || '')}</small></td>
                 <td><span class="d-inline-block rounded-circle border me-1" style="width:14px;height:14px;background:${color}"></span>${escapar(v.color?.nombre || '—')}</td>
                 <td>${escapar(v.sku)}</td><td>${escapar(v.codigo_barras || '—')}</td>
-                <td><strong>${Number(v.stock)}</strong></td><td>${etiqueta(alerta[0], alerta[1])}</td>
+                <td><strong>${Number(v.stock)}</strong>${distribucion}</td><td>${etiqueta(alerta[0], alerta[1])}</td>
                 <td>${etiqueta(activo(v.activo) ? 'Activa' : 'Inactiva', activo(v.activo) ? 'text-bg-success' : 'text-bg-secondary')}</td>
                 <td><div class="d-flex justify-content-end gap-1">${botonAccion('editar-variante', v.id, 'pencil', 'Editar variante')}${botonAccion('estado-variante', v.id, 'power', 'Cambiar estado', activo(v.activo) ? 'danger' : 'success')}</div></td>
             </tr>`;
-        }).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No se encontraron variantes.</td></tr>';
-        texto('contadorVariantesModal', `${resultado.length} de ${variantes.length} variantes`);
+        }).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No se encontraron variantes asignadas con estos filtros.</td></tr>';
+
+        texto('contadorVariantesModal', `${resultado.length} de ${registros.length} variantes`);
     }
+
+    $('filtroSucursalVariantes').addEventListener('change', renderizarVariantes);
 
     function reiniciarVariante() {
         $('formVariante').reset();

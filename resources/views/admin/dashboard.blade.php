@@ -105,12 +105,18 @@
 
         <div class="col-12 col-xl-4" id="inventario">
             <section class="panel-card h-100" aria-labelledby="titulo-inventario">
-                <div class="section-heading"><div class="section-kicker">ATENCIÓN REQUERIDA</div><h2 id="titulo-inventario">Inventario crítico</h2></div>
-                <p class="section-description">Variantes con {{ $stockMinimo }} unidades o menos.</p>
-                <!--aumenta o disminuye cual es el valor de stock minimo-->
+                <div class="section-heading">
+                    <div class="section-kicker">ATENCIÓN REQUERIDA</div>
+                    <h2 id="titulo-inventario">Inventario crítico</h2>
+                </div>
+                <p class="section-description">Variantes con {{ $stockMinimo }} unidades o menos por sucursal.</p>
+
+                <!--configuracion del umbral-->
                 <form method="POST" action="{{ route('admin.configuraciones.stock-minimo') }}" class="bg-light rounded-3 p-3 mb-3">
                     @csrf
                     @method('PATCH')
+                    <input type="hidden" name="tienda_id" value="{{ $tiendaInventario }}">
+                    <input type="hidden" name="estado_stock" value="{{ $estadoInventario }}">
                     <label for="stock_minimo" class="form-label small fw-semibold">Stock mínimo de alerta</label>
                     <div class="input-group input-group-sm">
                         <button type="button" class="btn btn-outline-secondary" id="btnDisminuirStock" aria-label="Disminuir umbral"><i class="bi bi-dash-lg"></i></button>
@@ -121,34 +127,80 @@
                     @error('stock_minimo')
                         <small class="text-danger d-block mt-2">{{ $message }}</small>
                     @enderror
-                    <small class="text-muted d-block mt-2">Se aplica a todas las variantes.</small>
+                    <small class="text-muted d-block mt-2">Se aplica a todas las variantes de las sucursales activas.</small>
                     @if(session('stock_actualizado'))
                         <small class="text-success d-block mt-2"><i class="bi bi-check-circle me-1"></i>{{ session('stock_actualizado') }}</small>
                     @endif
                 </form>
 
+                <!--filtros de inventario-->
+                <form method="GET" action="{{ route('admin.dashboard') }}#inventario" class="mb-3">
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label for="tiendaInventarioDashboard" class="form-label small fw-semibold">Sucursal</label>
+                            <select class="form-select form-select-sm" name="tienda_id" id="tiendaInventarioDashboard" onchange="this.form.submit()">
+                                <option value="0">Todas las sucursales</option>
+                                @foreach($tiendasInventario as $tienda)
+                                    <option value="{{ $tienda->id }}" @selected($tiendaInventario == $tienda->id)>{{ $tienda->nombre }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="estadoInventarioDashboard" class="form-label small fw-semibold">Estado de existencias</label>
+                            <select class="form-select form-select-sm" name="estado_stock" id="estadoInventarioDashboard" onchange="this.form.submit()">
+                                <option value="" @selected($estadoInventario === '')>Todas las alertas</option>
+                                <option value="bajo" @selected($estadoInventario === 'bajo')>Stock bajo</option>
+                                <option value="agotado" @selected($estadoInventario === 'agotado')>Agotado</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+
+                <!--indicadores de alertas-->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <a href="{{ route('admin.dashboard', ['tienda_id' => $tiendaInventario, 'estado_stock' => 'bajo']) }}#inventario" class="text-decoration-none">
+                            <div class="border rounded-3 bg-light p-2 h-100">
+                                <small class="text-muted d-block"><i class="bi bi-exclamation-triangle text-warning me-1"></i>Stock bajo</small>
+                                <strong class="fs-4 text-dark">{{ number_format($totalVariantesBajas) }}</strong>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('admin.dashboard', ['tienda_id' => $tiendaInventario, 'estado_stock' => 'agotado']) }}#inventario" class="text-decoration-none">
+                            <div class="border rounded-3 bg-light p-2 h-100">
+                                <small class="text-muted d-block"><i class="bi bi-x-circle text-danger me-1"></i>Agotadas</small>
+                                <strong class="fs-4 text-dark">{{ number_format($totalVariantesAgotadas) }}</strong>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!--listado de variantes criticas-->
                 <div class="inventory-list overflow-auto pe-2" style="max-height: 340px;" tabindex="0" aria-label="Listado de variantes críticas">
-                    @forelse($inventarioCritico as $idx => $item)
-                        @php $estilo = $iconosInventario[$idx % count($iconosInventario)]; @endphp
+                    @forelse($inventarioCritico as $item)
                         <div class="inventory-item">
-                            <span class="product-icon {{ $estilo['clase'] }}"><i class="bi {{ $estilo['icono'] }}"></i></span>
+                            <span class="product-icon {{ (int) $item->stock === 0 ? 'product-three' : 'product-two' }}"><i class="bi {{ (int) $item->stock === 0 ? 'bi-x-circle' : 'bi-exclamation-triangle' }}"></i></span>
                             <span class="inventory-name">
                                 <strong>{{ $item->producto }}</strong>
-                                <small>Talla {{ $item->talla }} · {{ $item->color }}{{ $item->tienda ? ' · ' . $item->tienda : '' }}</small>
+                                <small>Talla {{ $item->talla }} · {{ $item->color }}</small>
+                                <small>{{ $item->tienda }}</small>
+                                <small>{{ $item->sku }}</small>
                             </span>
-                            <span class="stock-chip">{{ $item->stock }} {{ (int) $item->stock === 1 ? 'ud.' : 'uds.' }}</span>
+                            <span class="badge {{ (int) $item->stock === 0 ? 'bg-danger' : 'bg-warning text-dark' }}">{{ $item->stock }} {{ (int) $item->stock === 1 ? 'ud.' : 'uds.' }}</span>
                         </div>
                     @empty
                         <div class="text-muted small py-3">
-                            <i class="bi bi-check-circle-fill text-success me-1"></i> No hay variantes activas con {{ $stockMinimo }} unidades o menos.
+                            <i class="bi bi-check-circle-fill text-success me-1"></i>No se encontraron variantes críticas con estos filtros.
                         </div>
                     @endforelse
                 </div>
-                <small class="text-muted d-block my-2">{{ $totalVariantesCriticas }} variantes críticas en total.</small>
-                <div class="inventory-note"><i class="bi bi-exclamation-triangle"></i> Umbral de alerta: stock menor o igual a {{ $stockMinimo }}</div>
+
+                <small class="text-muted d-block my-2">Mostrando {{ $inventarioCritico->count() }} de {{ $totalVariantesCriticas }} alertas de inventario.</small>
+                <div class="inventory-note mb-3"><i class="bi bi-exclamation-triangle"></i> Umbral de alerta: {{ $stockMinimo }} unidades o menos.</div>
+                <a href="{{ route('admin.inventarios.index') }}" class="btn btn-outline-dark btn-sm w-100"><i class="bi bi-boxes me-2"></i>Gestionar inventario</a>
             </section>
         </div>
-    </div>
 
     <div class="row g-3">
         <div class="col-12 col-xl-8" id="pedidos">

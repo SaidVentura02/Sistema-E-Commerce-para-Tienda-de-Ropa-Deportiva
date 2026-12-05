@@ -6,22 +6,26 @@ use App\Models\Categoria;
 use App\Models\Disciplina;
 use App\Models\Marca;
 use App\Models\Producto;
+use App\Services\SucursalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CatalogoController extends Controller
 {
-    public function index()
+    public function index(SucursalService $sucursales)
     {
+        $tienda_id = $sucursales->id();
+        $productos = Producto::disponibleEnSucursal($tienda_id);
+
         return view('tienda.catalogo', [
             'generos' => ['Hombre', 'Mujer', 'Unisex'],
-            'marcas' => Marca::where('activa', true)->orderBy('nombre')->pluck('nombre'),
-            'categorias' => Categoria::orderBy('nombre')->pluck('nombre'),
-            'disciplinas' => Disciplina::orderBy('nombre')->pluck('nombre'),
+            'marcas' => Marca::where('activa', true)->whereIn('id', (clone $productos)->select('marca_id'))->orderBy('nombre')->pluck('nombre'),
+            'categorias' => Categoria::whereIn('id', (clone $productos)->select('categoria_id'))->orderBy('nombre')->pluck('nombre'),
+            'disciplinas' => Disciplina::whereIn('id', (clone $productos)->select('disciplina_id'))->orderBy('nombre')->pluck('nombre'),
         ]);
     }
 
-    public function listado(Request $request): JsonResponse
+    public function listado(Request $request, SucursalService $sucursales): JsonResponse
     {
         $filtros = $request->validate([
             'q' => 'nullable|string|max:100',
@@ -42,7 +46,7 @@ class CatalogoController extends Controller
             'genero', 'precio', 'precio_oferta', 'destacado', 'activo',
         ])
         ->with(['marca', 'imagenPrincipal'])
-        ->where('activo', true);
+        ->disponibleEnSucursal($sucursales->id());
 
         if (!empty($filtros['q'])) {
             $consulta->where('nombre', 'like', '%' . $filtros['q'] . '%');

@@ -19,15 +19,27 @@
     @php
         $carritoSesion = session('carrito', []);
         $cantidadCarrito = collect($carritoSesion)->sum('cantidad');
+        $servicioSucursal = app(\App\Services\SucursalService::class);
+        $sucursalesDisponibles = $servicioSucursal->disponibles();
+        $sucursalActual = $servicioSucursal->actual();
     @endphp
 
-    <div class="sc-promo">
+    <div class="sc-promo text-center px-2">
         Envíos a todo Honduras | Nueva temporada ya disponible
     </div>
 
     <header class="sc-header" data-smart-header>
         <div class="container-fluid px-3 px-xl-4">
             <nav class="sc-utility" aria-label="Enlaces de ayuda">
+                <form action="{{ route('sucursal.seleccionar') }}" method="POST" class="d-flex align-items-center gap-2">
+                    @csrf
+                    <i class="bi bi-geo-alt"></i>
+                    <select name="tienda_id" class="form-select form-select-sm w-auto" aria-label="Seleccionar sucursal" onchange="this.form.submit()">
+                        @foreach ($sucursalesDisponibles as $sucursal)
+                            <option value="{{ $sucursal->id }}" @selected($sucursalActual->id == $sucursal->id)>{{ $sucursal->nombre }}</option>
+                        @endforeach
+                    </select>
+                </form>
                 <a href="{{ route('catalogo.index') }}">catálogo</a>
                 <a href="{{ route('carrito.index') }}">pedidos y carrito</a>
 
@@ -51,6 +63,19 @@
                 </button>
 
                 <div class="collapse sc-collapse" id="menuPrincipal">
+                    <!--
+                    <div class="d-xl-none py-3 border-bottom">
+                        @auth
+                            <p class="small text-secondary mb-2">Hola, {{ Auth::user()->name }}</p>
+                        @endauth
+                        @guest
+                            <a href="{{ route('login') }}" class="small text-dark text-decoration-none d-block mb-2">Iniciar sesión</a>
+                        @endguest
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="{{ route('catalogo.index') }}" class="small text-dark text-decoration-none"><i class="bi bi-grid me-1"></i>Catálogo completo</a>
+                            <a href="{{ route('carrito.index') }}" class="small text-dark text-decoration-none"><i class="bi bi-bag me-1"></i>Pedidos y carrito</a>
+                        </div>
+                    </div>-->
                     <ul class="sc-nav">
                         <li><a class="sc-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
                         <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
@@ -70,7 +95,9 @@
                         </li>
                     </ul>
 
-                    <form class="sc-search" role="search" action="{{ route('catalogo.index') }}" method="GET">
+
+
+                    <form class="sc-search d-none d-xl-flex" role="search" action="{{ route('catalogo.index') }}" method="GET">
                         <input type="search" name="q" maxlength="100" placeholder="Buscar" aria-label="Buscar">
                         <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
                     </form>
@@ -110,6 +137,36 @@
                         <span id="navbar-carrito-badge" class="sc-cart-badge">{{ $cantidadCarrito }}</span>
                     </a>
                 </div>
+            </div>
+
+            <div class="d-xl-none border-top py-2">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 small mb-2">
+                    @auth
+                        <span class="text-secondary">Hola, {{ Auth::user()->name }}</span>
+                    @endauth
+                    @guest
+                        <a href="{{ route('login') }}" class="text-dark text-decoration-none">Iniciar sesión</a>
+                    @endguest
+                    <div class="d-flex gap-3">
+                        <a href="{{ route('catalogo.index') }}" class="text-dark text-decoration-none">Catálogo</a>
+                        <a href="{{ route('carrito.index') }}" class="text-dark text-decoration-none">Pedidos y carrito</a>
+                    </div>
+                </div>
+
+                <form action="{{ route('sucursal.seleccionar') }}" method="POST" class="d-flex align-items-center gap-2 mb-2">
+                    @csrf
+                    <i class="bi bi-geo-alt"></i>
+                    <select name="tienda_id" class="form-select form-select-sm flex-grow-1" aria-label="Seleccionar sucursal" onchange="this.form.submit()">
+                        @foreach ($sucursalesDisponibles as $sucursal)
+                            <option value="{{ $sucursal->id }}" @selected($sucursalActual->id == $sucursal->id)>{{ $sucursal->nombre }}</option>
+                        @endforeach
+                    </select>
+                </form>
+
+                <form class="sc-search d-flex w-100 m-0" role="search" action="{{ route('catalogo.index') }}" method="GET">
+                    <input type="search" name="q" maxlength="100" placeholder="Buscar productos" aria-label="Buscar">
+                    <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+                </form>
             </div>
         </div>
     </header>

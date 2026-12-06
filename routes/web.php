@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\Admin\ProveedorController;
 use App\Http\Controllers\Admin\ProductoController as AdminProductoController;
 use App\Http\Controllers\Admin\ConfiguracionController;
@@ -18,11 +19,11 @@ use App\Http\Controllers\Admin\InventarioController;
 use App\Http\Controllers\Admin\CompraController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\Api\UbicacionApiController;
 use App\Http\Controllers\Admin\TallaController;
 use App\Http\Controllers\Admin\ColorController;
 use App\Http\Controllers\Admin\TiendaController;
+use App\Http\Controllers\Admin\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'rol:Cliente'])->group(function () {
     Route::post('/mi-perfil/direcciones', [PerfilController::class, 'guardarDireccion'])->name('perfil.direcciones.store');
     Route::put('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'actualizarDireccion'])->name('perfil.direcciones.update');
     Route::patch('/mi-perfil/direcciones/{direccion}/principal', [PerfilController::class, 'marcarPrincipal'])->name('perfil.direcciones.principal');
+    Route::patch('/mi-perfil/direcciones/{direccion}/predeterminada', [PerfilController::class, 'marcarPredeterminada'])->name('perfil.direcciones.predeterminada');
     Route::delete('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'eliminarDireccion'])->name('perfil.direcciones.destroy');
 
     Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
@@ -95,6 +97,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador,O
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
     Route::get('dashboard/estadisticas', [EstadisticasController::class, 'index'])->name('dashboard.estadisticas');
     Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
+
+    // Gestión de usuarios y roles
+    Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::post('usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+    Route::put('usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+    Route::patch('usuarios/{usuario}/rol', [UsuarioController::class, 'actualizarRol'])->name('usuarios.rol');
+    Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
+    Route::delete('usuarios/{usuario}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
 
     Route::get('marcas/listado', [MarcaController::class, 'listado'])->name('marcas.listado');
     Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -160,13 +170,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::patch('compras/{compra}/anular', [CompraController::class, 'anular'])->name('compras.anular');
     Route::get('tesoreria/referencias', [\App\Http\Controllers\Admin\TesoreriaController::class, 'referencias'])->name('tesoreria.referencias');
 
-    // Gestión administrativa de usuarios y asignación de roles (Pantalla 1.3)
-    Route::get('usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'index'])->name('usuarios.index');
-    Route::post('usuarios', [\App\Http\Controllers\Admin\UsuarioController::class, 'store'])->name('usuarios.store');
-    Route::put('usuarios/{usuario}', [\App\Http\Controllers\Admin\UsuarioController::class, 'update'])->name('usuarios.update');
-    Route::patch('usuarios/{usuario}/rol', [\App\Http\Controllers\Admin\UsuarioController::class, 'actualizarRol'])->name('usuarios.rol');
-    Route::patch('usuarios/{usuario}/estado', [\App\Http\Controllers\Admin\UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
-    Route::delete('usuarios/{usuario}', [\App\Http\Controllers\Admin\UsuarioController::class, 'destroy'])->name('usuarios.destroy');
 });
 
 // Redirección unificada de /operador/dashboard al dashboard compartido

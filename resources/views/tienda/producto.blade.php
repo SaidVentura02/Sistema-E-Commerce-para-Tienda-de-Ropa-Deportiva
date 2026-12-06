@@ -20,10 +20,17 @@
             <div class="sc-prod-media position-relative">
                 {{-- Vista 2D (Imagen desde TiDB Cloud o respaldo local) --}}
                 <div id="vista-2d" class="w-100 h-100 d-flex align-items-center justify-content-center">
-                    @if ($producto->url_imagen)
-                        <img src="{{ $producto->url_imagen }}"
+                    @if ($galeria->isNotEmpty())
+                        <img id="foto-producto" src="{{ $galeria->first()['url'] }}"
                              alt="{{ $producto->nombre }}"
                              style="width: 100%; height: 100%; object-fit: contain; padding: 1.5rem;">
+                        <button type="button" id="btn-zoom-foto"
+                                class="btn btn-light border rounded-0 position-absolute top-0 end-0 m-3"
+                                style="z-index: 11;"
+                                data-bs-toggle="modal" data-bs-target="#modalZoom"
+                                aria-label="Ampliar fotografía">
+                            <i class="bi bi-zoom-in" aria-hidden="true"></i> Ampliar
+                        </button>
                     @else
                         <div class="d-flex flex-column justify-content-center align-items-center text-secondary">
                             <i class="bi bi-image display-1"></i>
@@ -56,6 +63,20 @@
                     </button>
                 @endif
             </div>
+
+            @if ($galeria->count() > 1)
+                <div id="galeria-producto" class="d-flex flex-wrap gap-2 mt-3" role="group" aria-label="Galería de fotografías">
+                    @foreach ($galeria as $foto)
+                        <button type="button" class="btn border rounded-0 p-1 {{ $loop->first ? 'border-dark' : '' }}"
+                                data-foto-url="{{ $foto['url'] }}"
+                                aria-label="Ver fotografía {{ $loop->iteration }}"
+                                aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                            <img src="{{ $foto['miniatura'] }}" alt="Fotografía {{ $loop->iteration }}"
+                                 loading="lazy" decoding="async" width="76" height="76" style="object-fit: contain;">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         {{-- Información del producto --}}
@@ -84,7 +105,15 @@
 
             {{-- Selección de talla --}}
             <div class="mb-4">
-                <div class="text-uppercase fw-bold small mb-2" style="letter-spacing: 0.08em;">Tallas</div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div class="text-uppercase fw-bold small" style="letter-spacing: 0.08em;">Tallas</div>
+                    @if ($tallas->isNotEmpty())
+                        <button type="button" class="btn btn-link text-dark p-0 small"
+                                data-bs-toggle="modal" data-bs-target="#modalGuiaTallas">
+                            <i class="bi bi-rulers" aria-hidden="true"></i> Guía de medidas
+                        </button>
+                    @endif
+                </div>
                 <div class="d-flex flex-wrap gap-2">
                     @forelse ($tallas as $talla)
                         <input type="radio" class="btn-check" name="talla" id="talla{{ $talla->id }}" value="{{ $talla->id }}" autocomplete="off">
@@ -151,9 +180,38 @@
 
 </div>
 
+@if ($galeria->isNotEmpty())
+    <div class="modal fade" id="modalZoom" tabindex="-1" aria-labelledby="tituloZoom" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-0">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="tituloZoom">{{ $producto->nombre }}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <label for="nivel-zoom" class="form-label mb-0">Ampliación: <span id="porcentaje-zoom">100%</span></label>
+                        <button type="button" id="restablecer-zoom" class="btn btn-outline-dark btn-sm rounded-0">Restablecer</button>
+                    </div>
+                    <input type="range" class="form-range mt-2" id="nivel-zoom" min="100" max="300" step="25" value="100">
+                    <p class="small text-muted">Desplázate dentro de la fotografía para observar los detalles.</p>
+                    <div id="contenedor-zoom" class="border" style="max-height: 60vh; overflow: auto;">
+                        <img id="foto-zoom" alt="{{ $producto->nombre }}" class="d-block"
+                             style="width: 100%; max-width: none; height: auto;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+@if ($tallas->isNotEmpty())
+    @include('tienda.partials.guia-tallas')
+@endif
+
 @push('scripts')
     <script src="{{ asset('js/producto.js') }}" defer></script>
-    <script src="{{ asset('js/producto-ui.js') }}" defer></script>
+    <script src="{{ asset('js/producto-ui.js') }}?v=galeria2" defer></script>
 @endpush
 
 @endsection

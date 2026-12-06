@@ -45,7 +45,54 @@ class ProductoController extends Controller
             ->pluck('color')
             ->unique('id');
 
-        return view('tienda.producto', compact('producto', 'tallas', 'colores'));
+        $galeria = $this->construirGaleria($producto);
+
+        return view('tienda.producto', compact('producto', 'tallas', 'colores', 'galeria'));
+    }
+
+    private function construirGaleria(Producto $producto): \Illuminate\Support\Collection
+    {
+        $galeria = collect();
+        $principal = $producto->url_imagen;
+
+        if ($principal) {
+            $galeria->push([
+                'url' => $principal,
+                'miniatura' => $producto->url_miniatura ?? $principal,
+            ]);
+        }
+
+        // Las fotos anteriores que fueron sustituidas tienen orden 0.
+        foreach ($producto->imagenes->sortBy('orden') as $imagen) {
+            if ($imagen->es_principal || $imagen->orden <= 0 || !$imagen->ruta) {
+                continue;
+            }
+
+            $ruta = $imagen->ruta;
+            $url = ImagenProductoService::urlArchivo($ruta);
+            $miniatura = $url ? ImagenProductoService::urlArchivo($ruta, true) : null;
+
+            // Las fotos adicionales compartidas por Git se sirven desde public/img/productos.
+            if (!$url && preg_match('~^img/productos/[^/\\\\]+\.(jpg|jpeg|png|webp)$~iD', $ruta)) {
+                $directorio = realpath(public_path('img/productos'));
+                $archivo = realpath(public_path($ruta));
+
+                if ($directorio && $archivo && is_file($archivo)
+                    && dirname($archivo) === $directorio) {
+                    $url = asset($ruta);
+                    $miniatura = ImagenProductoService::urlConMiniatura($ruta, true);
+                }
+            }
+
+            if ($url) {
+                $galeria->push([
+                    'url' => $url,
+                    'miniatura' => $miniatura ?? $url,
+                ]);
+            }
+        }
+
+        return $galeria->unique('url')->values();
     }
 
     public function imagen($id)

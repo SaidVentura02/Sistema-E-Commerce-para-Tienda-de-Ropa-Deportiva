@@ -1,4 +1,51 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Selección de fotografías y ampliación sin descargar el modelo 3D.
+    const galeria = document.getElementById('galeria-producto');
+    const fotoActual = document.getElementById('foto-producto');
+    const modalZoom = document.getElementById('modalZoom');
+    const fotoZoom = document.getElementById('foto-zoom');
+    const nivelZoom = document.getElementById('nivel-zoom');
+    const porcentajeZoom = document.getElementById('porcentaje-zoom');
+    const contenedorZoom = document.getElementById('contenedor-zoom');
+    const restablecerZoom = document.getElementById('restablecer-zoom');
+
+    if (galeria && fotoActual) {
+        const botones = galeria.querySelectorAll('[data-foto-url]');
+        botones.forEach(boton => {
+            boton.addEventListener('click', () => {
+                fotoActual.src = boton.dataset.fotoUrl;
+                botones.forEach(elemento => {
+                    const seleccionado = elemento === boton;
+                    elemento.classList.toggle('border-dark', seleccionado);
+                    elemento.setAttribute('aria-pressed', String(seleccionado));
+                });
+            });
+        });
+    }
+
+    if (modalZoom && fotoActual && fotoZoom && nivelZoom && porcentajeZoom && contenedorZoom) {
+        function aplicarZoom() {
+            const porcentaje = nivelZoom.value + '%';
+            fotoZoom.style.width = porcentaje;
+            porcentajeZoom.textContent = porcentaje;
+        }
+
+        function reiniciarZoom() {
+            nivelZoom.value = 100;
+            aplicarZoom();
+            contenedorZoom.scrollTop = 0;
+            contenedorZoom.scrollLeft = 0;
+        }
+
+        modalZoom.addEventListener('show.bs.modal', () => {
+            fotoZoom.src = fotoActual.getAttribute('src');
+            reiniciarZoom();
+        });
+        nivelZoom.addEventListener('input', aplicarZoom);
+        restablecerZoom?.addEventListener('click', reiniciarZoom);
+        modalZoom.addEventListener('hidden.bs.modal', () => fotoZoom.removeAttribute('src'));
+    }
+
     // Alternador de vista 2D / 3D si existe el visor en la página
     const btnToggle = document.getElementById('btn-toggle-3d');
     const textoBtn = document.getElementById('texto-toggle-3d');
@@ -23,6 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
             vista2d.classList.toggle('d-flex', !mostrar);
             vista2d.classList.toggle('d-none', mostrar);
             vista3d.classList.toggle('d-none', !mostrar);
+            if (galeria) {
+                galeria.classList.toggle('d-none', mostrar);
+                galeria.classList.toggle('d-flex', !mostrar);
+            }
             if (textoBtn) textoBtn.textContent = mostrar ? 'Ver foto' : 'Ver en 3D';
             const icon = btnToggle.querySelector('i');
             if (icon) icon.className = mostrar ? 'bi bi-image' : 'bi bi-box';

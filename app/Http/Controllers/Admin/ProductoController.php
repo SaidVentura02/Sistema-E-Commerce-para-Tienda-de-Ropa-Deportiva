@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ActualizarVarianteRequest;
+use App\Http\Requests\ProductoImagenRequest;
+use App\Http\Requests\ProductoModelo3DRequest;
+use App\Http\Requests\ProductoRequest;
+use App\Http\Requests\VarianteRequest;
 use App\Models\Producto;
 use App\Models\Marca;
 use App\Models\Categoria;
@@ -16,7 +21,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ProductoController extends Controller
@@ -124,9 +128,9 @@ class ProductoController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(ProductoRequest $request)
     {
-        $datos = $this->validarDatos($request);
+        $datos = $request->validated();
         $datos['slug'] = $this->generarSlug($datos['nombre']);
         $datos['destacado'] = $datos['destacado'] ?? false;
         $datos['activo'] = false;
@@ -136,9 +140,9 @@ class ProductoController extends Controller
         return response()->json(['message' => 'Producto registrado correctamente.', 'producto' => $producto], 201);
     }
 
-    public function update(Request $request, Producto $producto)
+    public function update(ProductoRequest $request, Producto $producto)
     {
-        $datos = $this->validarDatos($request, $producto);
+        $datos = $request->validated();
 
         DB::transaction(function () use ($producto, $datos) {
             $producto = Producto::lockForUpdate()->findOrFail($producto->id);
@@ -206,20 +210,9 @@ class ProductoController extends Controller
         return response()->json(['stock_minimo' => $stockMinimo, 'variantes' => $variantes]);
     }
 
-    public function guardarVariante(Request $request, Producto $producto)
+    public function guardarVariante(VarianteRequest $request, Producto $producto)
     {
-        $datos = $request->validate([
-            'talla_id' => ['required', 'integer', 'exists:tallas,id'],
-            'color_id' => ['required', 'integer', 'exists:colores,id', Rule::unique('variantes_productos')->where(fn($q) => $q->where('producto_id', $producto->id)->where('talla_id', $request->input('talla_id')))],
-            'sku' => ['required', 'string', 'max:60', 'unique:variantes_productos,sku'],
-            'codigo_barras' => ['nullable', 'string', 'max:80', 'unique:variantes_productos,codigo_barras']
-        ], [
-            'color_id.unique' => 'El producto ya tiene una variante con esta combinación de talla y color.',
-            'sku.unique' => 'El SKU ya está registrado en otra variante.',
-            'codigo_barras.unique' => 'El código de barras ya está registrado.',
-            'talla_id.exists' => 'Seleccione una talla válida.',
-            'color_id.exists' => 'Seleccione un color válido.'
-        ]);
+        $datos = $request->validated();
 
         $datos['stock'] = 0;
         $datos['activo'] = true;
@@ -233,17 +226,11 @@ class ProductoController extends Controller
         return response()->json(['message' => 'Variante registrada correctamente.', 'variante' => $variante], 201);
     }
 
-    public function actualizarVariante(Request $request, Producto $producto, VarianteProducto $variante)
+    public function actualizarVariante(ActualizarVarianteRequest $request, Producto $producto, VarianteProducto $variante)
     {
         abort_unless((int) $variante->producto_id === (int) $producto->id, 404);
 
-        $datos = $request->validate([
-            'sku' => ['required', 'string', 'max:60', Rule::unique('variantes_productos', 'sku')->ignore($variante->id)],
-            'codigo_barras' => ['nullable', 'string', 'max:80', Rule::unique('variantes_productos', 'codigo_barras')->ignore($variante->id)]
-        ], [
-            'sku.unique' => 'El SKU ya está registrado en otra variante.',
-            'codigo_barras.unique' => 'El código de barras ya está registrado.'
-        ]);
+        $datos = $request->validated();
 
         $variante->update($datos);
 
@@ -296,17 +283,8 @@ class ProductoController extends Controller
         ]);
     }
 
-    public function guardarImagen(Request $request, Producto $producto)
+    public function guardarImagen(ProductoImagenRequest $request, Producto $producto)
     {
-        $request->validate([
-            'imagen' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
-        ], [
-            'imagen.required' => 'Seleccione una imagen.',
-            'imagen.image' => 'El archivo seleccionado debe ser una imagen válida.',
-            'imagen.mimes' => 'Solo se permiten imágenes JPG, JPEG, PNG y WebP.',
-            'imagen.max' => 'La imagen no puede superar los 2 MB.'
-        ]);
-
         $imagen = $request->file('imagen');
         $producto->update([
             'imagen_blob' => $imagen->get(),
@@ -319,17 +297,8 @@ class ProductoController extends Controller
         ]);
     }
 
-    public function guardarModelo3D(Request $request, Producto $producto)
+    public function guardarModelo3D(ProductoModelo3DRequest $request, Producto $producto)
     {
-        $request->validate([
-            'modelo_3d' => ['required', 'file', 'extensions:glb', 'max:20480']
-        ], [
-            'modelo_3d.required' => 'Seleccione un modelo 3D.',
-            'modelo_3d.file' => 'El archivo seleccionado no es válido.',
-            'modelo_3d.extensions' => 'Solo se permiten modelos en formato GLB.',
-            'modelo_3d.max' => 'El modelo 3D no puede superar los 20 MB.'
-        ]);
-
         $archivo = $request->file('modelo_3d');
         $cabecera = file_get_contents($archivo->getRealPath(), false, null, 0, 12);
         if ($cabecera === false || strlen($cabecera) !== 12 || substr($cabecera, 0, 4) !== 'glTF') {
@@ -363,39 +332,6 @@ class ProductoController extends Controller
 
         return response()->json([
             'message' => 'Modelo 3D retirado correctamente.'
-        ]);
-    }
-
-    private function validarDatos(Request $request, ?Producto $producto = null): array
-    {
-        $marca = Rule::exists('marcas', 'id');
-        $tienda = Rule::exists('tiendas', 'id');
-
-        if (!$producto || (int) $request->input('marca_id') !== (int) $producto->marca_id) {
-            $marca->where('activa', true);
-        }
-
-        if (!$producto || (int) $request->input('tienda_id') !== (int) $producto->tienda_id) {
-            $tienda->where('activa', true);
-        }
-
-        return $request->validate([
-            'nombre' => ['required', 'string', 'max:150'],
-            'descripcion' => ['nullable', 'string', 'max:5000'],
-            'marca_id' => ['required', 'integer', $marca],
-            'categoria_id' => ['required', 'integer', 'exists:categorias,id'],
-            'disciplina_id' => ['required', 'integer', 'exists:disciplinas,id'],
-            'tienda_id' => ['required', 'integer', $tienda],
-            'genero' => ['required', Rule::in(['Hombre', 'Mujer', 'Unisex'])],
-            'precio' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
-            'precio_oferta' => ['nullable', 'numeric', 'decimal:0,2', 'min:0.01', 'lt:precio'],
-            'destacado' => ['required', 'boolean']
-        ], [
-            'marca_id.exists' => 'Seleccione una marca válida y disponible.',
-            'tienda_id.exists' => 'Seleccione una sucursal válida y disponible.',
-            'genero.in' => 'Seleccione un género válido.',
-            'precio_oferta.lt' => 'El precio de oferta debe ser menor que el precio normal.',
-            'precio.min' => 'El precio debe ser mayor que cero.'
         ]);
     }
 

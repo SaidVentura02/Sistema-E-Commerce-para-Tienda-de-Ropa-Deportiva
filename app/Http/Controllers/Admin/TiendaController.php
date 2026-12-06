@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TiendaRequest;
 use App\Models\Tienda;
 use App\Models\Departamento;
 use App\Models\Municipio;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class TiendaController extends Controller
 {
@@ -34,9 +34,9 @@ class TiendaController extends Controller
         return response()->json($tienda);
     }
 
-    public function store(Request $request)
+    public function store(TiendaRequest $request)
     {
-        $datos = $this->validarDatos($request);
+        $datos = $request->validated();
         unset($datos['departamento_id']);
         $datos['activa'] = true;
 
@@ -48,9 +48,9 @@ class TiendaController extends Controller
         return response()->json($tienda, 201);
     }
 
-    public function update(Request $request, Tienda $tienda)
+    public function update(TiendaRequest $request, Tienda $tienda)
     {
-        $datos = $this->validarDatos($request, $tienda);
+        $datos = $request->validated();
         unset($datos['departamento_id']);
         $tienda->update($datos);
 
@@ -113,66 +113,5 @@ class TiendaController extends Controller
                     'activo'
                 ])
         );
-    }
-
-    private function validarDatos(
-        Request $request,
-        ?Tienda $tienda = null
-    ): array {
-        $nombreUnico = Rule::unique('tiendas', 'nombre');
-        $rtnUnico = Rule::unique('tiendas', 'rtn');
-        if ($tienda) {
-            $nombreUnico->ignore($tienda->id);
-            $rtnUnico->ignore($tienda->id);
-        }
-        return $request->validate([
-            'departamento_id' => [
-                'required',
-                'exists:departamentos,id',
-            ],
-            'municipio_id' => [
-                'required',
-                Rule::exists('municipios', 'id')
-                    ->where(
-                        'departamento_id',
-                        $request->input('departamento_id')
-                    ),
-            ],
-            'nombre' => [
-                'required',
-                'string',
-                'max:100',
-                $nombreUnico,
-            ],
-            'razon_social' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
-            'rtn' => [
-                'required',
-                'regex:/^[0-9]{14}$/',
-                $rtnUnico,
-            ],
-            'codigo_establecimiento' => [
-                'required',
-                'regex:/^[0-9]{3}$/',
-            ],
-            'direccion' => [
-                'required',
-                'string',
-                'max:1000',
-            ],
-            'telefono' => [
-                'nullable',
-                'string',
-                'max:20',
-            ],
-            'correo' => [
-                'nullable',
-                'email',
-                'max:150',
-            ],
-        ]);
     }
 }

@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProveedorMarcasRequest;
+use App\Http\Requests\ProveedorProductoRequest;
+use App\Http\Requests\ProveedorRequest;
 use App\Models\Proveedor;
 use App\Models\Departamento;
 use App\Models\Marca;
 use App\Models\Producto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ProveedorController extends Controller
@@ -32,18 +34,18 @@ class ProveedorController extends Controller
         return response()->json($proveedor);
     }
 
-    public function store(Request $request)
+    public function store(ProveedorRequest $request)
     {
-        $datos = $this->validarDatos($request);
+        $datos = $request->validated();
         unset($datos['departamento_id']);
         $datos['activo'] = true;
         $proveedor = Proveedor::create($datos);
         return response()->json($proveedor->load('municipio.departamento'), 201);
     }
 
-    public function update(Request $request, Proveedor $proveedor)
+    public function update(ProveedorRequest $request, Proveedor $proveedor)
     {
-        $datos = $this->validarDatos($request, $proveedor);
+        $datos = $request->validated();
         unset($datos['departamento_id']);
         $proveedor->update($datos);
         return response()->json($proveedor->load('municipio.departamento'));
@@ -74,9 +76,9 @@ class ProveedorController extends Controller
         return response()->json(Marca::orderBy('nombre')->get(['id', 'nombre']));
     }
 
-    public function actualizarMarcas(Request $request, Proveedor $proveedor)
+    public function actualizarMarcas(ProveedorMarcasRequest $request, Proveedor $proveedor)
     {
-        $datos = $request->validate(['marcas' => ['present', 'array'],'marcas.*' => ['required', 'integer', 'distinct', 'exists:marcas,id'], ]);
+        $datos = $request->validated();
 
         DB::transaction(function () use ($proveedor, $datos) {
             $proveedor = Proveedor::lockForUpdate()->findOrFail($proveedor->id);
@@ -126,13 +128,9 @@ class ProveedorController extends Controller
         return response()->json($productos);
     }
 
-    public function guardarProducto(Request $request, Proveedor $proveedor)
+    public function guardarProducto(ProveedorProductoRequest $request, Proveedor $proveedor)
     {
-        $datos = $request->validate([
-            'producto_id' => ['required', 'exists:productos,id'],
-            'costo_referencia' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'],
-            'codigo_proveedor' => ['nullable', 'string', 'max:80'],
-        ]);
+        $datos = $request->validated();
 
         DB::transaction(function () use ($proveedor, $datos) {
             $proveedor = Proveedor::lockForUpdate()->findOrFail($proveedor->id);
@@ -195,27 +193,6 @@ class ProveedorController extends Controller
         return response()->json([
             'producto' => $producto->only(['id', 'nombre', 'precio', 'marca_id', 'tienda_id', 'activo']),
             'proveedores' => $proveedores,
-        ]);
-    }
-
-    private function validarDatos(Request $request, ?Proveedor $proveedor = null): array
-    {
-        $nombreUnico = Rule::unique('proveedores', 'nombre');
-        $rtnUnico = Rule::unique('proveedores', 'rtn');
-
-        if ($proveedor) {
-            $nombreUnico->ignore($proveedor->id);
-            $rtnUnico->ignore($proveedor->id);
-        }
-
-        return $request->validate([
-            'nombre' => ['required', 'string', 'max:150', $nombreUnico],
-            'rtn' => ['required', 'regex:/^[0-9]{14}$/', $rtnUnico],
-            'departamento_id' => ['required', 'exists:departamentos,id'],
-            'municipio_id' => ['required', Rule::exists('municipios', 'id')->where('departamento_id', $request->input('departamento_id'))],
-            'telefono' => ['nullable', 'string', 'max:20'],
-            'correo' => ['nullable', 'email', 'max:150'],
-            'direccion' => ['nullable', 'string', 'max:255'],
         ]);
     }
 }

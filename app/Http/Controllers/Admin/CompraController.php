@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CompraAnularRequest;
+use App\Http\Requests\CompraPagoRequest;
+use App\Http\Requests\CompraTransferenciaRequest;
 use App\Models\Compra;
 use App\Models\Proveedor;
 use App\Models\Tienda;
@@ -257,14 +260,9 @@ class CompraController extends Controller
         ]);
     }
 
-    public function anular(Request $request, Compra $compra)
+    public function anular(CompraAnularRequest $request, Compra $compra)
     {
-        $datos = $request->validate([
-            'motivo' => 'required|string|max:1000'
-        ], [
-            'motivo.required' => 'Debes indicar el motivo de anulación.',
-            'motivo.max' => 'El motivo no puede superar los 1000 caracteres.'
-        ]);
+        $datos = $request->validated();
 
         $compra = $this->servicio->anular($compra->id, $datos['motivo']);
 
@@ -318,14 +316,9 @@ class CompraController extends Controller
     }
 
     //generacion de referencia bancaria simulada
-    public function generarTransferencia(Request $request, Compra $compra, FinancieroService $financiero)
+    public function generarTransferencia(CompraTransferenciaRequest $request, Compra $compra, FinancieroService $financiero)
     {
-        $datos = $request->validate([
-            'cuenta_bancaria_id' => 'required|integer|exists:cuentas_bancarias,id'
-        ], [
-            'cuenta_bancaria_id.required' => 'Selecciona una cuenta bancaria.',
-            'cuenta_bancaria_id.exists' => 'La cuenta bancaria no existe.'
-        ]);
+        $datos = $request->validated();
 
         $transferencia = $financiero->generarTransferenciaCompra($compra->id, $datos['cuenta_bancaria_id']);
 
@@ -336,20 +329,9 @@ class CompraController extends Controller
     }
 
     //confirmacion del pago
-    public function pagar(Request $request, Compra $compra, FinancieroService $financiero)
+    public function pagar(CompraPagoRequest $request, Compra $compra, FinancieroService $financiero)
     {
-        $datos = $request->validate([
-            'cuenta_bancaria_id' => 'required|integer|exists:cuentas_bancarias,id',
-            'metodo_pago_id' => 'required|integer|exists:metodos_pago,id',
-            'referencia' => 'nullable|string|max:100',
-            'tarjeta' => 'nullable|string|in:SIM-VISA,SIM-MASTERCARD,SIM-AMEX'
-        ], [
-            'cuenta_bancaria_id.required' => 'Selecciona una cuenta bancaria.',
-            'cuenta_bancaria_id.exists' => 'La cuenta bancaria no existe.',
-            'metodo_pago_id.required' => 'Selecciona un método de pago.',
-            'metodo_pago_id.exists' => 'El método de pago no existe.',
-            'tarjeta.in' => 'Selecciona una tarjeta simulada válida.'
-        ]);
+        $datos = $request->validated();
 
         $compra = $financiero->pagarCompra($compra->id, $datos['cuenta_bancaria_id'], $datos['metodo_pago_id'], $request->user()->id, $datos['referencia'] ?? null, $datos['tarjeta'] ?? null);
 

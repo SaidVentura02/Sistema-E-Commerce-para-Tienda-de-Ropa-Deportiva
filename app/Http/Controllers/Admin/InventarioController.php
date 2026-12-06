@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AjustarStockRequest;
+use App\Http\Requests\SalidaInventarioRequest;
+use App\Http\Requests\TrasladoInventarioRequest;
 use App\Models\Inventario;
 use App\Models\VarianteProducto;
 use App\Models\MovimientoInventario;
@@ -79,14 +82,9 @@ class InventarioController extends Controller
     }
 
     //ajustar existencias segun conteo fisico
-    public function ajustar(Request $request, VarianteProducto $variante, InventarioService $inventario)
+    public function ajustar(AjustarStockRequest $request, VarianteProducto $variante, InventarioService $inventario)
     {
-        $data = $request->validate([
-            'tienda_id' => ['required', 'integer', Rule::exists('tiendas', 'id')->where('activa', true)],
-            'stock_esperado' => 'required|integer|min:0|max:2147483647',
-            'stock' => 'required|integer|min:0|max:999999',
-            'motivo' => 'required|string|max:150',
-        ]);
+        $data = $request->validated();
 
         $movimiento = $inventario->ajustarStock($variante->id, $data['tienda_id'], $data['stock'], $request->user()->id, $data['motivo'], $data['stock_esperado']);
 
@@ -97,28 +95,11 @@ class InventarioController extends Controller
     }
 
     //registrar salidas de mercancia
-    public function salida(Request $request, VarianteProducto $variante, InventarioService $inventario)
+    public function salida(SalidaInventarioRequest $request, VarianteProducto $variante, InventarioService $inventario)
     {
-        $destinosPermitidos = [
-            'DANOS' => ['DESECHO', 'OTRO'],
-            'PERDIDA' => ['DESCONOCIDO'],
-            'DEVOLUCION_PROVEEDOR' => ['PROVEEDOR'],
-            'DONACION' => ['PERSONA', 'ORGANIZACION'],
-            'USO_INTERNO' => ['DEPARTAMENTO'],
-            'OTROS' => ['OTRO'],
-        ];
+        $data = $request->validated();
 
-        $data = $request->validate([
-            'tienda_id' => ['required', 'integer', Rule::exists('tiendas', 'id')->where('activa', true)],
-            'cantidad' => 'required|integer|min:1|max:999999',
-            'motivo_salida' => ['required', Rule::in(array_keys($destinosPermitidos))],
-            'stock_esperado' => 'required|integer|min:0|max:2147483647',
-            'destino' => 'required|string|max:150',
-            'destinatario' => 'nullable|string|max:150',
-            'motivo' => 'required|string|max:150',
-        ]);
-
-        if (!in_array($data['destino'], $destinosPermitidos[$data['motivo_salida']], true)) {
+        if (!in_array($data['destino'], SalidaInventarioRequest::DESTINOS[$data['motivo_salida']], true)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['destino' => 'El destino no corresponde al motivo de salida seleccionado.']);
         }
 
@@ -141,16 +122,9 @@ class InventarioController extends Controller
     }
 
     //trasladar mercancia entre sucursales
-    public function trasladar(Request $request, VarianteProducto $variante, InventarioService $inventario)
+    public function trasladar(TrasladoInventarioRequest $request, VarianteProducto $variante, InventarioService $inventario)
     {
-        $data = $request->validate([
-            'tienda_origen_id' => ['required', 'integer', Rule::exists('tiendas', 'id')->where('activa', true)],
-            'tienda_destino_id' => ['required', 'integer', 'different:tienda_origen_id', Rule::exists('tiendas', 'id')->where('activa', true)],
-            'cantidad' => 'required|integer|min:1|max:999999',
-            'motivo' => 'required|string|max:150',
-            'stock_origen_esperado' => 'required|integer|min:0|max:2147483647',
-            'stock_destino_esperado' => 'required|integer|min:0|max:2147483647',
-        ]);
+        $data = $request->validated();
 
         $traslado = $inventario->trasladarStock($variante->id, $data['tienda_origen_id'], $data['tienda_destino_id'], $data['cantidad'], $request->user()->id, $data['motivo'], $data['stock_origen_esperado'], $data['stock_destino_esperado']);
 

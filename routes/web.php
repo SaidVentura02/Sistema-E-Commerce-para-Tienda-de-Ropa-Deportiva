@@ -83,27 +83,21 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
 
 
     // Administración de sucursales
-    Route::get('tiendas', [TiendaController::class, 'index'])->name('tiendas.index');
     Route::get('tiendas/listado', [TiendaController::class, 'listado'])->name('tiendas.listado');
     Route::get('tiendas/departamentos', [TiendaController::class, 'departamentos'])->name('tiendas.departamentos');
     Route::get('tiendas/departamentos/{departamento}/municipios', [TiendaController::class, 'municipios'])->name('tiendas.municipios');
     Route::get('tiendas/{tienda}/productos', [TiendaController::class, 'productos'])->name('tiendas.productos');
-    Route::get('tiendas/{tienda}', [TiendaController::class, 'show'])->name('tiendas.show');
-    Route::post('tiendas', [TiendaController::class, 'store'])->name('tiendas.store');
-    Route::put('tiendas/{tienda}', [TiendaController::class, 'update'])->name('tiendas.update');
+    Route::resource('tiendas', TiendaController::class)->only(['index', 'show', 'store', 'update']);
     Route::patch('tiendas/{tienda}/estado', [TiendaController::class, 'cambiarEstado'])->name('tiendas.estado');
 
     // Administración de proveedores
-    Route::get('proveedores', [ProveedorController::class, 'index'])->name('proveedores.index');
     Route::get('proveedores/listado', [ProveedorController::class, 'listado'])->name('proveedores.listado');
     Route::get('proveedores/departamentos', [ProveedorController::class, 'departamentos'])->name('proveedores.departamentos');
     Route::get('proveedores/departamentos/{departamento}/municipios', [ProveedorController::class, 'municipios'])->name('proveedores.municipios');
     Route::get('proveedores/marcas-disponibles', [ProveedorController::class, 'marcasDisponibles'])->name('proveedores.marcas.disponibles');
     Route::get('proveedores/comparar/{producto}', [ProveedorController::class, 'compararCostos'])->name('proveedores.comparar');
 
-    Route::get('proveedores/{proveedor}', [ProveedorController::class, 'show'])->name('proveedores.show');
-    Route::post('proveedores', [ProveedorController::class, 'store'])->name('proveedores.store');
-    Route::put('proveedores/{proveedor}', [ProveedorController::class, 'update'])->name('proveedores.update');
+    Route::resource('proveedores', ProveedorController::class)->only(['index', 'show', 'store', 'update'])->parameters(['proveedores' => 'proveedor']);
     Route::patch('proveedores/{proveedor}/estado', [ProveedorController::class, 'cambiarEstado'])->name('proveedores.estado');
 
     Route::put('proveedores/{proveedor}/marcas', [ProveedorController::class, 'actualizarMarcas'])->name('proveedores.marcas.update');
@@ -113,12 +107,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::patch('proveedores/{proveedor}/productos/{producto}/estado', [ProveedorController::class, 'cambiarEstadoProducto'])->name('proveedores.productos.estado');
 
     // Administración de productos
-    Route::get('productos', [AdminProductoController::class, 'index'])->name('productos.index');
     Route::get('productos/listado', [AdminProductoController::class, 'listado'])->name('productos.listado');
     Route::get('productos/catalogos', [AdminProductoController::class, 'catalogos'])->name('productos.catalogos');
-    Route::get('productos/{producto}', [AdminProductoController::class, 'show'])->name('productos.show');
-    Route::post('productos', [AdminProductoController::class, 'store'])->name('productos.store');
-    Route::put('productos/{producto}', [AdminProductoController::class, 'update'])->name('productos.update');
+    Route::resource('productos', AdminProductoController::class)->only(['index', 'show', 'store', 'update']);
     Route::patch('productos/{producto}/estado', [AdminProductoController::class, 'cambiarEstado'])->name('productos.estado');
     Route::get('productos/{producto}/variantes', [AdminProductoController::class, 'variantes'])->name('productos.variantes');
     Route::get('productos/{producto}/proveedores', [AdminProductoController::class, 'proveedores'])->name('productos.proveedores');
@@ -132,7 +123,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::delete('productos/{producto}/modelo-3d', [AdminProductoController::class, 'retirarModelo3D'])->name('productos.modelo3d.destroy');
 
         // Administración de compras
-    Route::get('compras', [CompraController::class, 'index'])->name('compras.index');
     Route::get('compras/listado', [CompraController::class, 'listado'])->name('compras.listado');
     Route::get('compras/catalogos', [CompraController::class, 'catalogos'])->name('compras.catalogos');
     Route::get('compras/mercancia/{proveedor}', [CompraController::class, 'mercancia'])->name('compras.mercancia');
@@ -146,16 +136,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::get('tesoreria/referencias', [\App\Http\Controllers\Admin\TesoreriaController::class, 'referencias'])->name('tesoreria.referencias');
 
 
-    Route::get('compras/{compra}', [CompraController::class, 'show'])->name('compras.show');
-    Route::post('compras', [CompraController::class, 'store'])->name('compras.store');
-    Route::put('compras/{compra}', [CompraController::class, 'update'])->name('compras.update');
+    Route::resource('compras', CompraController::class)->only(['index', 'show', 'store', 'update']);
     Route::patch('compras/{compra}/anular', [CompraController::class, 'anular'])->name('compras.anular');
 
     // Administración de inventario
-    Route::get('inventarios', [InventarioController::class, 'index'])->name('inventarios.index');
     Route::get('inventarios/listado', [InventarioController::class, 'listado'])->name('inventarios.listado');
     Route::get('inventarios/movimientos', [InventarioController::class, 'movimientos'])->name('inventarios.movimientos');
-    Route::get('inventarios/{variante}', [InventarioController::class, 'show'])->name('inventarios.show');
+    Route::resource('inventarios', InventarioController::class)->only(['index', 'show'])->parameters(['inventarios' => 'variante']);
     Route::post('inventarios/{variante}/ajustar', [InventarioController::class, 'ajustar'])->name('inventarios.ajustar');
     Route::post('inventarios/{variante}/salida', [InventarioController::class, 'salida'])->name('inventarios.salida');
     Route::post('inventarios/{variante}/trasladar', [InventarioController::class, 'trasladar'])->name('inventarios.trasladar');

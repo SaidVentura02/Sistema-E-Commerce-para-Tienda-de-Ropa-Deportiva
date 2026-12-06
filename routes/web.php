@@ -55,8 +55,8 @@ Route::middleware(['auth', 'rol:Cliente'])->group(function () {
     Route::put('/mi-perfil/datos', [PerfilController::class, 'actualizarDatos'])->name('perfil.datos.update');
     Route::put('/mi-perfil/fiscal', [PerfilController::class, 'actualizarFiscal'])->name('perfil.fiscal.update');
     Route::post('/mi-perfil/direcciones', [PerfilController::class, 'guardarDireccion'])->name('perfil.direcciones.store');
+    Route::put('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'actualizarDireccion'])->name('perfil.direcciones.update');
     Route::patch('/mi-perfil/direcciones/{direccion}/principal', [PerfilController::class, 'marcarPrincipal'])->name('perfil.direcciones.principal');
-    Route::patch('/mi-perfil/direcciones/{direccion}/predeterminada', [PerfilController::class, 'marcarPredeterminada'])->name('perfil.direcciones.predeterminada');
     Route::delete('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'eliminarDireccion'])->name('perfil.direcciones.destroy');
 
     Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
@@ -168,6 +168,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::resource('compras', CompraController::class)->only(['store', 'update']);
     Route::patch('compras/{compra}/anular', [CompraController::class, 'anular'])->name('compras.anular');
     Route::get('tesoreria/referencias', [\App\Http\Controllers\Admin\TesoreriaController::class, 'referencias'])->name('tesoreria.referencias');
+
 });
 
 // Redirección unificada de /operador/dashboard al dashboard compartido

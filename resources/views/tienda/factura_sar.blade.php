@@ -10,12 +10,19 @@
     <link href="{{ asset('css/factura-sar.css') }}" rel="stylesheet">
 </head>
 <body class="py-4">
+@php
+    $rolUsuario = Auth::user()?->role?->nombre;
+    $esPersonalInterno = in_array($rolUsuario, ['Administrador', 'Operador'], true);
+    $rutaRegreso = $esPersonalInterno ? route('pedidos.index') : route('inicio');
+    $textoRegreso = $esPersonalInterno ? 'Volver a pedidos' : 'Volver a la tienda';
+@endphp
+
 <div class="container" style="max-width: 860px;">
 
     {{-- Barra superior de navegación (oculta al imprimir) --}}
     <div class="bg-white border border-dark p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
-        <a href="{{ route('inicio') }}" class="sc-btn-black">
-            <i class="bi bi-arrow-left"></i> Volver a la tienda
+        <a href="{{ $rutaRegreso }}" class="sc-btn-black">
+            <i class="bi bi-arrow-left"></i> {{ $textoRegreso }}
         </a>
 
         <button type="button" onclick="window.print()" class="sc-btn-white">
@@ -23,14 +30,16 @@
         </button>
     </div>
 
-    {{-- Confirmación visual de compra --}}
-    <div class="bg-dark text-white p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 no-print" role="alert">
-        <div class="small">
-            <i class="bi bi-check-circle-fill me-2"></i>
-            <strong class="text-uppercase">¡Gracias por tu compra!</strong> Tu comprobante fiscal ha sido emitido correctamente.
+    {{-- Confirmación visual de compra (solo clientes) --}}
+    @unless($esPersonalInterno)
+        <div class="bg-dark text-white p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 no-print" role="alert">
+            <div class="small">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <strong class="text-uppercase">¡Gracias por tu compra!</strong> Tu comprobante fiscal ha sido emitido correctamente.
+            </div>
+            <a href="{{ route('catalogo.index') }}" class="sc-btn-white py-1 px-3">Seguir comprando</a>
         </div>
-        <a href="{{ route('catalogo.index') }}" class="sc-btn-white py-1 px-3">Seguir comprando</a>
-    </div>
+    @endunless
 
     @php
         $tienda = $factura->caiRango->tienda ?? null;
@@ -39,7 +48,9 @@
         $tipoDoc = $factura->caiRango->tipo_documento ?? '01';
         $rangoIni = $estab . '-' . $punto . '-' . $tipoDoc . '-' . str_pad((string) ($factura->caiRango->rango_inicial ?? 1), 8, '0', STR_PAD_LEFT);
         $rangoFin = $estab . '-' . $punto . '-' . $tipoDoc . '-' . str_pad((string) ($factura->caiRango->rango_final ?? 1), 8, '0', STR_PAD_LEFT);
-        $baseGravada15 = max(0, round((float) $factura->subtotal - (float) $factura->descuentos, 2));
+
+        $descuentoReglaMonto = round((float) ($factura->descuentos ?? 0), 2);
+        $baseGravada15 = max(0, round((float) $factura->subtotal - $descuentoReglaMonto, 2));
 
         $pedido = $factura->pedido_id
             ? \Illuminate\Support\Facades\DB::table('pedidos')->where('id', $factura->pedido_id)->first()
@@ -80,9 +91,16 @@
             }
         }
 
-        $descuentoAplicadoNombre = !empty($factura->descuento_id) && \Illuminate\Support\Facades\Schema::hasTable('descuentos')
-            ? \Illuminate\Support\Facades\DB::table('descuentos')->where('id', $factura->descuento_id)->value('nombre')
-            : null;
+        $descuentoAplicadoNombre = null;
+        if (!empty($factura->descuento_id) && \Illuminate\Support\Facades\Schema::hasTable('descuentos')) {
+            $reglaDesc = \Illuminate\Support\Facades\DB::table('descuentos')->where('id', $factura->descuento_id)->first();
+            if ($reglaDesc) {
+                $porcentajeFmt = rtrim(rtrim(number_format((float) $reglaDesc->porcentaje, 2), '0'), '.');
+                $descuentoAplicadoNombre = str_contains($reglaDesc->nombre, '%')
+                    ? $reglaDesc->nombre
+                    : $reglaDesc->nombre . ' (' . $porcentajeFmt . '%)';
+            }
+        }
 
         $entero = (int) floor((float) $factura->total);
         $centavos = str_pad((string) round(((float) $factura->total - $entero) * 100), 2, '0', STR_PAD_LEFT);
@@ -138,10 +156,17 @@
                 <div class="small fw-bold text-uppercase mb-1">
                     <i class="bi bi-truck me-1"></i> Envío a domicilio
                 </div>
-                <p class="small mb-1">
-                    <strong>Gracias por su compra.</strong> Su pedido será enviado a la dirección:
-                    <strong>{{ $direccionEntrega ?: 'Dirección registrada en su perfil' }}</strong>.
-                </p>
+                @unless($esPersonalInterno)
+                    <p class="small mb-1">
+                        <strong>Gracias por su compra.</strong> Su pedido será enviado a la dirección:
+                        <strong>{{ $direccionEntrega ?: 'Dirección registrada en su perfil' }}</strong>.
+                    </p>
+                @else
+                    <p class="small mb-1">
+                        <strong>Dirección de entrega:</strong>
+                        <strong>{{ $direccionEntrega ?: 'Dirección registrada en el pedido' }}</strong>.
+                    </p>
+                @endunless
                 <p class="small text-muted mb-0">
                     Tiempo estimado de entrega: <strong>24 a 48 horas hábiles</strong> a partir de la confirmación de su pago.
                 </p>
@@ -151,10 +176,17 @@
                 <div class="small fw-bold text-uppercase mb-1">
                     <i class="bi bi-shop me-1"></i> Retiro en tienda
                 </div>
-                <p class="small mb-1">
-                    <strong>Gracias por su compra.</strong> Puede recoger su pedido en la sucursal
-                    <strong>{{ $tienda->nombre ?? 'Sport Center' }}</strong>.
-                </p>
+                @unless($esPersonalInterno)
+                    <p class="small mb-1">
+                        <strong>Gracias por su compra.</strong> Puede recoger su pedido en la sucursal
+                        <strong>{{ $tienda->nombre ?? 'Sport Center' }}</strong>.
+                    </p>
+                @else
+                    <p class="small mb-1">
+                        <strong>Sucursal de retiro:</strong>
+                        <strong>{{ $tienda->nombre ?? 'Sport Center' }}</strong>.
+                    </p>
+                @endunless
                 <p class="small mb-0">
                     <strong>Ubicación de la tienda:</strong> {{ $tienda->direccion ?? 'Dirección de sucursal no disponible' }}
                     @if(!empty($tienda->telefono)) · <strong>Tel:</strong> {{ $tienda->telefono }} @endif
@@ -267,7 +299,7 @@
                             @endif
                         </td>
                         <td class="text-end" style="color: #e32b2b;">
-                            {{ (float) $factura->descuentos > 0 ? '- L ' . number_format((float) $factura->descuentos, 2) : 'L 0.00' }}
+                            {{ $descuentoReglaMonto > 0 ? '- L ' . number_format($descuentoReglaMonto, 2) : 'L 0.00' }}
                         </td>
                     </tr>
                     <tr>
@@ -307,10 +339,10 @@
         </div>
     </div>
 
-    {{-- Botón inferior para volver a la tienda --}}
+    {{-- Botón inferior de navegación --}}
     <div class="text-center mt-4 no-print">
-        <a href="{{ route('inicio') }}" class="sc-btn-black py-3 px-4">
-            <i class="bi bi-shop"></i> Volver a la tienda
+        <a href="{{ $rutaRegreso }}" class="sc-btn-black py-3 px-4">
+            <i class="bi {{ $esPersonalInterno ? 'bi-box-seam' : 'bi-shop' }}"></i> {{ $textoRegreso }}
         </a>
     </div>
 

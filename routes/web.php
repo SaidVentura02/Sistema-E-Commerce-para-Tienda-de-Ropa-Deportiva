@@ -1,6 +1,5 @@
 <?php
 
-
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ProveedorController;
@@ -57,14 +56,34 @@ Route::middleware(['auth', 'rol:Cliente'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/procesar', [CheckoutController::class, 'procesar'])->name('checkout.procesar');
     Route::post('/checkout/verificar-transferencia', [CheckoutController::class, 'verificarTransferencia'])->middleware('throttle:30,1')->name('checkout.verificar-transferencia');
-
 });
 
-// Panel de Administración
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
+// Rutas compartidas entre Administrador y Operador
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador,Operador'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Inventario operativo
+    Route::get('inventarios/listado', [InventarioController::class, 'listado'])->name('inventarios.listado');
+    Route::get('inventarios/movimientos', [InventarioController::class, 'movimientos'])->name('inventarios.movimientos');
+    Route::resource('inventarios', InventarioController::class)->only(['index', 'show'])->parameters(['inventarios' => 'variante']);
+    Route::post('inventarios/{variante}/ajustar', [InventarioController::class, 'ajustar'])->name('inventarios.ajustar');
+    Route::post('inventarios/{variante}/salida', [InventarioController::class, 'salida'])->name('inventarios.salida');
+    Route::post('inventarios/{variante}/trasladar', [InventarioController::class, 'trasladar'])->name('inventarios.trasladar');
+
+    // Consulta y recepción de compras / comprobantes
+    Route::get('compras/listado', [CompraController::class, 'listado'])->name('compras.listado');
+    Route::get('compras/catalogos', [CompraController::class, 'catalogos'])->name('compras.catalogos');
+    Route::get('compras/mercancia/{proveedor}', [CompraController::class, 'mercancia'])->name('compras.mercancia');
+    Route::get('compras/comparar/{producto}', [CompraController::class, 'comparar'])->name('compras.comparar');
+    Route::post('compras/{compra}/recibir', [CompraController::class, 'recibir'])->name('compras.recibir');
+    Route::get('compras/{compra}/comprobante', [CompraController::class, 'comprobante'])->name('compras.comprobante');
+    Route::resource('compras', CompraController::class)->only(['index', 'show']);
+});
+
+// Rutas exclusivas de Administración
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
+    Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
 
     Route::get('marcas/listado', [MarcaController::class, 'listado'])->name('marcas.listado');
     Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -80,7 +99,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
 
     Route::get('colores/listado', [ColorController::class, 'listado'])->name('colores.listado');
     Route::resource('colores', ColorController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['colores' => 'color']);
-
 
     // Administración de sucursales
     Route::get('tiendas/listado', [TiendaController::class, 'listado'])->name('tiendas.listado');
@@ -116,47 +134,28 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::post('productos/{producto}/variantes', [AdminProductoController::class, 'guardarVariante'])->name('productos.variantes.store');
     Route::put('productos/{producto}/variantes/{variante}', [AdminProductoController::class, 'actualizarVariante'])->name('productos.variantes.update');
     Route::patch('productos/{producto}/variantes/{variante}/estado', [AdminProductoController::class, 'cambiarEstadoVariante'])->name('productos.variantes.estado');
-    // Archivos de las imagenes de productos
+
+    // Archivos de las imágenes de productos
     Route::get('productos/{producto}/multimedia', [AdminProductoController::class, 'multimedia'])->name('productos.multimedia');
     Route::post('productos/{producto}/imagen', [AdminProductoController::class, 'guardarImagen'])->name('productos.imagen.store');
     Route::post('productos/{producto}/modelo-3d', [AdminProductoController::class, 'guardarModelo3D'])->name('productos.modelo3d.store');
     Route::delete('productos/{producto}/modelo-3d', [AdminProductoController::class, 'retirarModelo3D'])->name('productos.modelo3d.destroy');
 
-        // Administración de compras
-    Route::get('compras/listado', [CompraController::class, 'listado'])->name('compras.listado');
-    Route::get('compras/catalogos', [CompraController::class, 'catalogos'])->name('compras.catalogos');
-    Route::get('compras/mercancia/{proveedor}', [CompraController::class, 'mercancia'])->name('compras.mercancia');
-    Route::get('compras/comparar/{producto}', [CompraController::class, 'comparar'])->name('compras.comparar');
-
+    // Operaciones financieras y de gestión de compras exclusivas de administración
     Route::get('compras/cuentas-bancarias', [CompraController::class, 'cuentasBancarias'])->name('compras.cuentas-bancarias');
     Route::post('compras/{compra}/generar-transferencia', [CompraController::class, 'generarTransferencia'])->name('compras.generar-transferencia');
     Route::post('compras/{compra}/pagar', [CompraController::class, 'pagar'])->name('compras.pagar');
-    Route::post('compras/{compra}/recibir', [CompraController::class, 'recibir'])->name('compras.recibir');
-    Route::get('compras/{compra}/comprobante', [CompraController::class, 'comprobante'])->name('compras.comprobante');
-    Route::get('tesoreria/referencias', [\App\Http\Controllers\Admin\TesoreriaController::class, 'referencias'])->name('tesoreria.referencias');
-
-
-    Route::resource('compras', CompraController::class)->only(['index', 'show', 'store', 'update']);
+    Route::resource('compras', CompraController::class)->only(['store', 'update']);
     Route::patch('compras/{compra}/anular', [CompraController::class, 'anular'])->name('compras.anular');
-
-    // Administración de inventario
-    Route::get('inventarios/listado', [InventarioController::class, 'listado'])->name('inventarios.listado');
-    Route::get('inventarios/movimientos', [InventarioController::class, 'movimientos'])->name('inventarios.movimientos');
-    Route::resource('inventarios', InventarioController::class)->only(['index', 'show'])->parameters(['inventarios' => 'variante']);
-    Route::post('inventarios/{variante}/ajustar', [InventarioController::class, 'ajustar'])->name('inventarios.ajustar');
-    Route::post('inventarios/{variante}/salida', [InventarioController::class, 'salida'])->name('inventarios.salida');
-    Route::post('inventarios/{variante}/trasladar', [InventarioController::class, 'trasladar'])->name('inventarios.trasladar');
-
-
+    Route::get('tesoreria/referencias', [\App\Http\Controllers\Admin\TesoreriaController::class, 'referencias'])->name('tesoreria.referencias');
 });
 
-// Panel de Operador
-Route::view('/operador/dashboard', 'operador.dashboard')
-    ->middleware(['auth', 'rol:Operador'])
+// Redirección unificada de /operador/dashboard al dashboard compartido
+Route::get('/operador/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'rol:Operador,Administrador'])
     ->name('operador.dashboard');
 
-
-//pedidos y facturacion
+// Pedidos y facturación
 Route::middleware(['auth', 'rol:Cliente,Administrador,Operador'])->group(function () {
     Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'index'])->name('pedidos.index');
     Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->name('factura.sar');
@@ -165,7 +164,6 @@ Route::middleware(['auth', 'rol:Cliente,Administrador,Operador'])->group(functio
 Route::middleware(['auth', 'rol:Administrador,Operador'])->group(function () {
     Route::patch('/pedidos/{pedido}/estado', [\App\Http\Controllers\PedidoController::class, 'actualizarEstado'])->name('pedidos.estado');
 });
-
 
 // API de Ubicaciones
 Route::prefix('api/ubicacion')->name('api.ubicacion.')->group(function () {

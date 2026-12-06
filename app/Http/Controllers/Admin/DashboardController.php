@@ -7,6 +7,7 @@ use App\Models\Configuracion;
 use App\Models\Tienda;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -14,24 +15,32 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        $esAdministrador = Auth::user()?->role?->nombre === 'Administrador';
+
         $inicioMes = Carbon::now()->startOfMonth();
         $inicioMesAnterior = Carbon::now()->subMonthNoOverflow()->startOfMonth();
         $finMesAnterior = Carbon::now()->subMonthNoOverflow()->endOfMonth();
 
-        //1. Indicadores del mes actual y anterior
-        $ventasMes = (float) DB::table('facturas')
-            ->where('estado', 'EMITIDA')
-            ->where('fecha_emision', '>=', $inicioMes)
-            ->sum('total');
+        // 1. Indicadores del mes actual y anterior
+        $ventasMes = 0.0;
+        $variacionVentas = 0.0;
+        $ticketPromedio = 0.0;
 
-        $ventasMesAnterior = (float) DB::table('facturas')
-            ->where('estado', 'EMITIDA')
-            ->whereBetween('fecha_emision', [$inicioMesAnterior, $finMesAnterior])
-            ->sum('total');
+        if ($esAdministrador) {
+            $ventasMes = (float) DB::table('facturas')
+                ->where('estado', 'EMITIDA')
+                ->where('fecha_emision', '>=', $inicioMes)
+                ->sum('total');
 
-        $variacionVentas = $ventasMesAnterior > 0
-            ? round((($ventasMes - $ventasMesAnterior) / $ventasMesAnterior) * 100, 1)
-            : ($ventasMes > 0 ? 100.0 : 0.0);
+            $ventasMesAnterior = (float) DB::table('facturas')
+                ->where('estado', 'EMITIDA')
+                ->whereBetween('fecha_emision', [$inicioMesAnterior, $finMesAnterior])
+                ->sum('total');
+
+            $variacionVentas = $ventasMesAnterior > 0
+                ? round((($ventasMes - $ventasMesAnterior) / $ventasMesAnterior) * 100, 1)
+                : ($ventasMes > 0 ? 100.0 : 0.0);
+        }
 
         $pedidosRegistrados = (int) DB::table('pedidos')->where('created_at', '>=', $inicioMes)->count();
         $pedidosMesAnterior = (int) DB::table('pedidos')->whereBetween('created_at', [$inicioMesAnterior, $finMesAnterior])->count();
@@ -40,7 +49,9 @@ class DashboardController extends Controller
             ? round((($pedidosRegistrados - $pedidosMesAnterior) / $pedidosMesAnterior) * 100, 1)
             : ($pedidosRegistrados > 0 ? 100.0 : 0.0);
 
-        $ticketPromedio = $pedidosRegistrados > 0 ? round($ventasMes / $pedidosRegistrados, 2) : 0.0;
+        if ($esAdministrador) {
+            $ticketPromedio = $pedidosRegistrados > 0 ? round($ventasMes / $pedidosRegistrados, 2) : 0.0;
+        }
 
         $pedidosEntregados = (int) DB::table('pedidos')
             ->where('created_at', '>=', $inicioMes)
@@ -49,32 +60,34 @@ class DashboardController extends Controller
 
         $porcentajeEntregados = $pedidosRegistrados > 0 ? round(($pedidosEntregados / $pedidosRegistrados) * 100) : 0;
 
-        //2. Ventas de los ultimos siete dias
+        // 2. Ventas de los últimos siete días (solo administrador)
         $diasSemana = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
         $ventas7Dias = [];
         $totalSemana = 0;
 
-        $ventasPorDia = DB::table('facturas')
-            ->where('estado', 'EMITIDA')
-            ->whereBetween('fecha_emision', [Carbon::now()->subDays(6)->startOfDay(), Carbon::now()->endOfDay()])
-            ->selectRaw('DATE(fecha_emision) as fecha, SUM(total) as monto')
-            ->groupByRaw('DATE(fecha_emision)')
-            ->pluck('monto', 'fecha');
+        if ($esAdministrador) {
+            $ventasPorDia = DB::table('facturas')
+                ->where('estado', 'EMITIDA')
+                ->whereBetween('fecha_emision', [Carbon::now()->subDays(6)->startOfDay(), Carbon::now()->endOfDay()])
+                ->selectRaw('DATE(fecha_emision) as fecha, SUM(total) as monto')
+                ->groupByRaw('DATE(fecha_emision)')
+                ->pluck('monto', 'fecha');
 
-        for ($i = 6; $i >= 0; $i--) {
-            $fecha = Carbon::now()->subDays($i);
-            $montoDia = (float) ($ventasPorDia[$fecha->toDateString()] ?? 0);
-            $totalSemana += $montoDia;
+            for ($i = 6; $i >= 0; $i--) {
+                $fecha = Carbon::now()->subDays($i);
+                $montoDia = (float) ($ventasPorDia[$fecha->toDateString()] ?? 0);
+                $totalSemana += $montoDia;
 
-            $ventas7Dias[] = [
-                'etiqueta' => $diasSemana[$fecha->dayOfWeek],
-                'fecha' => $fecha->format('d/m'),
-                'monto' => $montoDia,
-                'hoy' => $i === 0,
-            ];
+                $ventas7Dias[] = [
+                    'etiqueta' => $diasSemana[$fecha->dayOfWeek],
+                    'fecha' => $fecha->format('d/m'),
+                    'monto' => $montoDia,
+                    'hoy' => $i === 0,
+                ];
+            }
         }
 
-        //3. Inventario critico por sucursal
+        // 3. Inventario crítico por sucursal
         $stockMinimo = Configuracion::stockMinimo();
         $tiendasInventario = Tienda::where('activa', true)->orderBy('nombre')->get(['id', 'nombre']);
         $tiendaInventario = $request->integer('tienda_id');
@@ -121,7 +134,7 @@ class DashboardController extends Controller
             default => $alertasInventario,
         };
 
-        //4. Ultimos pedidos registrados
+        // 4. Últimos pedidos registrados
         $colTotalPedido = collect(['total', 'total_pagar', 'monto_total', 'subtotal'])
             ->first(fn($col) => Schema::hasColumn('pedidos', $col));
 

@@ -147,7 +147,13 @@
                 </div>
                 <div class="d-flex justify-content-between mb-3" style="font-size: 15px;">
                     <span>Envío</span>
-                    <span class="fw-bold text-uppercase">Gratis</span>
+                    @if (isset($resumen['envio']) && (float) $resumen['envio'] > 0)
+                        <span class="fw-bold" id="cart-resumen-envio">L {{ number_format($resumen['envio'], 2) }}</span>
+                    @else
+                        <span class="text-muted small text-uppercase fw-bold" id="cart-resumen-envio" style="letter-spacing: 0.05em;">
+                            Por calcular
+                        </span>
+                    @endif
                 </div>
 
                 <hr>

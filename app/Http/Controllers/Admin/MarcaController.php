@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MarcaRequest;
 use App\Models\Marca;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class MarcaController extends Controller
 {
@@ -19,26 +18,16 @@ class MarcaController extends Controller
         return response()->json(Marca::orderBy('nombre')->get());
     }
 
-    public function store(Request $request)
+    public function store(MarcaRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', 'unique:marcas,nombre'],
-            'activa' => ['required', 'boolean'],
-        ]);
-
-        $marca = Marca::create($datos);
+        $marca = Marca::create($request->validated());
 
         return response()->json($marca, 201);
     }
 
-    public function update(Request $request, Marca $marca)
+    public function update(MarcaRequest $request, Marca $marca)
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', Rule::unique('marcas', 'nombre')->ignore($marca->id)],
-            'activa' => ['required', 'boolean'],
-        ]);
-
-        $marca->update($datos);
+        $marca->update($request->validated());
 
         return response()->json($marca);
     }

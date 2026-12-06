@@ -66,23 +66,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('marcas', [MarcaController::class, 'index'])->name('marcas.index');
     Route::get('marcas/listado', [MarcaController::class, 'listado'])->name('marcas.listado');
-    Route::post('marcas', [MarcaController::class, 'store'])->name('marcas.store');
-    Route::put('marcas/{marca}', [MarcaController::class, 'update'])->name('marcas.update');
-    Route::delete('marcas/{marca}', [MarcaController::class, 'destroy'])->name('marcas.destroy');
+    Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
 
-    Route::get('categorias', [CategoriaController::class, 'index'])->name('categorias.index');
     Route::get('categorias/listado', [CategoriaController::class, 'listado'])->name('categorias.listado');
-    Route::post('categorias', [CategoriaController::class, 'store'])->name('categorias.store');
-    Route::put('categorias/{categoria}', [CategoriaController::class, 'update'])->name('categorias.update');
-    Route::delete('categorias/{categoria}', [CategoriaController::class, 'destroy'])->name('categorias.destroy');
+    Route::resource('categorias', CategoriaController::class)->only(['index', 'store', 'update', 'destroy']);
 
-    Route::get('disciplinas', [DisciplinaController::class, 'index'])->name('disciplinas.index');
     Route::get('disciplinas/listado', [DisciplinaController::class, 'listado'])->name('disciplinas.listado');
-    Route::post('disciplinas', [DisciplinaController::class, 'store'])->name('disciplinas.store');
-    Route::put('disciplinas/{disciplina}', [DisciplinaController::class, 'update'])->name('disciplinas.update');
-    Route::delete('disciplinas/{disciplina}', [DisciplinaController::class, 'destroy'])->name('disciplinas.destroy');
+    Route::resource('disciplinas', DisciplinaController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('tallas', [TallaController::class, 'index'])->name('tallas.index');
     Route::get('tallas/listado', [TallaController::class, 'listado'])->name('tallas.listado');

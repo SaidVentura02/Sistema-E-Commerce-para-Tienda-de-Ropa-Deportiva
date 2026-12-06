@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DisciplinaRequest;
 use App\Models\Disciplina;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class DisciplinaController extends Controller
 {
@@ -19,24 +18,14 @@ class DisciplinaController extends Controller
         return response()->json(Disciplina::orderBy('nombre')->get());
     }
 
-    public function store(Request $request)
+    public function store(DisciplinaRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', 'unique:disciplinas,nombre'],
-            'descripcion' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        return response()->json(Disciplina::create($datos), 201);
+        return response()->json(Disciplina::create($request->validated()), 201);
     }
 
-    public function update(Request $request, Disciplina $disciplina)
+    public function update(DisciplinaRequest $request, Disciplina $disciplina)
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', Rule::unique('disciplinas', 'nombre')->ignore($disciplina->id)],
-            'descripcion' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $disciplina->update($datos);
+        $disciplina->update($request->validated());
 
         return response()->json($disciplina);
     }

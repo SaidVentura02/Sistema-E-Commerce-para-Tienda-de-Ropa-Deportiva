@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CategoriaRequest;
 use App\Models\Categoria;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CategoriaController extends Controller
 {
@@ -19,24 +18,14 @@ class CategoriaController extends Controller
         return response()->json(Categoria::orderBy('nombre')->get());
     }
 
-    public function store(Request $request)
+    public function store(CategoriaRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', 'unique:categorias,nombre'],
-            'descripcion' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        return response()->json(Categoria::create($datos), 201);
+        return response()->json(Categoria::create($request->validated()), 201);
     }
 
-    public function update(Request $request, Categoria $categoria)
+    public function update(CategoriaRequest $request, Categoria $categoria)
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', Rule::unique('categorias', 'nombre')->ignore($categoria->id)],
-            'descripcion' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $categoria->update($datos);
+        $categoria->update($request->validated());
 
         return response()->json($categoria);
     }

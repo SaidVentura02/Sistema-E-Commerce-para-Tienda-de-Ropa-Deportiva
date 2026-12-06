@@ -57,7 +57,6 @@ Route::middleware(['auth', 'rol:Cliente'])->group(function () {
     Route::post('/mi-perfil/direcciones', [PerfilController::class, 'guardarDireccion'])->name('perfil.direcciones.store');
     Route::put('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'actualizarDireccion'])->name('perfil.direcciones.update');
     Route::patch('/mi-perfil/direcciones/{direccion}/principal', [PerfilController::class, 'marcarPrincipal'])->name('perfil.direcciones.principal');
-    Route::patch('/mi-perfil/direcciones/{direccion}/predeterminada', [PerfilController::class, 'marcarPredeterminada'])->name('perfil.direcciones.predeterminada');
     Route::delete('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'eliminarDireccion'])->name('perfil.direcciones.destroy');
 
     Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');

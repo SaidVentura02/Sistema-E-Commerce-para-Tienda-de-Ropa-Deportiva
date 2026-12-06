@@ -23,7 +23,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         View::composer('layouts.tienda', function ($vista) {
-            $vista->with('disciplinasMenu', Disciplina::orderBy('nombre')->pluck('nombre'));
+            $disciplinas = \Illuminate\Support\Facades\Cache::remember(
+                'sportcenter:menu:disciplinas:v2',
+                60,
+                fn () => Disciplina::orderBy('nombre')
+                    ->pluck('nombre')
+                    ->all()
+            );
+
+            $vista->with('disciplinasMenu', $disciplinas);
         });
     }
 }

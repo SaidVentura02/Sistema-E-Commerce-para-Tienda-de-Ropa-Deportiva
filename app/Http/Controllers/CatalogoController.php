@@ -9,6 +9,8 @@ use App\Models\Producto;
 use App\Services\SucursalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\ImagenProducto;
 
 class CatalogoController extends Controller
 {
@@ -17,11 +19,40 @@ class CatalogoController extends Controller
         $tienda_id = $sucursales->id();
         $productos = Producto::disponibleEnSucursal($tienda_id);
 
+        $marcas = Marca::query()
+            ->where('activa', true)
+            ->whereIn('id', (clone $productos)->select('marca_id'))
+            ->selectRaw('? as tipo, nombre', ['marcas'])
+            ->toBase();
+
+        $categorias = Categoria::query()
+            ->whereIn('id', (clone $productos)->select('categoria_id'))
+            ->selectRaw('? as tipo, nombre', ['categorias'])
+            ->toBase();
+
+        $disciplinas = Disciplina::query()
+            ->whereIn('id', (clone $productos)->select('disciplina_id'))
+            ->selectRaw('? as tipo, nombre', ['disciplinas'])
+            ->toBase();
+
+        $consulta = $marcas
+            ->unionAll($categorias)
+            ->unionAll($disciplinas);
+
+        $filtros = DB::query()
+            ->fromSub($consulta, 'filtros')
+            ->orderBy('nombre')
+            ->get()
+            ->groupBy('tipo');
+
         return view('tienda.catalogo', [
             'generos' => ['Hombre', 'Mujer', 'Unisex'],
-            'marcas' => Marca::where('activa', true)->whereIn('id', (clone $productos)->select('marca_id'))->orderBy('nombre')->pluck('nombre'),
-            'categorias' => Categoria::whereIn('id', (clone $productos)->select('categoria_id'))->orderBy('nombre')->pluck('nombre'),
-            'disciplinas' => Disciplina::whereIn('id', (clone $productos)->select('disciplina_id'))->orderBy('nombre')->pluck('nombre'),
+            'marcas' => $filtros->get('marcas', collect())
+                ->pluck('nombre')->all(),
+            'categorias' => $filtros->get('categorias', collect())
+                ->pluck('nombre')->all(),
+            'disciplinas' => $filtros->get('disciplinas', collect())
+                ->pluck('nombre')->all(),
         ]);
     }
 
@@ -45,7 +76,22 @@ class CatalogoController extends Controller
             'nombre', 'imagen_mime', 'modelo_3d',
             'genero', 'precio', 'precio_oferta', 'destacado', 'activo',
         ])
-        ->with(['marca', 'imagenPrincipal'])
+        ->addSelect([
+            'marca_nombre' => Marca::query()
+                ->select('nombre')
+                ->whereColumn('marcas.id', 'productos.marca_id')
+                ->limit(1),
+
+            'imagen_ruta' => ImagenProducto::query()
+                ->select('ruta')
+                ->whereColumn(
+                    'imagenes_producto.producto_id',
+                    'productos.id'
+                )
+                ->where('es_principal', true)
+                ->orderBy('id')
+                ->limit(1),
+        ])
         ->disponibleEnSucursal($sucursales->id());
 
         if (!empty($filtros['q'])) {
@@ -183,15 +229,27 @@ class CatalogoController extends Controller
 
     private function formatear(Producto $producto): array
     {
+        $producto->setRelation(
+            'imagenPrincipal',
+            $producto->imagen_ruta !== null
+                ? new ImagenProducto([
+                    'ruta' => $producto->imagen_ruta,
+                ])
+                : null
+        );
+
         $urlImagen = $producto->url_miniatura;
 
         return [
             'id' => $producto->id,
             'nombre' => $producto->nombre,
-            'marca' => $producto->marca->nombre,
+            'marca' => $producto->marca_nombre,
             'precio' => number_format($producto->precio, 2),
-            'precio_oferta' => $producto->precio_oferta !== null ? number_format($producto->precio_oferta, 2) : null,
-            'imagen' => $urlImagen ?? asset('img/productos/no-disponible.jpg'),
+            'precio_oferta' => $producto->precio_oferta !== null
+                ? number_format($producto->precio_oferta, 2)
+                : null,
+            'imagen' => $urlImagen
+                ?? asset('img/productos/no-disponible.jpg'),
             'tiene_imagen' => $urlImagen !== null,
             'tiene_3d' => !empty($producto->modelo_3d),
             'url' => route('productos.show', $producto->id),

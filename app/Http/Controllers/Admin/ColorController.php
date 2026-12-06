@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ColorRequest;
 use App\Models\Color;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ColorController extends Controller
 {
@@ -19,39 +18,15 @@ class ColorController extends Controller
         return response()->json(Color::orderBy('nombre')->get());
     }
 
-    public function store(Request $request)
+    public function store(ColorRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:50',
-                'unique:colores,nombre'
-            ],
-            'codigo_hex' => [
-                'nullable',
-                'regex:/^#[0-9A-Fa-f]{6}$/'
-            ],
-        ]);
-        return response()->json(Color::create($datos), 201);
+        return response()->json(Color::create($request->validated()), 201);
     }
 
-    public function update(Request $request, Color $color)
+    public function update(ColorRequest $request, Color $color)
     {
-        $datos = $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('colores', 'nombre')
-                    ->ignore($color->id)
-            ],
-            'codigo_hex' => [
-                'nullable',
-                'regex:/^#[0-9A-Fa-f]{6}$/'
-            ],
-        ]);
-        $color->update($datos);
+        $color->update($request->validated());
+
         return response()->json($color);
     }
 

@@ -75,17 +75,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
     Route::get('disciplinas/listado', [DisciplinaController::class, 'listado'])->name('disciplinas.listado');
     Route::resource('disciplinas', DisciplinaController::class)->only(['index', 'store', 'update', 'destroy']);
 
-    Route::get('tallas', [TallaController::class, 'index'])->name('tallas.index');
     Route::get('tallas/listado', [TallaController::class, 'listado'])->name('tallas.listado');
-    Route::post('tallas', [TallaController::class, 'store'])->name('tallas.store');
-    Route::put('tallas/{talla}', [TallaController::class, 'update'])->name('tallas.update');
-    Route::delete('tallas/{talla}', [TallaController::class, 'destroy'])->name('tallas.destroy');
+    Route::resource('tallas', TallaController::class)->only(['index', 'store', 'update', 'destroy']);
 
-    Route::get('colores', [ColorController::class, 'index'])->name('colores.index');
     Route::get('colores/listado', [ColorController::class, 'listado'])->name('colores.listado');
-    Route::post('colores', [ColorController::class, 'store'])->name('colores.store');
-    Route::put('colores/{color}', [ColorController::class, 'update'])->name('colores.update');
-    Route::delete('colores/{color}', [ColorController::class, 'destroy'])->name('colores.destroy');
+    Route::resource('colores', ColorController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['colores' => 'color']);
 
 
     // Administración de sucursales

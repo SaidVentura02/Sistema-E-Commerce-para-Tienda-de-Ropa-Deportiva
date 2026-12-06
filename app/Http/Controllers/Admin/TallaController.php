@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TallaRequest;
 use App\Models\Talla;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class TallaController extends Controller
 {
@@ -24,39 +23,15 @@ class TallaController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(TallaRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:30',
-                Rule::unique('tallas', 'nombre')
-                    ->where('tipo', $request->input('tipo'))
-            ],
-            'tipo' => ['required', Rule::in(['Ropa', 'Calzado', 'Accesorios'])],
-            'orden' => ['required', 'integer', 'min:0', 'max:32767'],
-            'stock_minimo' => ['required', 'integer', 'min:0', 'max:2147483647'],
-        ]);
-        return response()->json(Talla::create($datos), 201);
+        return response()->json(Talla::create($request->validated()), 201);
     }
 
-    public function update(Request $request, Talla $talla)
+    public function update(TallaRequest $request, Talla $talla)
     {
-        $datos = $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:30',
-                Rule::unique('tallas', 'nombre')
-                    ->where('tipo', $request->input('tipo'))
-                    ->ignore($talla->id)
-            ],
-            'tipo' => ['required', Rule::in(['Ropa', 'Calzado', 'Accesorios'])],
-            'orden' => ['required', 'integer', 'min:0', 'max:32767'],
-            'stock_minimo' => ['required', 'integer', 'min:0', 'max:2147483647'],
-        ]);
-        $talla->update($datos);
+        $talla->update($request->validated());
+
         return response()->json($talla);
     }
 

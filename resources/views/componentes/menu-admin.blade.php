@@ -35,8 +35,10 @@
     <i class="bi bi-bag-plus"></i>Compras</a>
 
 <div class="sidebar-section mt-2">
-    REPORTES
+    SEGURIDAD Y REPORTES
 </div>
+<a class="sidebar-link {{ request()->routeIs('admin.usuarios.*') ? 'active' : '' }}" href="{{ route('admin.usuarios.index') }}">
+    <i class="bi bi-people"></i>Usuarios y roles</a>
 <a class="sidebar-link" href="{{ route('admin.dashboard') }}#ventas">
     <i class="bi bi-graph-up-arrow"></i>Reportes de ventas</a>
 <a class="sidebar-link" href="{{ route('admin.dashboard') }}#actividad">

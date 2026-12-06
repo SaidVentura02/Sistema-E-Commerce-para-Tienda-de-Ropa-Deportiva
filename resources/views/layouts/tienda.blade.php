@@ -62,19 +62,6 @@
                 </button>
 
                 <div class="collapse sc-collapse" id="menuPrincipal">
-                    <!--
-                    <div class="d-xl-none py-3 border-bottom">
-                        @auth
-                            <p class="small text-secondary mb-2">Hola, {{ Auth::user()->name }}</p>
-                        @endauth
-                        @guest
-                            <a href="{{ route('login') }}" class="small text-dark text-decoration-none d-block mb-2">Iniciar sesión</a>
-                        @endguest
-                        <div class="d-flex flex-wrap gap-3">
-                            <a href="{{ route('catalogo.index') }}" class="small text-dark text-decoration-none"><i class="bi bi-grid me-1"></i>Catálogo completo</a>
-                            <a href="{{ route('carrito.index') }}" class="small text-dark text-decoration-none"><i class="bi bi-bag me-1"></i>Pedidos y carrito</a>
-                        </div>
-                    </div>-->
                     <ul class="sc-nav">
                         <li><a class="sc-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
                         <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
@@ -94,8 +81,6 @@
                             </ul>
                         </li>
                     </ul>
-
-
 
                     <form class="sc-search d-none d-xl-flex position-relative" role="search" action="{{ route('catalogo.index') }}" method="GET" data-sugerencias="{{ route('catalogo.sugerencias') }}">
                         <input type="search" name="q" maxlength="100" placeholder="Buscar" aria-label="Buscar" autocomplete="off" value="{{ request('q') }}">
@@ -118,6 +103,33 @@
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUsuario">
                                 <li><h6 class="dropdown-header">{{ Auth::user()->name }}</h6></li>
                                 <li><hr class="dropdown-divider"></li>
+                                @if(Auth::user()->role?->nombre === 'Cliente')
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('perfil.index') }}">
+                                            <i class="bi bi-person-gear me-2"></i>Mi perfil
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('pedidos.index') }}">
+                                            <i class="bi bi-bag-check me-2"></i>Mis pedidos
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                @elseif(Auth::user()->role?->nombre === 'Administrador')
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                                            <i class="bi bi-speedometer2 me-2"></i>Panel administrativo
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                @elseif(Auth::user()->role?->nombre === 'Operador')
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('operador.dashboard') }}">
+                                            <i class="bi bi-speedometer2 me-2"></i>Panel de operaciones
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                @endif
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
@@ -150,6 +162,11 @@
                     @endguest
                     <div class="d-flex gap-3">
                         <a href="{{ route('catalogo.index') }}" class="text-dark text-decoration-none">Catálogo</a>
+                        @auth
+                            @if(Auth::user()->role?->nombre === 'Cliente')
+                                <a href="{{ route('perfil.index') }}" class="text-dark text-decoration-none">Mi perfil</a>
+                            @endif
+                        @endauth
                         <a href="{{ route('pedidos.index') }}" class="text-dark text-decoration-none">Mis pedidos</a>
                     </div>
                 </div>

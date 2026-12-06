@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Disciplina;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
@@ -17,6 +18,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         View::composer('layouts.tienda', function ($vista) {
             $vista->with('disciplinasMenu', Disciplina::orderBy('nombre')->pluck('nombre'));
         });

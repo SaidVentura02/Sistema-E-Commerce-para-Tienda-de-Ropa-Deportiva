@@ -8,7 +8,7 @@
     ];
 
     $catalogoHero = collect($catalogoHero)->map(function ($s) {
-        $s['archivo'] = collect(['webp', 'jpg', 'jpeg', 'png'])
+        $s['archivo'] = collect(['opt-2560.webp', 'webp', 'jpg', 'jpeg', 'png'])
             ->map(fn ($ext) => $s['imagen'] . '.' . $ext)
             ->first(fn ($ruta) => file_exists(public_path($ruta)));
         return $s;
@@ -43,7 +43,11 @@
                             <img class="hc-imagen"
                                  src="{{ asset($slide['archivo']) }}"
                                  alt="{{ $slide['titulo'] }}"
-                                 @if ($i > 0) loading="lazy" @endif>
+                                 @if ($slide['archivo'] === $slide['imagen'] . '.opt-2560.webp' && file_exists(public_path($slide['imagen'] . '.opt-1600.webp')))
+                                     srcset="{{ asset($slide['imagen'] . '.opt-1600.webp') }} 1600w, {{ asset($slide['archivo']) }} 2560w"
+                                     sizes="100vw"
+                                 @endif
+                                 @if ($i === 0) fetchpriority="high" loading="eager" @else loading="lazy" decoding="async" @endif>
                         @endif
                         <span class="hc-capa">
                             <span class="hc-titulo">{{ $slide['titulo'] }}</span>

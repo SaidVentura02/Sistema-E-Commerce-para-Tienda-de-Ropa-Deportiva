@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const camposUrl = ['q', 'marca', 'categoria', 'disciplina', 'genero', 'precio_min', 'precio_max', 'orden'];
     let temporizador = null;
+    let peticionActual = null;
 
     const inicial = new URLSearchParams(window.location.search);
     camposUrl.forEach((nombre) => {
@@ -63,6 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const marco = document.createElement('div');
         marco.className = 'ratio ratio-4x3 bg-secondary bg-opacity-10';
         const imagen = document.createElement('img');
+        imagen.loading = 'lazy';
+        imagen.decoding = 'async';
         imagen.src = producto.imagen;
         imagen.alt = producto.tiene_imagen ? producto.nombre : 'Imagen no disponible';
         imagen.style.objectFit = producto.tiene_imagen ? 'cover' : 'contain';
@@ -149,6 +152,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function cargar(numeroPagina = 1) {
+        clearTimeout(temporizador);
+        peticionActual?.abort();
+        const peticion = new AbortController();
+        peticionActual = peticion;
         const consulta = construirParametros(numeroPagina);
         const direccion = consulta ? `${window.location.pathname}?${consulta}` : window.location.pathname;
         window.history.replaceState(null, '', direccion);
@@ -159,8 +166,10 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const respuesta = await fetch(`${urlListado}?${consulta}`, {
                 headers: { 'Accept': 'application/json' },
+                signal: peticion.signal,
             });
 
+            if (peticionActual !== peticion) return;
             if (respuesta.status === 422) {
                 mostrarError('Revisa los valores de los filtros.');
                 return;
@@ -170,11 +179,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error('Respuesta no valida');
             }
 
-            pintar(await respuesta.json());
+            const datos = await respuesta.json();
+            if (peticionActual === peticion) pintar(datos);
         } catch (error) {
-            mostrarError('No se pudo cargar el catálogo. Intenta de nuevo.');
+            if (error.name !== 'AbortError' && peticionActual === peticion) {
+                mostrarError('No se pudo cargar el catálogo. Intenta de nuevo.');
+            }
         } finally {
-            grid.classList.remove('opacity-50');
+            if (peticionActual === peticion) grid.classList.remove('opacity-50');
         }
     }
 

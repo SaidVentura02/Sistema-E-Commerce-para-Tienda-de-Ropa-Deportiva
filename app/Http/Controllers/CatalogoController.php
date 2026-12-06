@@ -164,16 +164,20 @@ class CatalogoController extends Controller
             });
         }
 
-        $productos = $consulta->orderBy('productos.nombre')->get(['productos.id', 'productos.nombre', 'm.nombre as marca']);
+        $productos = $consulta
+            ->select(['productos.id', 'productos.nombre', 'm.nombre as marca'])
+            ->selectRaw('COUNT(*) OVER () AS total_coincidencias')
+            ->orderBy('productos.nombre')->orderBy('productos.id')
+            ->limit(6)->get();
 
         return response()->json([
-            'productos' => $productos->take(6)->map(fn($p) => [
+            'productos' => $productos->map(fn($p) => [
                 'id' => $p->id,
                 'nombre' => $p->nombre,
                 'marca' => $p->marca,
                 'url' => route('productos.show', $p->id)
             ])->values(),
-            'total' => $productos->count()
+            'total' => (int) ($productos->first()?->total_coincidencias ?? 0)
         ]);
     }
 

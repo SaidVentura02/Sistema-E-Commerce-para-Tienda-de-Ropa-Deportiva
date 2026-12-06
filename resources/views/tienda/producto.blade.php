@@ -36,7 +36,7 @@
                 @if (!empty($producto->modelo_3d) && file_exists(public_path($producto->modelo_3d)))
                     <div id="vista-3d" class="w-100 h-100 d-none">
                         <model-viewer
-                            src="{{ asset($producto->modelo_3d) }}"
+                            data-src="{{ asset($producto->modelo_3d) }}"
                             alt="Modelo 3D de {{ $producto->nombre }}"
                             camera-controls
                             auto-rotate
@@ -44,6 +44,7 @@
                             exposure="1"
                             style="width: 100%; height: 100%; background-color: #eceff1;">
                         </model-viewer>
+                        <span id="estado-visor-3d" class="position-absolute top-0 start-0 m-3 p-2 bg-white text-dark small d-none" role="status"></span>
                     </div>
 
                     <button type="button"
@@ -153,9 +154,6 @@
 @push('scripts')
     <script src="{{ asset('js/producto.js') }}" defer></script>
     <script src="{{ asset('js/producto-ui.js') }}" defer></script>
-    @if (!empty($producto->modelo_3d) && file_exists(public_path($producto->modelo_3d)))
-        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-    @endif
 @endpush
 
 @endsection

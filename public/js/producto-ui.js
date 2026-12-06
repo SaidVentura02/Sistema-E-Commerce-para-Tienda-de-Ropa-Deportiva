@@ -6,20 +6,66 @@ document.addEventListener('DOMContentLoaded', () => {
     const vista3d = document.getElementById('vista-3d');
 
     if (btnToggle && vista2d && vista3d) {
+        const visor = vista3d.querySelector('model-viewer');
+        const estado = document.getElementById('estado-visor-3d');
         let mostrando3D = false;
+        let cargandoBiblioteca = false;
+        let modeloListo = false;
 
-        btnToggle.addEventListener('click', () => {
-            mostrando3D = !mostrando3D;
-            vista2d.classList.toggle('d-none', mostrando3D);
-            vista3d.classList.toggle('d-none', !mostrando3D);
-            if (textoBtn) {
-                textoBtn.textContent = mostrando3D ? 'Ver foto' : 'Ver en 3D';
-            }
+        function informar(mensaje) {
+            if (!estado) return;
+            estado.textContent = mensaje;
+            estado.classList.toggle('d-none', !mensaje);
+        }
+
+        function cambiarVista(mostrar) {
+            mostrando3D = mostrar;
+            vista2d.classList.toggle('d-flex', !mostrar);
+            vista2d.classList.toggle('d-none', mostrar);
+            vista3d.classList.toggle('d-none', !mostrar);
+            if (textoBtn) textoBtn.textContent = mostrar ? 'Ver foto' : 'Ver en 3D';
             const icon = btnToggle.querySelector('i');
-            if (icon) {
-                icon.className = mostrando3D ? 'bi bi-image' : 'bi bi-box';
-            }
-        });
+            if (icon) icon.className = mostrar ? 'bi bi-image' : 'bi bi-box';
+            visor?.toggleAttribute('auto-rotate', mostrar);
+        }
+
+        if (visor) {
+            visor.addEventListener('load', () => {
+                modeloListo = true;
+                informar('');
+            });
+            visor.addEventListener('error', () => {
+                modeloListo = false;
+                visor.removeAttribute('src');
+                informar('No se pudo cargar el modelo. Vuelve a la foto para reintentar.');
+            });
+
+            btnToggle.addEventListener('click', async () => {
+                if (cargandoBiblioteca) return;
+                if (mostrando3D) {
+                    cambiarVista(false);
+                    return;
+                }
+                cambiarVista(true);
+                if (modeloListo) return;
+                informar('Cargando visor 3D...');
+                cargandoBiblioteca = true;
+                try {
+                    if (!customElements.get('model-viewer')) {
+                        await import('https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js');
+                        await customElements.whenDefined('model-viewer');
+                    }
+                    if (!visor.hasAttribute('src')) {
+                        visor.setAttribute('src', visor.dataset.src);
+                    }
+                    if (!modeloListo) informar('Cargando modelo 3D...');
+                } catch (error) {
+                    informar('No se pudo cargar el visor 3D. Vuelve a la foto para reintentar.');
+                } finally {
+                    cargandoBiblioteca = false;
+                }
+            });
+        }
     }
 
     // Envío de variante y cantidad al carrito

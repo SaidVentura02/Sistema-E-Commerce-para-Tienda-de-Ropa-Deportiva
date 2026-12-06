@@ -66,7 +66,6 @@
                         <li><a class="sc-bold {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Inicio</a></li>
                         <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
                         <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
-                        <li><a class="sc-bold" href="{{ route('catalogo.index', ['genero' => 'Niños']) }}">Niños</a></li>
                         <li><a href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
                         <li><a class="sc-sale" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                         <li class="dropdown">
@@ -208,7 +207,6 @@
                     <ul class="list-unstyled mb-0">
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Mujer']) }}">Mujer</a></li>
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Hombre']) }}">Hombre</a></li>
-                        <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['genero' => 'Niños']) }}">Niños</a></li>
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['categoria' => 'Accesorios']) }}">Accesorios</a></li>
                         <li><a class="text-white-50 text-decoration-none" href="{{ route('catalogo.index', ['ofertas' => 1]) }}">Ofertas</a></li>
                     </ul>

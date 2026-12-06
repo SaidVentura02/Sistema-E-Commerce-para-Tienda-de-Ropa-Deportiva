@@ -18,7 +18,7 @@ class CatalogoController extends Controller
         $productos = Producto::disponibleEnSucursal($tienda_id);
 
         return view('tienda.catalogo', [
-            'generos' => ['Hombre', 'Mujer', 'Niños', 'Unisex'],
+            'generos' => ['Hombre', 'Mujer', 'Unisex'],
             'marcas' => Marca::where('activa', true)->whereIn('id', (clone $productos)->select('marca_id'))->orderBy('nombre')->pluck('nombre'),
             'categorias' => Categoria::whereIn('id', (clone $productos)->select('categoria_id'))->orderBy('nombre')->pluck('nombre'),
             'disciplinas' => Disciplina::whereIn('id', (clone $productos)->select('disciplina_id'))->orderBy('nombre')->pluck('nombre'),
@@ -32,7 +32,7 @@ class CatalogoController extends Controller
             'marca' => 'nullable|string|max:100',
             'categoria' => 'nullable|string|max:100',
             'disciplina' => 'nullable|string|max:100',
-            'genero' => 'nullable|in:Hombre,Mujer,Niños,Unisex',
+            'genero' => 'nullable|in:Hombre,Mujer,Unisex',
             'precio_min' => 'nullable|numeric|min:0',
             'precio_max' => 'nullable|numeric|min:0',
             'ofertas' => 'nullable|boolean',
@@ -90,7 +90,7 @@ class CatalogoController extends Controller
         }
 
         if (!empty($filtros['genero'])) {
-            $generos = in_array($filtros['genero'], ['Unisex', 'Niños'], true) ? [$filtros['genero']] : [$filtros['genero'], 'Unisex'];
+            $generos = $filtros['genero'] === 'Unisex' ? ['Unisex'] : [$filtros['genero'], 'Unisex'];
             $consulta->whereIn('genero', $generos);
         }
 

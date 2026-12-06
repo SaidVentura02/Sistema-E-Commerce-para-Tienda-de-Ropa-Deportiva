@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\Admin\ProveedorController;
 use App\Http\Controllers\Admin\ProductoController as AdminProductoController;
 use App\Http\Controllers\Admin\ConfiguracionController;
@@ -47,8 +48,16 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Rutas protegidas para clientes autenticados (Carrito, Checkout y Facturación)
+// Rutas protegidas para clientes autenticados (Perfil, Carrito, Checkout y Facturación)
 Route::middleware(['auth', 'rol:Cliente'])->group(function () {
+    Route::get('/mi-perfil', [PerfilController::class, 'index'])->name('perfil.index');
+    Route::put('/mi-perfil/datos', [PerfilController::class, 'actualizarDatos'])->name('perfil.datos.update');
+    Route::put('/mi-perfil/fiscal', [PerfilController::class, 'actualizarFiscal'])->name('perfil.fiscal.update');
+    Route::post('/mi-perfil/direcciones', [PerfilController::class, 'guardarDireccion'])->name('perfil.direcciones.store');
+    Route::patch('/mi-perfil/direcciones/{direccion}/principal', [PerfilController::class, 'marcarPrincipal'])->name('perfil.direcciones.principal');
+    Route::patch('/mi-perfil/direcciones/{direccion}/predeterminada', [PerfilController::class, 'marcarPredeterminada'])->name('perfil.direcciones.predeterminada');
+    Route::delete('/mi-perfil/direcciones/{direccion}', [PerfilController::class, 'eliminarDireccion'])->name('perfil.direcciones.destroy');
+
     Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
     Route::patch('/carrito/actualizar', [CarritoController::class, 'actualizar'])->name('carrito.actualizar');
     Route::delete('/carrito/eliminar/{varianteId}', [CarritoController::class, 'eliminar'])->name('carrito.eliminar');

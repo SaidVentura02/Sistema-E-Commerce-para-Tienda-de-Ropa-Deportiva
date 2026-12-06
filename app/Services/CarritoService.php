@@ -67,10 +67,12 @@ class CarritoService
         foreach ($items as $item) {
             $imagen = asset('img/productos/no-disponible.jpg');
 
-            if (!empty($item->imagen_mime)) {
+            if ($url = ImagenProductoService::urlArchivo($item->ruta_imagen, true)) {
+                $imagen = $url;
+            } elseif (!empty($item->imagen_mime)) {
                 $imagen = route('productos.imagen', $item->producto_id);
-            } elseif ($item->ruta_imagen && file_exists(public_path($item->ruta_imagen))) {
-                $imagen = asset($item->ruta_imagen);
+            } elseif ($item->ruta_imagen && is_file(public_path($item->ruta_imagen))) {
+                $imagen = ImagenProductoService::urlConMiniatura($item->ruta_imagen, true);
             }
 
             $resultado[$item->variante_id] = [

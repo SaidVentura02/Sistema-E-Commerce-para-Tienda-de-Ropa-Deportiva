@@ -54,8 +54,8 @@
             <div class="col sc-home-product-col">
                 <a href="{{ route('productos.show', $producto->id) }}" class="sc-home-product-card">
                     <div class="sc-home-product-media">
-                        @if ($producto->url_imagen)
-                            <img src="{{ $producto->url_imagen }}" alt="{{ $producto->nombre }}" loading="lazy" decoding="async">
+                        @if ($producto->url_miniatura)
+                            <img src="{{ $producto->url_miniatura }}" alt="{{ $producto->nombre }}" loading="lazy" decoding="async">
                         @else
                             <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
                                 <i class="bi bi-bag fs-1"></i>
@@ -122,8 +122,8 @@
                 <div class="col sc-home-product-col">
                     <a href="{{ route('productos.show', $producto->id) }}" class="sc-home-product-card">
                         <div class="sc-home-product-media">
-                            @if ($producto->url_imagen)
-                                <img src="{{ $producto->url_imagen }}" alt="{{ $producto->nombre }}" loading="lazy" decoding="async">
+                            @if ($producto->url_miniatura)
+                                <img src="{{ $producto->url_miniatura }}" alt="{{ $producto->nombre }}" loading="lazy" decoding="async">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
                                     <i class="bi bi-bag fs-1"></i>

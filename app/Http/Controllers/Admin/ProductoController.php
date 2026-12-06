@@ -17,6 +17,7 @@ use App\Models\Talla;
 use App\Models\Color;
 use App\Models\VarianteProducto;
 use App\Models\Configuracion;
+use App\Services\ImagenProductoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -283,17 +284,12 @@ class ProductoController extends Controller
         ]);
     }
 
-    public function guardarImagen(ProductoImagenRequest $request, Producto $producto)
+    public function guardarImagen(ProductoImagenRequest $request, Producto $producto, ImagenProductoService $imagenes)
     {
-        $imagen = $request->file('imagen');
-        $producto->update([
-            'imagen_blob' => $imagen->get(),
-            'imagen_mime' => $imagen->getMimeType()
-        ]);
-
+        $url = $imagenes->guardar($producto, $request->file('imagen'));
         return response()->json([
             'message' => 'Imagen del producto actualizada correctamente.',
-            'url_imagen' => route('productos.imagen', ['id' => $producto->id, 'v' => Str::uuid()->toString()])
+            'url_imagen' => $url
         ]);
     }
 

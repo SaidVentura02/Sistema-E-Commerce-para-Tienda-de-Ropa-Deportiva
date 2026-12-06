@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Services\ImagenProductoService;
 
 class Producto extends Model
 {
@@ -71,14 +72,27 @@ class Producto extends Model
 
     public function getUrlImagenAttribute(): ?string
     {
+        $ruta = $this->relationLoaded('imagenPrincipal') ? $this->imagenPrincipal?->ruta : null;
+        if ($url = ImagenProductoService::urlArchivo($ruta)) {
+            return $url;
+        }
         if (!empty($this->imagen_mime)) {
             return route('productos.imagen', $this->id);
         }
-
-        if ($this->relationLoaded('imagenPrincipal') && $this->imagenPrincipal && file_exists(public_path($this->imagenPrincipal->ruta))) {
-            return asset($this->imagenPrincipal->ruta);
+        if ($ruta && is_file(public_path($ruta))) {
+            return asset($ruta);
         }
-
         return null;
+    }
+    public function getUrlMiniaturaAttribute(): ?string
+    {
+        $ruta = $this->relationLoaded('imagenPrincipal') ? $this->imagenPrincipal?->ruta : null;
+        if ($url = ImagenProductoService::urlArchivo($ruta, true)) {
+            return $url;
+        }
+        if (empty($this->imagen_mime) && $ruta && is_file(public_path($ruta))) {
+            return ImagenProductoService::urlConMiniatura($ruta, true);
+        }
+        return $this->url_imagen;
     }
 }

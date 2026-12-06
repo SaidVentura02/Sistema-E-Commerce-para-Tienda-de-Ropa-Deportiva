@@ -183,7 +183,7 @@ class CatalogoController extends Controller
 
     private function formatear(Producto $producto): array
     {
-        $urlImagen = $producto->url_imagen;
+        $urlImagen = $producto->url_miniatura;
 
         return [
             'id' => $producto->id,

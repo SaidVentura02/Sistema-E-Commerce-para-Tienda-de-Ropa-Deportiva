@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Producto;
 use App\Services\InventarioService;
+use App\Services\ImagenProductoService;
 use App\Services\SucursalService;
 use App\Models\VarianteProducto;
 use Illuminate\Http\Request;
@@ -49,19 +50,24 @@ class ProductoController extends Controller
 
     public function imagen($id)
     {
-        $producto = Producto::select('id', 'imagen_blob', 'imagen_mime')->findOrFail($id);
-
-        if (!empty($producto->imagen_blob)) {
-            return response($producto->imagen_blob)
-                ->header('Content-Type', $producto->imagen_mime ?: 'image/jpeg')
-                ->header('Cache-Control', 'public, max-age=86400');
+        $producto = Producto::select('id', 'imagen_mime')->with('imagenPrincipal')->findOrFail($id);
+        $ruta = $producto->imagenPrincipal?->ruta;
+        if ($url = ImagenProductoService::urlArchivo($ruta)) {
+            return redirect()->to($url)->header('Cache-Control', 'no-cache');
         }
-
-        $imagenRelacion = $producto->imagenPrincipal()->first();
-        if ($imagenRelacion && file_exists(public_path($imagenRelacion->ruta))) {
-            return response()->file(public_path($imagenRelacion->ruta));
+        // Solo se consulta el binario antiguo cuando no existe una copia pública válida.
+        if (in_array($producto->imagen_mime, ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'], true)) {
+            $blob = Producto::whereKey($id)->value('imagen_blob');
+            if (!empty($blob)) {
+                return response($blob)
+                    ->header('Content-Type', $producto->imagen_mime)
+                    ->header('X-Content-Type-Options', 'nosniff')
+                    ->header('Cache-Control', 'public, max-age=300');
+            }
         }
-
+        if ($ruta && is_file(public_path($ruta))) {
+            return response()->file(public_path($ruta));
+        }
         abort(404);
     }
 

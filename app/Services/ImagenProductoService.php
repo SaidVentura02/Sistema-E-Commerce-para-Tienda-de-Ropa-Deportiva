@@ -96,9 +96,12 @@ class ImagenProductoService
             $producto->imagenes()->where('es_principal', true)->update(['es_principal' => false]);
             $producto->imagenes()->create(['ruta' => $rutaPublica, 'es_principal' => true, 'orden' => 0]);
             if (!$migracion) {
-                // Una nueva foto no debe mostrar un BLOB histórico distinto si falla el disco.
-                // El binario anterior no se borra; queda como respaldo histórico no servido.
-                $producto->update(['imagen_mime' => null]);
+                // Mantener la fotografia actual disponible
+                // en todos los entornos que comparten TiDB.
+                $producto->update([
+                    'imagen_blob' => $bytes,
+                    'imagen_mime' => $mime,
+                ]);
             }
             return asset($rutaPublica);
         } catch (\Throwable $e) {

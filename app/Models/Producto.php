@@ -77,7 +77,13 @@ class Producto extends Model
             return $url;
         }
         if (!empty($this->imagen_mime)) {
-            return route('productos.imagen', $this->id);
+            $parametros = ['id' => $this->id];
+
+            if (ImagenProductoService::rutaControlada($ruta)) {
+                $parametros['v'] = basename($ruta);
+            }
+
+            return route('productos.imagen', $parametros);
         }
         if ($ruta && is_file(public_path($ruta))) {
             return asset($ruta);

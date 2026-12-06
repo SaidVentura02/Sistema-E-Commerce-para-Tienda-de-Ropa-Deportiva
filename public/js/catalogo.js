@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorCatalogo = document.getElementById('errorCatalogo');
     const btnLimpiar = document.getElementById('btnLimpiar');
 
-    const camposUrl = ['q', 'marca', 'categoria', 'disciplina', 'genero', 'precio_min', 'precio_max', 'orden'];
+    const camposUrl = ['q', 'marca', 'categoria', 'disciplina', 'genero', 'talla_id', 'precio_min', 'precio_max', 'orden'];
     let temporizador = null;
     let peticionActual = null;
 
@@ -195,11 +195,11 @@ document.addEventListener('DOMContentLoaded', () => {
         temporizador = setTimeout(() => cargar(1), 400);
     }
 
-    ['q', 'precio_min', 'precio_max'].forEach((nombre) => {
+    ['q', 'precio_min', 'precio_max', 'talla_id'].forEach((nombre) => {
         form.elements[nombre].addEventListener('input', programarCarga);
     });
 
-    ['marca', 'categoria', 'disciplina', 'genero', 'orden', 'ofertas'].forEach((nombre) => {
+    ['marca', 'categoria', 'disciplina', 'genero', 'talla_id', 'orden', 'ofertas'].forEach((nombre) => {
         form.elements[nombre].addEventListener('change', () => cargar(1));
     });
 

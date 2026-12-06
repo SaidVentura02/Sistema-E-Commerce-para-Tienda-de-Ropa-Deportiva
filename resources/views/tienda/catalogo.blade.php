@@ -104,6 +104,22 @@
                 </div>
 
                 <div class="sc-filter-group">
+                    <label for="talla_id" class="form-label">
+                        Talla
+                    </label>
+
+                    <select class="form-select" id="talla_id" name="talla_id">
+                        <option value="">Todas</option>
+
+                        @foreach ($tallas as $talla)
+                            <option value="{{ $talla['id'] }}">
+                                {{ $talla['nombre'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>                
+
+                <div class="sc-filter-group">
                     <span class="form-label d-block">Precio (L)</span>
                     <div class="row g-2">
                         <div class="col-6">

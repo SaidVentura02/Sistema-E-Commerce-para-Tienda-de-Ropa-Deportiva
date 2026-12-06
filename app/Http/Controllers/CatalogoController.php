@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\ImagenProducto;
+use App\Models\Talla;
 
 class CatalogoController extends Controller
 {
@@ -22,22 +23,38 @@ class CatalogoController extends Controller
         $marcas = Marca::query()
             ->where('activa', true)
             ->whereIn('id', (clone $productos)->select('marca_id'))
-            ->selectRaw('? as tipo, nombre', ['marcas'])
+            ->selectRaw('? as tipo, nombre, id as valor', ['marcas'])
             ->toBase();
 
         $categorias = Categoria::query()
             ->whereIn('id', (clone $productos)->select('categoria_id'))
-            ->selectRaw('? as tipo, nombre', ['categorias'])
+            ->selectRaw('? as tipo, nombre, id as valor', ['categorias'])
             ->toBase();
 
         $disciplinas = Disciplina::query()
             ->whereIn('id', (clone $productos)->select('disciplina_id'))
-            ->selectRaw('? as tipo, nombre', ['disciplinas'])
+            ->selectRaw('? as tipo, nombre, id as valor', ['disciplinas'])
             ->toBase();
+
+        $tallas = Talla::query()
+            ->whereHas('variantes', function ($v) use ($tienda_id) {
+                $v->where('activo', true)
+                    ->whereHas('producto', function ($p) {
+                        $p->where('activo', true);
+                    })
+                    ->whereHas('inventarios', function ($i) use ($tienda_id) {
+                        $i->where('tienda_id', $tienda_id)
+                            ->where('stock', '>', 0);
+                    });
+            })
+            ->selectRaw('? as tipo, nombre, MIN(id) as valor', ['tallas'])
+            ->groupBy('nombre')
+            ->toBase();   
 
         $consulta = $marcas
             ->unionAll($categorias)
-            ->unionAll($disciplinas);
+            ->unionAll($disciplinas)
+            ->unionAll($tallas);
 
         $filtros = DB::query()
             ->fromSub($consulta, 'filtros')
@@ -53,6 +70,13 @@ class CatalogoController extends Controller
                 ->pluck('nombre')->all(),
             'disciplinas' => $filtros->get('disciplinas', collect())
                 ->pluck('nombre')->all(),
+            'tallas' => $filtros->get('tallas', collect())
+                ->map(fn ($fila) => [
+                    'id' => (int) $fila->valor,
+                    'nombre' => $fila->nombre,
+                ])
+                ->values()
+                ->all(),                
         ]);
     }
 
@@ -69,6 +93,7 @@ class CatalogoController extends Controller
             'ofertas' => 'nullable|boolean',
             'orden' => 'nullable|in:recientes,precio_asc,precio_desc,nombre',
             'page' => 'nullable|integer|min:1',
+            'talla_id' => 'nullable|integer|min:1',
         ]);
 
         $consulta = Producto::select([
@@ -134,6 +159,30 @@ class CatalogoController extends Controller
         if (!empty($filtros['disciplina'])) {
             $consulta->whereHas('disciplina', fn ($disciplina) => $disciplina->where('nombre', $filtros['disciplina']));
         }
+
+
+        if (!empty($filtros['talla_id'])) {
+            $tienda_id = $sucursales->id();
+
+            $consulta->whereHas('variantes', function ($v) use (
+                $filtros,
+                $tienda_id
+            ) {
+                $v->where('activo', true)
+                    ->whereIn('talla_id', Talla::query()
+                        ->select('id')
+                        ->whereIn('nombre', Talla::query()
+                            ->select('nombre')
+                            ->where('id', $filtros['talla_id'])
+                        )
+                    )
+                    ->whereHas('inventarios', function ($i) use ($tienda_id) {
+                        $i->where('tienda_id', $tienda_id)
+                            ->where('stock', '>', 0);
+                    });
+            });
+        }
+          
 
         if (!empty($filtros['genero'])) {
             $generos = $filtros['genero'] === 'Unisex' ? ['Unisex'] : [$filtros['genero'], 'Unisex'];

@@ -6,7 +6,7 @@
     if (form && badge) {
         const contarFiltros = () => {
             let total = 0;
-            ['q', 'genero', 'marca', 'categoria', 'disciplina', 'precio_min', 'precio_max'].forEach((id) => {
+            ['q', 'genero', 'marca', 'categoria', 'disciplina', 'talla_id', 'precio_min', 'precio_max'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el && el.value.trim() !== '') {
                     total++;

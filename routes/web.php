@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\UbicacionApiController;
 use App\Http\Controllers\Admin\TallaController;
 use App\Http\Controllers\Admin\ColorController;
 use App\Http\Controllers\Admin\TiendaController;
+use App\Http\Controllers\Admin\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de la tienda (visitantes y clientes)
@@ -95,6 +96,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador,O
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
     Route::get('dashboard/estadisticas', [EstadisticasController::class, 'index'])->name('dashboard.estadisticas');
     Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
+
+    // Gestión de usuarios y roles
+    Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::post('usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+    Route::put('usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+    Route::patch('usuarios/{usuario}/rol', [UsuarioController::class, 'actualizarRol'])->name('usuarios.rol');
+    Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
+    Route::delete('usuarios/{usuario}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
 
     Route::get('marcas/listado', [MarcaController::class, 'listado'])->name('marcas.listado');
     Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);

@@ -19,4 +19,7 @@ Route::view('/home-3d-demo', 'tienda.home-3d-demo')
     ->name('home.3d.demo');
     
 Route::view('/home', 'tienda.home')
-    ->name('home');    
+    ->name('home');
+    
+Route::view('/home/tenis-3d', 'tienda.superstar-3d')
+    ->name('home.tenis3d');    

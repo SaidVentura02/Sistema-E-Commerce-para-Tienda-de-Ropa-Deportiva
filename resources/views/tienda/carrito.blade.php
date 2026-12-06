@@ -1,48 +1,176 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mi carrito | Tienda deportiva</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="{{ asset('css/carrito.css') }}" rel="stylesheet">
-  <link href="{{ asset('css/carrito-offcanvas.css') }}" rel="stylesheet">
-</head>
-<body>
-<header class="site-header">
-  <div class="container-xl d-flex align-items-center justify-content-between header-inner">
-    <a class="brand" href="#"><span class="brand-symbol"><i class="bi bi-lightning-charge-fill"></i></span><span>TIENDA <strong>DEPORTIVA</strong><small>MOVE YOUR WORLD</small></span></a>
-    <nav class="main-nav d-none d-lg-flex" aria-label="Navegación principal"><a href="#">Inicio</a><a href="#">Hombre</a><a href="#">Mujer</a><a href="#">Calzado</a><a href="#">Ofertas</a></nav>
-    <div class="header-actions"><button class="header-icon d-none d-sm-flex" aria-label="Buscar"><i class="bi bi-search"></i></button><button class="header-icon d-none d-sm-flex" aria-label="Mi cuenta"><i class="bi bi-person"></i></button><span class="header-icon cart-circle" title="Carrito"><i class="bi bi-bag"></i><b id="mini-count">3</b></span><button class="header-icon d-lg-none" aria-label="Abrir menú" data-bs-toggle="offcanvas" data-bs-target="#menuMobile"><i class="bi bi-list"></i></button></div>
-  </div>
-</header>
-<div class="offcanvas offcanvas-end" tabindex="-1" id="menuMobile" aria-labelledby="menuTitle"><div class="offcanvas-header"><h5 id="menuTitle">Menú</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button></div><div class="offcanvas-body"><nav class="d-flex flex-column gap-3"><a href="#">Inicio</a><a href="#">Hombre</a><a href="#">Mujer</a><a href="#">Calzado</a><a href="#">Ofertas</a></nav></div></div>
-<div class="promo-strip"><div class="container-xl"><i class="bi bi-truck"></i> ENVÍOS A TODO HONDURAS <span>•</span> COMPRA SEGURA <span>•</span> RETIRO EN TIENDA</div></div>
-<main class="container-xl py-4 py-lg-5">
-  <div class="breadcrumb-line"><a href="#">Inicio</a><i class="bi bi-chevron-right"></i><a href="#">Tienda</a><i class="bi bi-chevron-right"></i><span>Carrito</span></div>
-  <div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-2"><div><div class="eyebrow"><span></span> TU PRÓXIMA META COMIENZA AQUÍ</div><h1>Tu carrito<span class="green-dot">.</span></h1><p>Revisa tus artículos antes de continuar con tu compra.</p></div><div class="step-indicator"><span class="current">1. Carrito</span><i class="bi bi-arrow-right"></i><span>2. Datos</span><i class="bi bi-arrow-right"></i><span>3. Pago</span></div></div>
-  <div class="row g-4 align-items-start">
-    <section class="col-lg-8" aria-label="Artículos del carrito">
-      <div class="cart-panel"><div class="panel-heading d-flex align-items-center justify-content-between"><h2>Mis productos <span id="item-label">3 artículos</span></h2><button id="clear-cart" class="text-action" type="button"><i class="bi bi-trash3"></i> Vaciar carrito</button></div>
-        <div id="cart-list">
-          <article class="cart-item" data-price="650" data-store="Tegucigalpa"><div class="item-img"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=520&q=85" alt="Camiseta deportiva de demostración" onerror="this.style.display='none';this.parentElement.classList.add('image-fallback')"><i class="bi bi-person-arms-up fallback-icon"></i></div><div class="item-info"><span class="item-category">ROPA DEPORTIVA · FÚTBOL</span><h3>Camiseta Training Pro</h3><p>Talla M <span>•</span> Negro</p><div class="store-label"><i class="bi bi-geo-alt"></i> Sucursal Tegucigalpa</div><button class="remove-item" type="button"><i class="bi bi-x-circle"></i> Eliminar</button></div><div class="item-controls"><strong class="item-total">L 650.00</strong><span class="unit-price">L 650.00 c/u</span><div class="quantity"><button type="button" class="minus" aria-label="Reducir cantidad">−</button><output>1</output><button type="button" class="plus" aria-label="Aumentar cantidad">+</button></div></div></article>
-          <article class="cart-item" data-price="1450" data-store="San Pedro Sula"><div class="item-img"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=520&q=85" alt="Calzado running de demostración" onerror="this.style.display='none';this.parentElement.classList.add('image-fallback')"><i class="bi bi-lightning fallback-icon"></i></div><div class="item-info"><span class="item-category">CALZADO · RUNNING</span><h3>Tenis Velocity Run</h3><p>Talla 42 <span>•</span> Rojo</p><div class="store-label"><i class="bi bi-geo-alt"></i> Sucursal San Pedro Sula</div><button class="remove-item" type="button"><i class="bi bi-x-circle"></i> Eliminar</button></div><div class="item-controls"><strong class="item-total">L 1,450.00</strong><span class="unit-price">L 1,450.00 c/u</span><div class="quantity"><button type="button" class="minus" aria-label="Reducir cantidad">−</button><output>1</output><button type="button" class="plus" aria-label="Aumentar cantidad">+</button></div></div></article>
-          <article class="cart-item" data-price="420" data-store="Tegucigalpa"><div class="item-img"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=520&q=85" alt="Prenda deportiva de demostración" onerror="this.style.display='none';this.parentElement.classList.add('image-fallback')"><i class="bi bi-person-standing fallback-icon"></i></div><div class="item-info"><span class="item-category">ROPA DEPORTIVA · GIMNASIO</span><h3>Short Active Flex</h3><p>Talla L <span>•</span> Gris</p><div class="store-label"><i class="bi bi-geo-alt"></i> Sucursal Tegucigalpa</div><button class="remove-item" type="button"><i class="bi bi-x-circle"></i> Eliminar</button></div><div class="item-controls"><strong class="item-total">L 420.00</strong><span class="unit-price">L 420.00 c/u</span><div class="quantity"><button type="button" class="minus" aria-label="Reducir cantidad">−</button><output>1</output><button type="button" class="plus" aria-label="Aumentar cantidad">+</button></div></div></article>
+@extends('layouts.tienda')
+
+@section('titulo', 'Tu carrito | Sport Center')
+
+@push('styles')
+    <link href="{{ asset('css/carrito.css') }}" rel="stylesheet">
+@endpush
+
+@section('content')
+
+<div class="container px-4 px-lg-5 py-4 py-lg-5 sc-cart-page"
+     id="appCarritoPage"
+     data-csrf="{{ csrf_token() }}"
+     data-url-actualizar="{{ route('carrito.actualizar') }}"
+     data-url-vaciar="{{ route('carrito.vaciar') }}">
+
+    @if (session('error'))
+        <div class="alert alert-warning rounded-0 border-dark">{{ session('error') }}</div>
+    @endif
+    @if (session('success'))
+        <div class="alert alert-dark rounded-0">{{ session('success') }}</div>
+    @endif
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 pb-4 mb-4 border-bottom">
+        <div>
+            <div class="text-uppercase small fw-bold mb-1" style="letter-spacing: 0.12em; color: #767677;">
+                1. Carrito de compras
+            </div>
+            <h1 class="sc-cart-title mb-1">TU CARRITO</h1>
+            <p class="mb-0" style="font-size: 15px;">
+                TOTAL (<span id="cart-total-unidades">{{ $resumen['unidades'] }}</span> artículos) <strong id="cart-total-superior">L {{ number_format($resumen['total'], 2) }}</strong>
+            </p>
         </div>
-        <div id="empty-cart" class="empty-cart d-none"><i class="bi bi-bag-x"></i><h3>Tu carrito está vacío</h3><p>Explora los productos y encuentra tu próxima prenda favorita.</p></div>
-        <div class="cart-footer"><a href="#" class="continue-link"><i class="bi bi-arrow-left"></i> Seguir comprando</a><span><i class="bi bi-shield-check"></i> Compra protegida</span></div>
-      </div>
-      <div class="stores-notice"><i class="bi bi-shop-window"></i><div><strong>Compra en varias sucursales</strong><p>Tus artículos se agruparán por sucursal y se generará un pedido independiente por tienda al finalizar la compra.</p></div></div>
-    </section>
-    <aside class="col-lg-4" aria-label="Resumen de compra"><div class="summary-card"><div class="summary-title"><i class="bi bi-receipt"></i><h2>Resumen de compra</h2></div><div class="summary-row"><span>Subtotal (<span id="units">3</span> unidades)</span><strong id="subtotal">L 2,520.00</strong></div><div class="summary-row"><span>Entrega</span><span id="shipping-text">Por calcular</span></div><div class="delivery-select"><div class="form-check"><input class="form-check-input" type="radio" name="delivery" id="delivery-shipping" value="envio" checked><label class="form-check-label" for="delivery-shipping"><i class="bi bi-truck"></i> Envío a domicilio</label></div><div class="form-check"><input class="form-check-input" type="radio" name="delivery" id="delivery-pickup" value="retiro"><label class="form-check-label" for="delivery-pickup"><i class="bi bi-shop"></i> Retiro en tienda</label></div></div><p class="tax-note">El costo de envío y el ISV se confirmarán en el checkout según la dirección y los datos fiscales.</p><div class="summary-divider"></div><div class="summary-total"><span>Total de productos</span><strong id="total">L 2,520.00</strong></div><p class="summary-caption">Antes de costos de envío y ajustes fiscales.</p><button type="button" class="checkout-btn" id="checkout-btn">Continuar con mi compra <i class="bi bi-arrow-right"></i></button><div class="secure-label"><i class="bi bi-lock"></i> Pago simulado para fines académicos</div></div><div class="help-card"><i class="bi bi-headset"></i><div><strong>¿Necesitas ayuda?</strong><p>Estamos para ayudarte con tallas, colores y disponibilidad.</p></div></div></aside>
-  </div>
-  <div class="demo-note" role="note"><i class="bi bi-info-circle"></i> <strong>Vista de demostración:</strong> productos, precios, existencias y nombres de sucursales son ficticios. Los botones de cantidad funcionan únicamente en esta página. No se guarda información en MySQL.</div>
-</main>
-<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="demoToast" class="toast" role="status" aria-live="polite"><div class="toast-header"><strong class="me-auto">Prototipo de carrito</strong><button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button></div><div class="toast-body" id="toastText">Esta función se conectará a Laravel en una siguiente revisión.</div></div></div>
-@include('components.carrito-offcanvas')
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('js/carrito-demo.js') }}"></script>
-</body>
-</html>
+
+        <div class="sc-step-bar">
+            <span class="current">1. Carrito</span>
+            <i class="bi bi-arrow-right"></i>
+            <span>2. Datos</span>
+            <i class="bi bi-arrow-right"></i>
+            <span>3. Pago</span>
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8" aria-label="Artículos del carrito">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.08em;">
+                    Mis productos (<span id="item-label">{{ $resumen['unidades'] }}</span>)
+                </span>
+                @if (count($carrito) > 0)
+                    <button id="clear-cart" class="btn btn-link text-dark p-0 fw-bold small text-uppercase" type="button">
+                        <i class="bi bi-trash3 me-1"></i> Vaciar carrito
+                    </button>
+                @endif
+            </div>
+
+            <div id="cart-list">
+                @forelse ($carrito as $item)
+                    @php
+                        $tieneOferta = !empty($item['precio_original']) && $item['precio_original'] > $item['precio'];
+                    @endphp
+                    <article class="sc-cart-item" data-variante="{{ $item['variante_id'] }}">
+                        <div class="sc-cart-thumb">
+                            <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" onerror="this.style.display='none';">
+                        </div>
+
+                        <div class="flex-grow-1 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <h3 class="h6 fw-bold text-uppercase mb-1">
+                                            {{ $item['nombre'] }}
+                                            @if ($tieneOferta)
+                                                <span class="badge rounded-0 ms-1" style="background-color: #e32b2b; font-size: 10px; letter-spacing: 0.06em;">OFERTA</span>
+                                            @endif
+                                        </h3>
+                                    </div>
+                                    <div class="text-end">
+                                        @if ($tieneOferta)
+                                            <strong class="fs-6 d-block cart-item-total" style="color: #e32b2b;">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                            <small class="text-decoration-line-through text-muted cart-item-original">L {{ number_format($item['precio_original'] * $item['cantidad'], 2) }}</small>
+                                        @else
+                                            <strong class="fs-6 cart-item-total">L {{ number_format($item['precio'] * $item['cantidad'], 2) }}</strong>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="small text-muted mb-1">{{ $item['categoria'] }}</div>
+                                <div class="small mb-1">Talla: <strong>{{ $item['talla'] }}</strong> · Color: <strong>{{ $item['color'] }}</strong></div>
+                                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ $item['tienda_nombre'] }}</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <div class="sc-qty-mini">
+                                    <button type="button" class="minus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] - 1 }}">−</button>
+                                    <output>{{ $item['cantidad'] }}</output>
+                                    <button type="button" class="plus" data-id="{{ $item['variante_id'] }}" data-qty="{{ $item['cantidad'] + 1 }}">+</button>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="small text-muted">
+                                        @if ($tieneOferta)
+                                            <span style="color: #e32b2b; font-weight: 700;">L {{ number_format($item['precio'], 2) }}</span>
+                                            <span class="text-decoration-line-through ms-1">L {{ number_format($item['precio_original'], 2) }}</span> c/u
+                                        @else
+                                            L {{ number_format($item['precio'], 2) }} c/u
+                                        @endif
+                                    </span>
+                                    <button class="remove-item btn btn-link text-dark p-0 small text-uppercase fw-bold" type="button" data-id="{{ $item['variante_id'] }}">
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div id="empty-cart" class="border p-5 text-center" style="background: #eceff1;">
+                        <i class="bi bi-bag-x display-4 d-block mb-3"></i>
+                        <h3 class="sc-summary-heading mb-2">TU CARRITO ESTÁ VACÍO</h3>
+                        <p class="text-muted mb-4">Una vez que agregues algo a tu carrito, aparecerá aquí.</p>
+                        <a href="{{ route('catalogo.index') }}" class="sc-checkout-cta d-inline-flex" style="width: auto; gap: 16px;">
+                            <span>Explorar catálogo</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                @endforelse
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top small">
+                <a href="{{ route('catalogo.index') }}" class="text-dark fw-bold text-uppercase">
+                    <i class="bi bi-arrow-left me-1"></i> Seguir comprando
+                </a>
+                <span class="text-muted"><i class="bi bi-shield-check me-1"></i> Compra protegida · Facturación SAR</span>
+            </div>
+        </section>
+
+        <aside class="col-lg-4" aria-label="Resumen de compra">
+            <div class="sc-summary-box">
+                <h2 class="sc-summary-heading mb-4">RESUMEN DEL PEDIDO</h2>
+
+                <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
+                    <span><span id="cart-resumen-unidades">{{ $resumen['unidades'] }}</span> artículos</span>
+                    <span id="cart-resumen-subtotal">L {{ number_format($resumen['subtotal'], 2) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size: 15px;">
+                    <span>ISV (15%)</span>
+                    <span id="cart-resumen-isv">L {{ number_format($resumen['isv'], 2) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3" style="font-size: 15px;">
+                    <span>Envío</span>
+                    <span class="fw-bold text-uppercase">Gratis</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="fw-bold text-uppercase">Total</span>
+                    <strong class="fs-4" id="cart-resumen-total">L {{ number_format($resumen['total'], 2) }}</strong>
+                </div>
+
+                @if (count($carrito) > 0)
+                    <a href="{{ route('checkout.index') }}" class="sc-checkout-cta">
+                        <span>Ir a pagar</span>
+                        <i class="bi bi-arrow-right fs-5"></i>
+                    </a>
+                @endif
+            </div>
+        </aside>
+    </div>
+
+</div>
+
+@push('scripts')
+    <script src="{{ asset('js/carrito-page.js') }}"></script>
+@endpush
+
+@endsection

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegistroRequest;
 use App\Models\User;
 use App\Models\Role;
 use Illuminate\Http\Request;
@@ -20,12 +22,9 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $logInfo = $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required',
-        ]);
+        $logInfo = $request->validated();
 
         $logInfo['activo'] = true;
 
@@ -89,20 +88,8 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request)
+    public function register(RegistroRequest $request)
     {
-        $request->validate([
-            'name'             => 'required|string|max:255',
-            'telefono'         => 'nullable|string|max:20',
-            'rtn'              => 'nullable|string|max:20',
-            'fecha_nacimiento' => 'required|date|before:today|after:1900-01-01',
-            'email'            => 'required|string|email|max:255|unique:users',
-            'password'         => 'required|string|min:5',
-        ], [
-            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
-            'fecha_nacimiento.before'   => 'La fecha de nacimiento debe ser anterior a hoy.',
-        ]);
-
         $rolCliente = Role::where('nombre', 'Cliente')->firstOrFail();
 
         $user = DB::transaction(function () use ($request, $rolCliente) {

@@ -379,6 +379,31 @@
             </div>
         @endif
     </div>
+    @if($esAdministrador)
+        <section class="panel-card mt-3 mb-3" id="estadisticas" data-url="{{ route('admin.dashboard.estadisticas') }}">
+            <div class="section-heading d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div><div class="section-kicker">ANÁLISIS</div><h2>Estadísticas de ventas</h2></div>
+                <span class="soft-label"><i class="bi bi-graph-up"></i> Facturas emitidas</span>
+            </div>
+            <div class="row g-4">
+                <div class="col-12 col-xl-4">
+                    <h3 class="h6 fw-bold mb-3">Top 5 prendas más vendidas</h3>
+                    <div style="position:relative;height:280px"><canvas id="graficoTop"></canvas></div>
+                    <p class="text-muted small mt-2 d-none" id="vacioTop">Aún no hay ventas registradas.</p>
+                </div>
+                <div class="col-12 col-xl-4">
+                    <h3 class="h6 fw-bold mb-3">Ventas por disciplina (L)</h3>
+                    <div style="position:relative;height:280px"><canvas id="graficoDisciplina"></canvas></div>
+                    <p class="text-muted small mt-2 d-none" id="vacioDisciplina">Aún no hay ventas registradas.</p>
+                </div>
+                <div class="col-12 col-xl-4">
+                    <h3 class="h6 fw-bold mb-3">Rotación de tallas</h3>
+                    <div style="position:relative;height:280px"><canvas id="graficoTallas"></canvas></div>
+                    <p class="text-muted small mt-2 d-none" id="vacioTallas">Aún no hay ventas registradas.</p>
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection
 
 @if($esAdministrador)
@@ -388,6 +413,45 @@
         const stock = document.getElementById('stock_minimo');
         document.getElementById('btnDisminuirStock').addEventListener('click', () => stock.value = Math.max(0, (parseInt(stock.value) || 0) - 1));
         document.getElementById('btnAumentarStock').addEventListener('click', () => stock.value = Math.min(999, (parseInt(stock.value) || 0) + 1));
+    });
+    </script>
+    @endpush
+@endif
+
+@if($esAdministrador)
+    @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const contenedor = document.getElementById('estadisticas');
+        const colores = ['#c8f550', '#18253a', '#4f8cff', '#ff9f43', '#9b6bff', '#2ec4b6', '#ef5b5b', '#8fa3b8', '#f2c94c', '#6fcf97'];
+
+        const dibujar = (idCanvas, idVacio, tipo, datos, opciones = {}) => {
+            if (!datos.length) {
+                document.getElementById(idVacio).classList.remove('d-none');
+                return;
+            }
+            new Chart(document.getElementById(idCanvas), {
+                type: tipo,
+                data: {
+                    labels: datos.map(d => d.etiqueta),
+                    datasets: [{ data: datos.map(d => Number(d.valor)), backgroundColor: colores, borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, ...opciones }
+            });
+        };
+
+        try {
+            const respuesta = await fetch(contenedor.dataset.url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+            if (!respuesta.ok) throw new Error('Error al cargar las estadísticas');
+            const datos = await respuesta.json();
+
+            dibujar('graficoTop', 'vacioTop', 'bar', datos.top_productos, { indexAxis: 'y', plugins: { legend: { display: false } } });
+            dibujar('graficoDisciplina', 'vacioDisciplina', 'doughnut', datos.ventas_disciplina, { plugins: { legend: { position: 'bottom' } } });
+            dibujar('graficoTallas', 'vacioTallas', 'bar', datos.rotacion_tallas, { plugins: { legend: { display: false } } });
+        } catch (error) {
+            contenedor.insertAdjacentHTML('beforeend', '<p class="text-danger small mt-3">No se pudieron cargar las estadísticas.</p>');
+        }
     });
     </script>
     @endpush

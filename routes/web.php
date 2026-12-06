@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\DisciplinaController;
 use App\Http\Controllers\Admin\MarcaController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EstadisticasController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\InventarioController;
@@ -83,6 +84,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador,O
 
 // Rutas exclusivas de Administración
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador'])->group(function () {
+    Route::get('dashboard/estadisticas', [EstadisticasController::class, 'index'])->name('dashboard.estadisticas');
     Route::patch('configuraciones/stock-minimo', [ConfiguracionController::class, 'actualizarStockMinimo'])->name('configuraciones.stock-minimo');
 
     Route::get('marcas/listado', [MarcaController::class, 'listado'])->name('marcas.listado');

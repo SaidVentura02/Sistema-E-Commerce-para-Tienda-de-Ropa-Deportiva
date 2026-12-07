@@ -33,6 +33,8 @@
     <i class="bi bi-boxes"></i>Inventario</a>
 <a class="sidebar-link {{ request()->routeIs('admin.compras.*') ? 'active' : '' }}" href="{{ route('admin.compras.index') }}">
     <i class="bi bi-bag-plus"></i>Compras</a>
+<a class="sidebar-link {{ request()->routeIs('admin.tesoreria.*') ? 'active' : '' }}" href="{{ route('admin.tesoreria.referencias') }}">
+    <i class="bi bi-wallet2"></i>Tesorería</a>
 
 <div class="sidebar-section mt-2">
     SEGURIDAD Y REPORTES

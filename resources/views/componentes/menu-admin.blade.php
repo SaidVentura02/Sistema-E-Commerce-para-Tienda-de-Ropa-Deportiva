@@ -44,7 +44,7 @@
 <a class="sidebar-link" href="{{ route('admin.dashboard') }}#actividad">
    <i class="bi bi-clock-history"></i>Actividad reciente </a>
 
-@elseif(Auth::user()->role?->nombre === 'Operador')
+@elseif(in_array(Auth::user()->role?->nombre, ['Operador','Bodeguero'], true))
     <a class="sidebar-link {{ request()->routeIs('operador.dashboard') ? 'active' : '' }}" href="{{ route('operador.dashboard') }}">
         <i class="bi bi-grid-1x2-fill"></i>Resumen general</a>
 
@@ -57,4 +57,17 @@
         <i class="bi bi-boxes"></i>Inventario</a>
     <a class="sidebar-link {{ request()->routeIs('admin.compras.*') ? 'active' : '' }}" href="{{ route('admin.compras.index') }}">
         <i class="bi bi-bag-plus"></i>Compras</a>
+@endif
+
+@if(auth()->user()->role?->nombre === 'Vendedor')
+<a class="sidebar-link" href="{{ route('pedidos.index') }}"><i class="bi bi-bag-check"></i>Pedidos</a>
+@endif
+@if(in_array(auth()->user()->role?->nombre,['Administrador','Operador','Vendedor','Bodeguero'],true))
+<a class="sidebar-link {{ request()->routeIs('admin.inventarios.matriz*') ? 'active' : '' }}" href="{{ route('admin.inventarios.matriz') }}"><i class="bi bi-grid-3x3-gap"></i>Matriz de inventario</a>
+@endif
+@if(in_array(auth()->user()->role?->nombre,['Administrador','Operador','Vendedor'],true))
+<a class="sidebar-link {{ request()->routeIs('admin.facturas.historial') ? 'active' : '' }}" href="{{ route('admin.facturas.historial') }}"><i class="bi bi-receipt"></i>Historial SAR</a>
+@endif
+@if(auth()->user()->role?->nombre === 'Administrador')
+<a class="sidebar-link {{ request()->routeIs('admin.galeria.*') ? 'active' : '' }}" href="{{ route('admin.galeria.index') }}"><i class="bi bi-images"></i>Galería y temporada</a>
 @endif

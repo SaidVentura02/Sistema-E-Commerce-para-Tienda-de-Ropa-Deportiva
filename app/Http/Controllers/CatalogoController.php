@@ -44,7 +44,7 @@ class CatalogoController extends Controller
                     })
                     ->whereHas('inventarios', function ($i) use ($tienda_id) {
                         $i->where('tienda_id', $tienda_id)
-                            ->where('stock', '>', 0);
+                            ->conDisponible();
                     });
             })
             ->selectRaw('? as tipo, nombre, MIN(id) as valor', ['tallas'])
@@ -80,21 +80,9 @@ class CatalogoController extends Controller
         ]);
     }
 
-    public function listado(Request $request, SucursalService $sucursales): JsonResponse
+    public function listado(\App\Http\Requests\CatalogoListadoRequest $request, SucursalService $sucursales): JsonResponse
     {
-        $filtros = $request->validate([
-            'q' => 'nullable|string|max:100',
-            'marca' => 'nullable|string|max:100',
-            'categoria' => 'nullable|string|max:100',
-            'disciplina' => 'nullable|string|max:100',
-            'genero' => 'nullable|in:Hombre,Mujer,Unisex',
-            'precio_min' => 'nullable|numeric|min:0',
-            'precio_max' => 'nullable|numeric|min:0',
-            'ofertas' => 'nullable|boolean',
-            'orden' => 'nullable|in:recientes,precio_asc,precio_desc,nombre',
-            'page' => 'nullable|integer|min:1',
-            'talla_id' => 'nullable|integer|min:1',
-        ]);
+        $filtros = $request->validated();
 
         $consulta = Producto::select([
             'id', 'marca_id', 'categoria_id', 'disciplina_id',
@@ -133,7 +121,7 @@ class CatalogoController extends Controller
                         ->orWhereHas('disciplina', fn($d) => $d->whereRaw("nombre COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino]))
                         ->orWhereHas('variantes', function ($v) use ($termino, $tienda_id) {
                             $v->where('activo', true)
-                                ->whereHas('inventarios', fn($i) => $i->where('tienda_id', $tienda_id)->where('stock', '>', 0))
+                                ->whereHas('inventarios', fn($i) => $i->where('tienda_id', $tienda_id)->conDisponible())
                                 ->where(function ($variante) use ($termino) {
                                     $variante->whereRaw("sku COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino])
                                         ->orWhereHas('talla', fn($t) => $t->whereRaw("nombre COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino]))
@@ -178,7 +166,7 @@ class CatalogoController extends Controller
                     )
                     ->whereHas('inventarios', function ($i) use ($tienda_id) {
                         $i->where('tienda_id', $tienda_id)
-                            ->where('stock', '>', 0);
+                            ->conDisponible();
                     });
             });
         }
@@ -249,7 +237,7 @@ class CatalogoController extends Controller
                     ->orWhereHas('categoria', fn($c) => $c->whereRaw("nombre COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino]))
                     ->orWhereHas('disciplina', fn($d) => $d->whereRaw("nombre COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino]))
                     ->orWhereHas('variantes', function ($v) use ($termino, $tienda_id) {
-                        $v->where('activo', true)->whereHas('inventarios', fn($i) => $i->where('tienda_id', $tienda_id)->where('stock', '>', 0))
+                        $v->where('activo', true)->whereHas('inventarios', fn($i) => $i->where('tienda_id', $tienda_id)->conDisponible())
                             ->where(function ($variante) use ($termino) {
                                 $variante->whereRaw("sku COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino])
                                     ->orWhereHas('talla', fn($t) => $t->whereRaw("nombre COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'", [$termino]))

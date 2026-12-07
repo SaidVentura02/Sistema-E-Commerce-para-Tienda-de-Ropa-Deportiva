@@ -41,10 +41,14 @@ class HomeController extends Controller
             ->get();
 
         // Cargar las relaciones de ambos grupos conjuntamente.
+        $temporada = Producto::select($columnas)
+            ->disponibleEnSucursal($tienda_id)->where('temporada', true)
+            ->orderByDesc('destacado')->latest('id')->take(4)->get();
+
         $productos = new Collection(
             array_merge(
                 $novedades->all(),
-                $ofertas->all()
+                $ofertas->all(), $temporada->all()
             )
         );
 
@@ -56,7 +60,6 @@ class HomeController extends Controller
         
         return view('tienda.home', compact(
             'novedades',
-            'ofertas'
-        ));
+            'ofertas', 'temporada'));
     }
 }

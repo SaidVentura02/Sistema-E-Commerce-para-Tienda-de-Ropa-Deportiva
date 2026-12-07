@@ -77,7 +77,7 @@
                     <article class="stat-card h-100">
                         <div class="stat-top"><span>Ticket promedio</span><span class="stat-icon"><i class="bi bi-receipt"></i></span></div>
                         <div class="stat-value">L {{ $ticketEntero }}<span>.{{ $ticketDecimales }}</span></div>
-                        <div class="stat-bottom"><span class="stat-neutral">Por pedido del mes</span></div>
+                        <div class="stat-bottom"><span class="stat-neutral">Por factura emitida del mes</span></div>
                     </article>
                 </div>
             @endif
@@ -147,7 +147,7 @@
                         <label for="stock_minimo" class="form-label small fw-semibold">Stock mínimo de alerta</label>
                         <div class="input-group input-group-sm">
                             <button type="button" class="btn btn-outline-secondary" id="btnDisminuirStock" aria-label="Disminuir umbral"><i class="bi bi-dash-lg"></i></button>
-                            <input type="number" class="form-control text-center @error('stock_minimo') is-invalid @enderror" id="stock_minimo" name="stock_minimo" value="{{ old('stock_minimo', $stockMinimo) }}" min="0" max="999" step="1" required>
+                            <input type="number" class="form-control text-center @error('stock_minimo') is-invalid @enderror" id="stock_minimo" name="stock_minimo" value="{{ old('stock_minimo', $stockMinimo) }}" min="3" max="999" step="1" required>
                             <button type="button" class="btn btn-outline-secondary" id="btnAumentarStock" aria-label="Aumentar umbral"><i class="bi bi-plus-lg"></i></button>
                             <button type="submit" class="btn btn-dark"><i class="bi bi-check-lg"></i></button>
                         </div>
@@ -404,6 +404,10 @@
             </div>
         </section>
     @endif
+<section class="row g-3 my-3" aria-label="Indicadores adicionales">
+    <div class="col-md-6"><article class="stat-card h-100"><div class="stat-top"><span>Pedidos despachados este mes</span><i class="bi bi-truck"></i></div><div class="stat-value">{{ number_format($pedidosDespachados) }}</div><div class="stat-bottom">Por fecha de envío, incluye entregas posteriores.</div></article></div>
+    @if($ventasHoy !== null)<div class="col-md-6"><article class="stat-card h-100"><div class="stat-top"><span>Ventas de hoy</span><i class="bi bi-cash-stack"></i></div><div class="stat-value">L {{ number_format($ventasHoy,2) }}</div><div class="stat-bottom">Facturas emitidas</div></article></div>@endif
+</section>
 @endsection
 
 @if($esAdministrador)

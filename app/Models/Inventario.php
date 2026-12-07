@@ -26,4 +26,10 @@ class Inventario extends Model
             ->whereHas('tienda', fn($q) => $q->where('activa', true))
             ->whereHas('variante', fn($q) => $q->where('activo', true)->whereHas('producto', fn($p) => $p->where('activo', true)));
     }
+
+    // Stock libre de reservas vigentes. Consulta parametrizada y correlacionada por sucursal.
+    public function scopeConDisponible($query)
+    {
+        return $query->whereRaw('inventarios.stock > COALESCE((SELECT SUM(a.cantidad) FROM apartados a WHERE a.variante_id = inventarios.variante_id AND a.tienda_id = inventarios.tienda_id AND a.estado = ? AND a.fecha_expiracion > ?), 0)', ['ACTIVO', now()]);
+    }
 }

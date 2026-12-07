@@ -49,6 +49,11 @@ class AuthController extends Controller
                 session()->forget('carrito_pendiente');
                 return redirect()->route('admin.dashboard');
 
+            case 'Vendedor':
+                session()->forget('carrito_pendiente');
+                return redirect()->route('pedidos.index');
+
+            case 'Bodeguero':
             case 'Operador':
                 session()->forget('carrito_pendiente');
                 return redirect()->route('operador.dashboard');

@@ -161,4 +161,10 @@
 </section>
 @endif
 
+@include('tienda.partials.temporada')
+@include('tienda.partials.carrusel-estilo')
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/novedades-carrusel.js') }}" defer></script>
+@endpush

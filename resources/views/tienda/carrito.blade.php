@@ -54,6 +54,8 @@
                 @endif
             </div>
 
+            @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+            <div class="mb-3"><a class="btn btn-outline-dark rounded-0" href="{{ route('apartados.index') }}">Mis apartados (48 horas)</a></div>
             <div id="cart-list">
                 @forelse ($carrito as $item)
                     @php
@@ -105,6 +107,7 @@
                                             L {{ number_format($item['precio'], 2) }} c/u
                                         @endif
                                     </span>
+                                    <form method="POST" action="{{ route('apartados.carrito', $item['variante_id']) }}" class="m-0">@csrf<button class="btn btn-link text-dark p-0 small fw-bold" type="submit">Apartar</button></form>
                                     <button class="remove-item btn btn-link text-dark p-0 small text-uppercase fw-bold" type="button" data-id="{{ $item['variante_id'] }}">
                                         Eliminar
                                     </button>

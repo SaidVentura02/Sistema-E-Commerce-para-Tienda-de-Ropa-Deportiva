@@ -169,6 +169,7 @@
                 <i class="bi bi-arrow-right fs-5"></i>
             </button>
 
+            @include('tienda.partials.apartar-producto')
             <div id="alerta-carrito" class="alert rounded-0 d-none" role="alert"></div>
 
             <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
@@ -215,3 +216,7 @@
 @endpush
 
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/apartados.js') }}" defer></script>
+@endpush

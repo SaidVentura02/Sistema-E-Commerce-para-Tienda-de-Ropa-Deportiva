@@ -10,6 +10,7 @@ class Apartado extends Model
 
     protected $fillable = [
         'user_id',
+        'tienda_id',
         'variante_id',
         'cantidad',
         'fecha_apartado',
@@ -25,5 +26,10 @@ class Apartado extends Model
     public function variante()
     {
         return $this->belongsTo(VarianteProducto::class, 'variante_id');
+    }
+
+    public function tienda(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Tienda::class, 'tienda_id');
     }
 }

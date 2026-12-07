@@ -411,7 +411,8 @@
                                 <div class="small text-break fw-semibold" id="nombreArchivoModelo3D">Ninguno</div>
                                 <a class="small text-decoration-none d-none" id="enlaceModelo3DProducto" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i>Abrir archivo GLB</a>
                             </div>
-                            <form id="formModelo3DProducto" enctype="multipart/form-data">
+                            @if(!config('sportcenter.permitir_carga_glb', false))<p class="alert alert-secondary small">La carga de modelos GLB está deshabilitada para la entrega. Los modelos existentes se mantienen.</p>@endif
+                            <form id="formModelo3DProducto" enctype="multipart/form-data" @class(['d-none' => !config('sportcenter.permitir_carga_glb', false)])>
                                 <div id="erroresModelo3DProducto" class="alert alert-danger d-none" role="alert"></div>
                                 <label for="archivoModelo3DProducto" class="form-label">Seleccionar modelo 3D</label>
                                 <input type="file" class="form-control" id="archivoModelo3DProducto" name="modelo_3d" accept=".glb,model/gltf-binary" required>

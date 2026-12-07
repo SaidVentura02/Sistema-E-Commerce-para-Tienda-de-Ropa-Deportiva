@@ -295,6 +295,7 @@ class ProductoController extends Controller
 
     public function guardarModelo3D(ProductoModelo3DRequest $request, Producto $producto)
     {
+        abort_unless(config('sportcenter.permitir_carga_glb', false), 403, 'La carga de GLB está deshabilitada por la política de archivos.');
         $archivo = $request->file('modelo_3d');
         $cabecera = file_get_contents($archivo->getRealPath(), false, null, 0, 12);
         if ($cabecera === false || strlen($cabecera) !== 12 || substr($cabecera, 0, 4) !== 'glTF') {

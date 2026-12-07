@@ -13,9 +13,11 @@ use Illuminate\Validation\ValidationException;
 class InventarioService
 {
     //consultar existencias de una variante en una sucursal
-    public function stockDisponible(int $variante_id, int $tienda_id): int
+    public function stockDisponible(int $variante_id, int $tienda_id, ?int $usuario_id = null): int
     {
-        return (int) Inventario::where('variante_id', $variante_id)->where('tienda_id', $tienda_id)->value('stock');
+        $inventario = Inventario::where('variante_id', $variante_id)->where('tienda_id', $tienda_id)
+            ->selectRaw('GREATEST(stock - COALESCE((SELECT SUM(a.cantidad) FROM apartados a WHERE a.variante_id = inventarios.variante_id AND a.tienda_id = inventarios.tienda_id AND a.estado = ? AND a.fecha_expiracion > ? AND (? IS NULL OR a.user_id <> ?)), 0), 0) as disponible', ['ACTIVO', now(), $usuario_id, $usuario_id])->first();
+        return (int) ($inventario?->disponible ?? 0);
     }
 
     //registrar venta
@@ -32,6 +34,7 @@ class InventarioService
                 throw ValidationException::withMessages(['producto' => 'El producto o la variante se encuentra inactivo.']);
             }
 
+            app(ApartadoService::class)->consumirParaVenta($user_id, $variante_id, $tienda_id, $cantidad);
             $this->aplicarMovimiento($variante, $tienda_id, $user_id, 'VENTA', -$cantidad, 'Salida de inventario por venta', $referencia);
 
             return $variante->refresh();
@@ -194,6 +197,10 @@ class InventarioService
 
         $stock_anterior = (int) ($inventario?->stock ?? 0);
         $stock_posterior = $stock_anterior + $cantidad;
+        // Bajo el mismo bloqueo de variante, no permitir que salidas o ajustes invadan reservas.
+        if ($cantidad < 0 && $stock_posterior < app(ApartadoService::class)->reservadoBloqueado($variante->id, $tienda_id)) {
+            throw ValidationException::withMessages(['stock' => 'Existen unidades reservadas. La salida excede el stock libre.']);
+        }
 
         if ($stock_posterior < 0) {
             throw ValidationException::withMessages(['stock' => 'No existen suficientes unidades en esta sucursal.']);

@@ -175,11 +175,11 @@
                 @endif
 
                 <div class="d-flex gap-2 justify-content-end flex-wrap border-top pt-3">
-                    @if($pedido->factura_id)
+                    @if($pedido->factura_id && auth()->user()->role?->nombre !== 'Bodeguero')
                         <a href="{{ route('factura.sar', $pedido->factura_id) }}" class="btn btn-outline-dark"><i class="bi bi-receipt me-1"></i>Ver factura</a>
                     @endif
 
-                    @if(!$esCliente && $siguiente)
+                    @if(!$esCliente && $siguiente && in_array(auth()->user()->role?->nombre,['Administrador','Operador','Bodeguero'],true))
                         <form action="{{ route('pedidos.estado', $pedido->id) }}" method="POST">
                             @csrf
                             @method('PATCH')

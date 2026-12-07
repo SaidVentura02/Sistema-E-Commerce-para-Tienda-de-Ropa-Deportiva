@@ -50,9 +50,11 @@ class DashboardController extends Controller
             : ($pedidosRegistrados > 0 ? 100.0 : 0.0);
 
         if ($esAdministrador) {
-            $ticketPromedio = $pedidosRegistrados > 0 ? round($ventasMes / $pedidosRegistrados, 2) : 0.0;
+            $ticketPromedio = round((float) DB::table('facturas')->where('estado','EMITIDA')->where('fecha_emision','>=',$inicioMes)->avg('total'),2);
         }
 
+        $pedidosDespachados = (int) DB::table('envios')->whereBetween('fecha_envio', [$inicioMes, now()])->distinct()->count('pedido_id');
+        $ventasHoy = $esAdministrador ? (float) DB::table('facturas')->where('estado','EMITIDA')->whereDate('fecha_emision', today())->sum('total') : null;
         $pedidosEntregados = (int) DB::table('pedidos')
             ->where('created_at', '>=', $inicioMes)
             ->whereIn('estado', ['ENTREGADO', 'COMPLETADO'])
@@ -164,6 +166,8 @@ class DashboardController extends Controller
             'variacionPedidos',
             'ticketPromedio',
             'pedidosEntregados',
+            'pedidosDespachados',
+            'ventasHoy',
             'porcentajeEntregados',
             'ventas7Dias',
             'totalSemana',

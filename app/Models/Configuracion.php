@@ -21,6 +21,6 @@ class Configuracion extends Model
 
     public static function stockMinimo(): int
     {
-        return (int) static::obtener('stock_minimo', 3);
+        return max(3, (int) static::obtener('stock_minimo', 3));
     }
 }

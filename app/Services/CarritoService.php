@@ -56,7 +56,7 @@ class CarritoService
                 'd.nombre as disciplina', 'ta.nombre as talla', 'co.nombre as color',
                 'p.precio', 'p.precio_oferta', 'p.imagen_mime', 'ci.cantidad'
             ])
-            ->selectRaw('CASE WHEN v.activo = 1 AND p.activo = 1 AND t.activa = 1 THEN COALESCE(i.stock, 0) ELSE 0 END as stock_max')
+            ->selectRaw('CASE WHEN v.activo = 1 AND p.activo = 1 AND t.activa = 1 THEN GREATEST(COALESCE(i.stock, 0) - COALESCE((SELECT SUM(a.cantidad) FROM apartados a WHERE a.variante_id = v.id AND a.tienda_id = c.tienda_id AND a.user_id <> c.user_id AND a.estado = ? AND a.fecha_expiracion > ?), 0), 0) ELSE 0 END as stock_max', ['ACTIVO', now()])
             ->selectSub(function ($q) {
                 $q->from('imagenes_producto as im')->select('im.ruta')->whereColumn('im.producto_id', 'p.id')->where('im.es_principal', true)->orderBy('im.id')->limit(1);
             }, 'ruta_imagen')
@@ -108,7 +108,7 @@ class CarritoService
 
             if ($cantidad < 1) $this->error('La cantidad debe ser mayor que cero.');
 
-            $this->validarExistencias($tienda_id, $variante_id, $nuevaCantidad);
+            $this->validarExistencias($tienda_id, $variante_id, $nuevaCantidad, $user_id);
             $carrito->items()->updateOrCreate(['variante_id' => $variante_id], ['cantidad' => $nuevaCantidad]);
 
             return $this->contenido($user_id, $tienda_id);
@@ -126,7 +126,7 @@ class CarritoService
 
             if (!$item) $this->error('El artículo no está en el carrito.');
 
-            $this->validarExistencias($tienda_id, $variante_id, $cantidad);
+            $this->validarExistencias($tienda_id, $variante_id, $cantidad, $user_id);
             $item->update(['cantidad' => $cantidad]);
 
             return $this->contenido($user_id, $tienda_id);
@@ -168,7 +168,7 @@ class CarritoService
     }
 
     //validacion para carrito y checkout
-    public function validarExistencias(int $tienda_id, int $variante_id, int $cantidad): void
+    public function validarExistencias(int $tienda_id, int $variante_id, int $cantidad, ?int $usuario_id = null): void
     {
         if ($cantidad < 1 || $cantidad > 2147483647) $this->error('La cantidad seleccionada no es válida.');
 
@@ -178,7 +178,7 @@ class CarritoService
             $this->error('El producto seleccionado no está disponible.');
         }
 
-        $stock = app(InventarioService::class)->stockDisponible($variante_id, $tienda_id);
+        $stock = app(InventarioService::class)->stockDisponible($variante_id, $tienda_id, $usuario_id ?? Auth::id());
 
         if ($cantidad > $stock) {
             $this->error("Stock insuficiente. Solo hay {$stock} unidades disponibles.");

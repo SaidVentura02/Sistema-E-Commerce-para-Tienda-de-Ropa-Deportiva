@@ -66,7 +66,7 @@ class Producto extends Model
     public function scopeDisponibleEnSucursal($query, int $tienda_id)
     {
         return $query->where('activo', true)->whereHas('variantes', function ($q) use ($tienda_id) {
-            $q->where('activo', true)->whereHas('inventarios', fn($i) => $i->where('tienda_id', $tienda_id)->where('stock', '>', 0));
+            $q->where('activo', true)->whereHas('inventarios', fn($i) => $i->where('tienda_id', $tienda_id)->conDisponible());
         });
     }
 

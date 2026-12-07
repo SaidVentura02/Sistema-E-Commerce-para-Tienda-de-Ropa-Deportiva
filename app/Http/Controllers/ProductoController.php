@@ -25,12 +25,12 @@ class ProductoController extends Controller
             'disciplina',
             'imagenes',
             'imagenPrincipal',
-            'variantes' => fn($q) => $q->where('activo', true)->withSum(['inventarios as stock_sucursal' => fn($i) => $i->where('tienda_id', $tienda_id)], 'stock')->with(['talla', 'color']),
+            'variantes' => fn($q) => $q->where('activo', true)->withSum(['inventarios as stock_sucursal' => fn($i) => $i->where('tienda_id', $tienda_id)], 'stock')->withSum(['apartados as stock_reservado' => fn($a) => $a->where('tienda_id', $tienda_id)->where('estado','ACTIVO')->where('fecha_expiracion','>',now())], 'cantidad')->with(['talla', 'color']),
         ])
         ->where('activo', true)
         ->findOrFail($id);
         foreach ($producto->variantes as $variante) {
-            $variante->stock = (int) $variante->stock_sucursal;
+            $variante->stock = max(0, (int) $variante->stock_sucursal - (int) $variante->stock_reservado);
         }
 
         $variantes = $producto->variantes
@@ -84,6 +84,11 @@ class ProductoController extends Controller
                 }
             }
 
+            // Si la copia física no está presente, la fotografía nueva se recupera de TiDB.
+            if (!$url && ImagenProductoService::rutaControlada($ruta)) {
+                $url = route('galeria.foto', ['foto' => $imagen->id]);
+                $miniatura = route('galeria.foto', ['foto' => $imagen->id, 'mini' => 1]);
+            }
             if ($url) {
                 $galeria->push([
                     'url' => $url,
@@ -112,8 +117,12 @@ class ProductoController extends Controller
                     ->header('Cache-Control', 'public, max-age=300');
             }
         }
-        if ($ruta && is_file(public_path($ruta))) {
-            return response()->file(public_path($ruta));
+        if ($ruta && preg_match('~^img/productos/[a-z0-9_.-]+\.(jpg|jpeg|png|webp)$~iD', $ruta)) {
+            $directorio = realpath(public_path('img/productos'));
+            $archivo = realpath(public_path($ruta));
+            if ($directorio && $archivo && is_file($archivo) && dirname($archivo) === $directorio) {
+                return response()->file($archivo, ['X-Content-Type-Options' => 'nosniff']);
+            }
         }
         abort(404);
     }

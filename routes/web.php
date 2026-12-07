@@ -70,7 +70,7 @@ Route::middleware(['auth', 'rol:Cliente'])->group(function () {
 });
 
 // Rutas compartidas entre Administrador y Operador
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador,Operador'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador,Operador,Bodeguero'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -173,16 +173,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'rol:Administrador']
 
 // Redirección unificada de /operador/dashboard al dashboard compartido
 Route::get('/operador/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'rol:Operador,Administrador'])
+    ->middleware(['auth', 'rol:Operador,Administrador,Bodeguero,Vendedor'])
     ->name('operador.dashboard');
 
 // Pedidos y facturación
-Route::middleware(['auth', 'rol:Cliente,Administrador,Operador'])->group(function () {
+Route::middleware(['auth', 'rol:Cliente,Administrador,Operador,Vendedor,Bodeguero'])->group(function () {
     Route::get('/pedidos', [\App\Http\Controllers\PedidoController::class, 'index'])->name('pedidos.index');
-    Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->name('factura.sar');
+    Route::get('/factura-sar/{id?}', [FacturaController::class, 'show'])->middleware('rol:Cliente,Administrador,Operador,Vendedor')->name('factura.sar');
 });
 
-Route::middleware(['auth', 'rol:Administrador,Operador'])->group(function () {
+Route::middleware(['auth', 'rol:Administrador,Operador,Bodeguero'])->group(function () {
     Route::patch('/pedidos/{pedido}/estado', [\App\Http\Controllers\PedidoController::class, 'actualizarEstado'])->name('pedidos.estado');
 });
 
@@ -190,6 +190,8 @@ Route::middleware(['auth', 'rol:Administrador,Operador'])->group(function () {
 Route::prefix('api/ubicacion')->name('api.ubicacion.')->group(function () {
     Route::get('/reverse', [UbicacionApiController::class, 'reverse'])->name('reverse');
     Route::get('/catalogo', [UbicacionApiController::class, 'catalogo'])->name('catalogo');
-    Route::get('/direcciones', [UbicacionApiController::class, 'misDirecciones'])->name('direcciones.index');
-    Route::post('/direcciones', [UbicacionApiController::class, 'guardarDireccion'])->name('direcciones.store');
+    Route::get('/direcciones', [UbicacionApiController::class, 'misDirecciones'])->middleware(['auth','rol:Cliente'])->name('direcciones.index');
+    Route::post('/direcciones', [UbicacionApiController::class, 'guardarDireccion'])->middleware(['auth','rol:Cliente'])->name('direcciones.store');
 });
+
+require __DIR__ . '/cumplimiento.php';

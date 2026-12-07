@@ -1,0 +1,67 @@
+body {
+    font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif;
+    color: #000;
+    background: #eceff1;
+}
+
+.sc-brand-title {
+    font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.sc-btn-black {
+    background: #000;
+    color: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+    padding: 8px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sc-btn-black:hover {
+    background: #fff;
+    color: #000;
+}
+
+.sc-btn-white {
+    background: #fff;
+    color: #000;
+    border: 1px solid #000;
+    border-radius: 0;
+    padding: 8px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sc-btn-white:hover {
+    background: #000;
+    color: #fff;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+        padding: 0 !important;
+    }
+    .invoice-sheet {
+        border: 1px solid #000 !important;
+    }
+}

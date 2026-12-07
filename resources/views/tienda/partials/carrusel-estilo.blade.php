@@ -1,1 +1,0 @@
-<style>#novedades .sc-carrusel-novedades{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}#novedades .sc-carrusel-novedades>.col{scroll-snap-align:start;flex-shrink:0}</style>

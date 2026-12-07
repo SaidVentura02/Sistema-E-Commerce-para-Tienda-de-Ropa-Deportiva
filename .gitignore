@@ -41,6 +41,3 @@ Homestead.yaml
 .vscode/
 .idea/
 Thumbs.db
-
-!/storage/certs/
-!/storage/certs/*.pem

@@ -2,41 +2,24 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
     public function run(): void
     {
-        // Said: aquí van RolSeeder y UserSeeder, antes de estos.
-        $this->call([
-            RoleSeeder::class,
-            DepartamentoSeeder::class,
-            MunicipioSeeder::class, 
-            UserSeeder::class,
-            TiendaSeeder::class,
-            MarcaSeeder::class,
-            CategoriaSeeder::class,
-            DisciplinaSeeder::class,
-            //tallas y colores
-            TallaSeeder::class,
-            ColorSeeder::class,
-            //productos
-            ProductoSeeder::class,
-            ImagenProductoSeeder::class,
-            ProveedorSeeder::class,
-            // Variantes
-            VarianteProductoSeeder::class,
-             // Facturacion
-            FacturacionSarSeeder::class,
-            // Apartados e inventario
-            ApartadoSeeder::class,
-            MovimientoInventarioSeeder::class,
-            // Carritos, pedidos y pagos
+        // User::factory(10)->create();
 
-            //stock mimimo configuracions
-            ConfiguracionSeeder::class,
+        User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
         ]);
     }
 }

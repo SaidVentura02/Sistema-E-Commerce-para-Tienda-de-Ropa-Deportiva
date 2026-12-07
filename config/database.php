@@ -60,15 +60,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (defined('Pdo\Mysql::ATTR_SSL_CA') ? \Pdo\Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA')
-                ? base_path(env('MYSQL_ATTR_SSL_CA'))
-                : 'C:\Windows\System32\curl-ca-bundle.crt',
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
-
-            'options' => extension_loaded('pdo_mysql') ? [
-                \Pdo\Mysql::ATTR_SSL_CA => base_path('storage/certs/isrgrootx1.pem'),
-                \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
-            ] : [],
         ],
 
         'mariadb' => [

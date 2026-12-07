@@ -1,0 +1,196 @@
+body {
+    font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif;
+    color: #000;
+    background: #fff;
+}
+
+.sc-promo {
+    background: #000;
+    color: #fff;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sc-header {
+    border-bottom: 1px solid #eceff1;
+    background: #fff;
+    padding: 14px 0;
+}
+
+.sc-brand {
+    font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #000;
+    text-decoration: none;
+}
+
+.sc-title {
+    font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    font-size: 38px;
+    line-height: 40px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.sc-steps {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #eceff1;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+}
+
+.sc-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid #d3d7da;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #767677;
+}
+
+.sc-step-pill.active {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+}
+
+.sc-box {
+    border: 1px solid #d3d7da;
+    padding: 1.75rem;
+    background: #fff;
+}
+
+.sc-choice {
+    border: 1px solid #d3d7da;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.12s ease;
+}
+
+.sc-choice input {
+    display: none;
+}
+
+.sc-choice.selected,
+.sc-choice:hover {
+    border-color: #000;
+    background: #eceff1;
+}
+
+.form-control,
+.form-select {
+    border-radius: 0 !important;
+    border: 1px solid #767677;
+    height: 46px;
+    font-size: 15px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #000;
+    box-shadow: none;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.sc-btn-black {
+    background: #000;
+    color: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+    height: 48px;
+    padding: 0 22px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.15s ease;
+}
+
+.sc-btn-black:hover:not(:disabled) {
+    background: #fff;
+    color: #000;
+}
+
+.sc-btn-white {
+    background: #fff;
+    color: #000;
+    border: 1px solid #000;
+    border-radius: 0;
+    height: 48px;
+    padding: 0 20px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.sc-btn-white:hover {
+    background: #000;
+    color: #fff;
+}
+
+#mapa-entrega {
+    height: 380px;
+    width: 100%;
+    border: 1px solid #000;
+    z-index: 1;
+}
+
+.location-preview-box {
+    background: #eceff1;
+    border: 1px dashed #767677;
+    padding: 1rem;
+}
+
+.location-preview-box.selected {
+    background: #eceff1;
+    border: 1px solid #000;
+}
+
+.saved-address-card {
+    cursor: pointer;
+    border: 1px solid #d3d7da;
+    padding: 0.75rem 1rem;
+}
+
+.saved-address-card:hover,
+.saved-address-card.active {
+    border-color: #000;
+    background: #eceff1;
+}
+
+.modal-content {
+    border-radius: 0;
+    border: 1px solid #000;
+}

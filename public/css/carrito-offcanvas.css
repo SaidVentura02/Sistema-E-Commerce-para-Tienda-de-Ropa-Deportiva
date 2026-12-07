@@ -1,0 +1,195 @@
+/* =========================================================
+   Drawer lateral de carrito — Sistema visual Sport Center
+   ========================================================= */
+.carrito-drawer {
+    font-family: 'AdihausDIN', 'Barlow', Helvetica, Arial, sans-serif;
+    color: #000000;
+    background: #ffffff;
+    border-left: 1px solid #000000 !important;
+    width: 420px !important;
+    max-width: 100vw;
+}
+
+.carrito-drawer-header {
+    background: #000000;
+    color: #ffffff;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #000000;
+    align-items: flex-start;
+}
+
+.carrito-kicker {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c7c7c7;
+    margin-bottom: 4px;
+}
+
+.carrito-drawer-header .offcanvas-title {
+    font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 32px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin: 0;
+}
+
+.carrito-subtitulo {
+    font-size: 13px;
+    color: #d3d7da;
+    margin: 4px 0 0;
+}
+
+.carrito-envio {
+    background: #eceff1;
+    color: #000000;
+    border-bottom: 1px solid #d3d7da;
+    padding: 0.65rem 1.5rem;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.carrito-drawer-body {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.carrito-drawer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid #d3d7da;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+}
+
+.carrito-drawer-item-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #000000;
+}
+
+.carrito-drawer-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    margin: auto 0;
+}
+
+.carrito-drawer-empty i {
+    font-size: 2.75rem;
+    color: #000000;
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.carrito-drawer-empty h3 {
+    font-family: 'adidasFG', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.carrito-drawer-empty p {
+    font-size: 14px;
+    color: #767677;
+    margin: 0;
+}
+
+.carrito-sucursales {
+    background: #eceff1;
+    border: 1px solid #d3d7da;
+    color: #000000;
+    padding: 0.75rem 1rem;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.carrito-drawer-footer {
+    border-top: 1px solid #000000;
+    background: #ffffff;
+    padding: 1.25rem 1.5rem;
+}
+
+.carrito-drawer-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+}
+
+.carrito-drawer-total span {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.carrito-drawer-total strong {
+    font-size: 22px;
+    font-weight: 700;
+    color: #000000;
+}
+
+.carrito-drawer-footer p {
+    font-size: 12px;
+    color: #767677;
+    margin-bottom: 1rem;
+}
+
+.carrito-drawer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.carrito-drawer-btn-primary {
+    background: #000000;
+    color: #ffffff;
+    border: 1px solid #000000;
+    margin-bottom: 0.5rem;
+}
+
+.carrito-drawer-btn-primary:hover {
+    background: #ffffff;
+    color: #000000;
+}
+
+.carrito-drawer-btn-dark {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+}
+
+.carrito-drawer-btn-dark:hover {
+    background: #000000;
+    color: #ffffff;
+}

@@ -16,7 +16,7 @@ class ProductoImagenRequest extends FormRequest
         return [
             'imagen' => [
                 'bail', 'required', 'file', 'image', 'extensions:jpg,jpeg,png,webp',
-                'mimes:jpg,jpeg,png,webp', 'max:2048',
+                'mimes:jpg,jpeg,png,webp', 'max:4096',
                 function ($atributo, $archivo, $fail) {
                     $tipos = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
                         'png' => 'image/png', 'webp' => 'image/webp'];
@@ -36,7 +36,7 @@ class ProductoImagenRequest extends FormRequest
             'imagen.image' => 'El archivo seleccionado debe ser una imagen válida.',
             'imagen.extensions' => 'La extensión debe ser JPG, JPEG, PNG o WebP.',
             'imagen.mimes' => 'Solo se permiten imágenes JPG, JPEG, PNG y WebP.',
-            'imagen.max' => 'La imagen no puede superar los 2 MB.',
+            'imagen.max' => 'La imagen no puede superar los 4 MB.',
         ];
     }
 }

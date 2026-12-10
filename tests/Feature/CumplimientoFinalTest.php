@@ -43,7 +43,7 @@ class CumplimientoFinalTest extends TestCase
         $reglas = (new GaleriaFotoRequest)->rules();
         $this->assertContains('extensions:jpg,jpeg,png,webp',$reglas['fotos.*']);
         $this->assertContains('mimetypes:image/jpeg,image/png,image/webp',$reglas['fotos.*']);
-        $this->assertContains('max:2048',$reglas['fotos.*']);
+        $this->assertContains('max:4096',$reglas['fotos.*']);
         $this->assertFalse(config('sportcenter.permitir_carga_glb'));
     }
 }

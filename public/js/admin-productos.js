@@ -496,8 +496,8 @@ document.addEventListener('DOMContentLoaded', () => {
         urlTemporalImagen = null;
         aviso('erroresImagenProducto');
         if (!archivo) return asignarImagen('vistaPreviaImagenProducto', multimediaActual?.url_imagen);
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) || archivo.size > 2 * 1024 * 1024) {
-            aviso('erroresImagenProducto', 'Seleccione una imagen JPG, PNG o WebP de hasta 2 MB.', 'danger');
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) || archivo.size > 4 * 1024 * 1024) {
+            aviso('erroresImagenProducto', 'Seleccione una imagen JPG, PNG o WebP de hasta 4 MB.', 'danger');
             $('archivoImagenProducto').value = '';
             return asignarImagen('vistaPreviaImagenProducto', multimediaActual?.url_imagen);
         }

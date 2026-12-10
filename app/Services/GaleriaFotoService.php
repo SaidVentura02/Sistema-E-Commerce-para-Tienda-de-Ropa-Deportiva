@@ -62,7 +62,7 @@ class GaleriaFotoService
         $ext = strtolower($archivo->getClientOriginalExtension());
         $mime = $archivo->getMimeType();
         $bytes = $archivo->get();
-        if (!isset(self::TIPOS[$ext]) || self::TIPOS[$ext] !== $mime || !is_string($bytes) || strlen($bytes) < 1 || strlen($bytes) > 2 * 1024 * 1024) {
+        if (!isset(self::TIPOS[$ext]) || self::TIPOS[$ext] !== $mime || !is_string($bytes) || strlen($bytes) < 1 || strlen($bytes) > 4 * 1024 * 1024) {
             $this->error('Extensión, MIME o tamaño de fotografía no permitido.');
         }
         $datos = @getimagesizefromstring($bytes);

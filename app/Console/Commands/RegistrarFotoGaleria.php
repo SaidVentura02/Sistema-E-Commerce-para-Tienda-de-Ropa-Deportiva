@@ -34,9 +34,9 @@ class RegistrarFotoGaleria extends Command
         $tamano = filesize($archivo);
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($archivo);
         $datos = @getimagesize($archivo);
-        if ($tamano === false || $tamano < 1 || $tamano > 2 * 1024 * 1024
+        if ($tamano === false || $tamano < 1 || $tamano > 4 * 1024 * 1024
             || $mime !== $tipos[$partes[1]] || !$datos || ($datos['mime'] ?? null) !== $mime) {
-            $this->error('La imagen debe ser válida, coincidir con su extensión y no superar 2 MiB.');
+            $this->error('La imagen debe ser válida, coincidir con su extensión y no superar 4 MiB.');
             return self::FAILURE;
         }
 

@@ -13,6 +13,6 @@ class GaleriaFotoRequest extends FormRequest
     public function rules(): array
     {
         return ['fotos' => ['required','array','min:1','max:4'],
-            'fotos.*' => ['required','file','image','extensions:jpg,jpeg,png,webp','mimetypes:image/jpeg,image/png,image/webp','max:2048']];
+            'fotos.*' => ['required','file','image','extensions:jpg,jpeg,png,webp','mimetypes:image/jpeg,image/png,image/webp','max:4096']];
     }
 }

@@ -92,6 +92,6 @@ class FacturaController extends Controller
         $enLetras = $formatter
             ? mb_strtoupper($formatter->format($entero)) . " LEMPIRAS CON {$centavos}/100"
             : number_format((float) $factura->total, 2) . " LEMPIRAS";
-        return compact('tienda','estab','punto','tipoDoc','rangoIni','rangoFin','baseGravada15','pedido','numeroPedido','tipoEntrega','envio','direccionEntrega','descuentoAplicadoNombre','enLetras');
+        return compact('tienda','estab','punto','tipoDoc','rangoIni','rangoFin','descuentoReglaMonto','baseGravada15','pedido','numeroPedido','tipoEntrega','envio','direccionEntrega','descuentoAplicadoNombre','enLetras');
     }
 }

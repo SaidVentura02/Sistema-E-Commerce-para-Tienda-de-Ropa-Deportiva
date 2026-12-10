@@ -384,7 +384,7 @@
                                 <div id="erroresImagenProducto" class="alert alert-danger d-none" role="alert"></div>
                                 <label for="archivoImagenProducto" class="form-label">Seleccionar imagen</label>
                                 <input type="file" class="form-control" id="archivoImagenProducto" name="imagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
-                                <small class="text-muted d-block mt-2">Formatos JPG, JPEG, PNG y WebP. Máximo 2 MB.</small>
+                                <small class="text-muted d-block mt-2">Formatos JPG, JPEG, PNG y WebP. Máximo 4 MB.</small>
                                 <div class="d-grid mt-3">
                                     <button type="submit" class="cat-btn-guardar" id="btnGuardarImagenProducto"><i class="bi bi-upload me-1"></i>Guardar imagen</button>
                                 </div>

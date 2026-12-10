@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ApartadoController;
 use App\Http\Controllers\GaleriaPublicaController;
+use App\Http\Controllers\FacturaController;
+use App\Http\Controllers\MisFacturasController;
 use App\Http\Controllers\Admin\GaleriaController;
 use App\Http\Controllers\Admin\HistorialFiscalController;
 use App\Http\Controllers\Admin\MatrizInventarioController;
@@ -9,7 +11,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/galeria/foto/{foto}', [GaleriaPublicaController::class, 'show'])->whereNumber('foto')->name('galeria.foto');
 
+Route::get('/factura-sar/{id}/pdf', [FacturaController::class, 'descargarPdf'])
+    ->whereNumber('id')->middleware(['auth','rol:Cliente,Administrador,Operador,Vendedor','throttle:20,1'])->name('factura.pdf');
+
 Route::middleware(['auth','rol:Cliente'])->group(function () {
+    Route::get('/mis-facturas', [MisFacturasController::class, 'index'])->name('facturas.cliente.index');
     Route::get('/apartados', [ApartadoController::class,'index'])->name('apartados.index');
     Route::post('/apartados', [ApartadoController::class,'store'])->middleware('throttle:30,1')->name('apartados.store');
     Route::post('/apartados/carrito/{variante}', [ApartadoController::class,'desdeCarrito'])->whereNumber('variante')->name('apartados.carrito');

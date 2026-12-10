@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Factura extends Model
 {
@@ -40,6 +41,13 @@ class Factura extends Model
     public function detalles()
     {
         return $this->hasMany(FacturaDetalle::class, 'factura_id');
+    }
+
+    public function scopeVisiblesParaCliente(Builder $query, int $usuarioId): Builder
+    {
+        return $query->whereHas('pedido', fn (Builder $pedido) => $pedido->where('user_id', $usuarioId))
+            ->whereNotNull('correlativo')->whereNotNull('fecha_emision')
+            ->whereIn('estado', ['EMITIDA', 'ANULADA']);
     }
 
     // Accesor para obtener los 16 caracteres oficiales SAR (ej. 000-001-01-00000001)

@@ -45,6 +45,7 @@
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('inicio') }}" class="sc-btn-light"><i class="bi bi-shop"></i> Ir a la tienda</a>
             <a href="{{ route('pedidos.index') }}" class="sc-btn-dark"><i class="bi bi-bag-check"></i> Mis pedidos</a>
+            <a href="{{ route('facturas.cliente.index') }}" class="sc-btn-dark"><i class="bi bi-receipt"></i> Mis facturas</a>
         </div>
     </div>
 

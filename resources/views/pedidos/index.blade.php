@@ -8,6 +8,9 @@
     <div class="page-intro mb-4">
         <h1 class="fw-bold">{{ $esCliente ? 'Mis pedidos' : 'Gestión de pedidos' }}</h1>
         <p class="text-muted">{{ $esCliente ? 'Consulta el estado y seguimiento de tus compras.' : 'Control de pedidos, preparación y entregas.' }}</p>
+        @if($esCliente)
+            <a href="{{ route('facturas.cliente.index') }}" class="btn btn-outline-dark rounded-0"><i class="bi bi-receipt me-1"></i>Mis facturas</a>
+        @endif
     </div>
 
     @if(session('success'))

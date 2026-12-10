@@ -3,25 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Factura;
+use App\Services\FacturaPdfService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class FacturaController extends Controller
 {
     public function show(Request $request, $id = null)
     {
-        $consulta = Factura::with(['caiRango.tienda', 'detalles'])->whereNotNull('correlativo')->whereNotNull('fecha_emision');
-
-        if ($request->user()->role?->nombre === 'Cliente') {
-            $consulta->whereHas('pedido', fn($q) => $q->where('user_id', $request->user()->id));
-        }
-
-        $factura = $id ? (clone $consulta)->findOrFail($id) : (clone $consulta)->latest('id')->firstOrFail();
+        $consulta = $this->consultaAutorizada($request);
+        $factura = $id ? $consulta->findOrFail($id) : $consulta->latest('id')->firstOrFail();
         $listaFacturas = collect([$factura]);
 
         if ($request->query('formato') === 'termico') {
-            return view('tienda.factura-termica', compact('factura'));
+            return response()->view('tienda.factura-termica', compact('factura'))->header('Cache-Control', 'private, no-store');
         }
-        return view('tienda.factura_sar', compact('factura', 'listaFacturas') + $this->datosPresentacion($factura));
+        return response()->view('tienda.factura_sar', compact('factura', 'listaFacturas') + $this->datosPresentacion($factura))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function descargarPdf(Request $request, string $id, FacturaPdfService $pdf): \Illuminate\Http\Response
+    {
+        // Se consulta el comprobante autorizado antes de generar cualquier archivo.
+        $factura = $this->consultaAutorizada($request)
+            ->whereIn('estado', ['EMITIDA', 'ANULADA'])->findOrFail($id);
+
+        return $pdf->descargar($factura, $this->datosPresentacion($factura));
+    }
+
+    private function consultaAutorizada(Request $request): Builder
+    {
+        $usuario = $request->user();
+        abort_unless($usuario && $usuario->activo, 403);
+        $rol = $usuario->role?->nombre;
+        abort_unless(in_array($rol, ['Cliente', 'Administrador', 'Operador', 'Vendedor'], true), 403);
+
+        $consulta = Factura::with(['caiRango.tienda', 'detalles'])
+            ->whereNotNull('correlativo')->whereNotNull('fecha_emision');
+
+        if ($rol === 'Cliente') {
+            $consulta->visiblesParaCliente((int) $usuario->getAuthIdentifier());
+        }
+
+        return $consulta;
     }
 
     private function datosPresentacion(Factura $factura): array

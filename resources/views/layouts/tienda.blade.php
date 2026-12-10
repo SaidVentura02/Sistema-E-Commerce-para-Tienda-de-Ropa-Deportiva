@@ -42,6 +42,9 @@
                 </form>
                 <a href="{{ route('catalogo.index') }}">catálogo</a>
                 <a href="{{ route('pedidos.index') }}">Mis pedidos</a>
+                @if(Auth::user()?->role?->nombre === 'Cliente')
+                    <a href="{{ route('facturas.cliente.index') }}">Mis facturas</a>
+                @endif
                 @guest
                     <a href="{{ route('login') }}">iniciar sesión</a>
                 @endguest
@@ -113,6 +116,11 @@
                                             <i class="bi bi-bag-check me-2"></i>Mis pedidos
                                         </a>
                                     </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('facturas.cliente.*') ? 'active' : '' }}" href="{{ route('facturas.cliente.index') }}">
+                                            <i class="bi bi-receipt me-2"></i>Mis facturas
+                                        </a>
+                                    </li>
                                     <li><hr class="dropdown-divider"></li>
                                 @elseif(Auth::user()->role?->nombre === 'Administrador')
                                     <li>
@@ -159,11 +167,12 @@
                     @guest
                         <a href="{{ route('login') }}" class="text-dark text-decoration-none">Iniciar sesión</a>
                     @endguest
-                    <div class="d-flex gap-3">
+                    <div class="d-flex flex-wrap gap-3">
                         <a href="{{ route('catalogo.index') }}" class="text-dark text-decoration-none">Catálogo</a>
                         @auth
                             @if(Auth::user()->role?->nombre === 'Cliente')
                                 <a href="{{ route('perfil.index') }}" class="text-dark text-decoration-none">Mi perfil</a>
+                                <a href="{{ route('facturas.cliente.index') }}" class="text-dark text-decoration-none">Mis facturas</a>
                             @endif
                         @endauth
                         <a href="{{ route('pedidos.index') }}" class="text-dark text-decoration-none">Mis pedidos</a>

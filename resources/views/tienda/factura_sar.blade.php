@@ -12,7 +12,7 @@
 <body class="py-4">
 @php
     $rolUsuario = Auth::user()?->role?->nombre;
-    $esPersonalInterno = in_array($rolUsuario, ['Administrador', 'Operador'], true);
+    $esPersonalInterno = in_array($rolUsuario, ['Administrador', 'Operador', 'Vendedor'], true);
     $rutaRegreso = $esPersonalInterno ? route('pedidos.index') : route('inicio');
     $textoRegreso = $esPersonalInterno ? 'Volver a pedidos' : 'Volver a la tienda';
 @endphp
@@ -25,14 +25,20 @@
             <i class="bi bi-arrow-left"></i> {{ $textoRegreso }}
         </a>
 
+        @if($rolUsuario === 'Cliente')
+            <a class="sc-btn-white" href="{{ route('facturas.cliente.index') }}"><i class="bi bi-receipt"></i> Mis facturas</a>
+        @endif
         <a class="sc-btn-white" href="{{ route('factura.sar', ['id'=>$factura->id, 'formato'=>'termico']) }}">Tirilla 80 mm</a>
+        @if(in_array($factura->estado, ['EMITIDA', 'ANULADA'], true))
+            <a class="sc-btn-white" href="{{ route('factura.pdf', ['id' => $factura->id]) }}"><i class="bi bi-file-earmark-pdf"></i> Descargar PDF</a>
+        @endif
         <button type="button" onclick="window.print()" class="sc-btn-white">
             <i class="bi bi-printer"></i> Imprimir / Guardar PDF
         </button>
     </div>
 
-    {{-- Confirmación visual de compra (solo clientes) --}}
-    @unless($esPersonalInterno)
+    {{-- Confirmación visual de compra (solo clientes, facturas emitidas) --}}
+    @if($rolUsuario === 'Cliente' && $factura->estado === 'EMITIDA')
         <div class="bg-dark text-white p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 no-print" role="alert">
             <div class="small">
                 <i class="bi bi-check-circle-fill me-2"></i>
@@ -40,7 +46,7 @@
             </div>
             <a href="{{ route('catalogo.index') }}" class="sc-btn-white py-1 px-3">Seguir comprando</a>
         </div>
-    @endunless
+    @endif
 
     {{-- Datos preparados por FacturaController. --}}
 
@@ -91,7 +97,7 @@
                 <div class="small fw-bold text-uppercase mb-1">
                     <i class="bi bi-truck me-1"></i> Envío a domicilio
                 </div>
-                @unless($esPersonalInterno)
+                @if(!$esPersonalInterno && $factura->estado === 'EMITIDA')
                     <p class="small mb-1">
                         <strong>Gracias por su compra.</strong> Su pedido será enviado a la dirección:
                         <strong>{{ $direccionEntrega ?: 'Dirección registrada en su perfil' }}</strong>.
@@ -101,7 +107,7 @@
                         <strong>Dirección de entrega:</strong>
                         <strong>{{ $direccionEntrega ?: 'Dirección registrada en el pedido' }}</strong>.
                     </p>
-                @endunless
+                @endif
                 <p class="small text-muted mb-0">
                     Tiempo estimado de entrega: <strong>24 a 48 horas hábiles</strong> a partir de la confirmación de su pago.
                 </p>
@@ -111,7 +117,7 @@
                 <div class="small fw-bold text-uppercase mb-1">
                     <i class="bi bi-shop me-1"></i> Retiro en tienda
                 </div>
-                @unless($esPersonalInterno)
+                @if(!$esPersonalInterno && $factura->estado === 'EMITIDA')
                     <p class="small mb-1">
                         <strong>Gracias por su compra.</strong> Puede recoger su pedido en la sucursal
                         <strong>{{ $tienda->nombre ?? 'Sport Center' }}</strong>.
@@ -121,7 +127,7 @@
                         <strong>Sucursal de retiro:</strong>
                         <strong>{{ $tienda->nombre ?? 'Sport Center' }}</strong>.
                     </p>
-                @endunless
+                @endif
                 <p class="small mb-0">
                     <strong>Ubicación de la tienda:</strong> {{ $tienda->direccion ?? 'Dirección de sucursal no disponible' }}
                     @if(!empty($tienda->telefono)) · <strong>Tel:</strong> {{ $tienda->telefono }} @endif
@@ -254,7 +260,7 @@
                         <td class="text-end">L 0.00</td>
                     </tr>
                     <tr class="table-dark fw-bold fs-5">
-                        <td>TOTAL A PAGAR</td>
+                        <td>{{ $factura->estado === 'ANULADA' ? 'TOTAL ANULADO' : 'TOTAL A PAGAR' }}</td>
                         <td class="text-end">L {{ number_format((float) $factura->total, 2) }}</td>
                     </tr>
                 </table>
